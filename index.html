@@ -51,6 +51,14 @@ main{flex:1;min-width:0;padding:26px 34px 60px;max-width:1100px}
 .phase-switch{position:absolute;top:14px;right:14px;display:flex;gap:4px;background:rgba(255,255,255,.08);backdrop-filter:blur(6px);padding:4px;border-radius:999px}
 .phase-switch button{all:unset;cursor:pointer;font-size:11.5px;color:var(--ink);padding:5px 10px;border-radius:999px}
 .phase-switch button.on{background:rgba(255,255,255,.16)}
+.mission .m-top{display:flex;align-items:flex-start;gap:16px}
+.m-fold{all:unset;cursor:pointer;flex:none;width:34px;height:34px;border-radius:50%;border:1px solid #2b4852;
+  display:grid;place-items:center;color:var(--muted);transition:.2s}
+.m-fold:hover{background:#22383f;color:var(--ink)}
+.mission.open .m-fold svg{transform:rotate(180deg)}
+.m-fold svg{transition:transform .25s}
+.mission .m-body{border-top:1px solid var(--line);margin-top:18px;padding-top:18px;animation:mfold .28s ease}
+@keyframes mfold{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .quote{background:var(--panel);border-radius:var(--r);padding:20px 24px;margin-bottom:20px;border-left:3px solid var(--ocker);display:flex;gap:16px;align-items:flex-start}
 .quote p{font-family:Faustina,Georgia,serif;font-size:19px;margin:0 0 6px;line-height:1.4}
 .quote span{color:var(--muted);font-size:13px}
@@ -1535,13 +1543,23 @@ function viewTag(){
   else if(tasksDone===0&&(phase==='abend'||phase==='nacht')){verdict='Heute ist noch nichts für dein Ziel passiert. Eine Aufgabe, 20 Minuten – das reicht, damit der Tag zählt.';vcls='alert'}
   else verdict=`Noch ${tasksSet.length-tasksDone} Aufgabe${tasksSet.length-tasksDone>1?'n':''} offen. Erst das Ziel – dann Handy, Couch & Co.`;
   if(avSlip&&vcls!=='alert')verdict+=' Ein Ausrutscher heute ist kein Drama – morgen zählt wieder.';
+  const mOpen=S.settings.missionOpen===true;
+  const mHasMore=!!(main&&(main.why||visionLines(main).length));
   const missionCard=main?`
-    <div class="mission">
-      <span class="label">Mein Masterziel</span>
-      <div class="goal-line">${esc(main.title)}</div>
-      ${main.start&&main.deadline?`<div class="tbar"><i style="width:${timePct(main)}%"></i></div><div class="tstat">${timeStatus(main)}</div>`:''}
-      ${main.why?`<div class="m-hl"><small>Mein Warum</small><div>„${esc(main.why.trim().replace(/^[„"“]+|[“"”]+$/g,''))}“</div></div>`:''}
-      ${visionLines(main).length?`<div class="m-hl"><small>Das gewinne ich, wenn ich dranbleibe</small><ul>${visionLines(main).map(v=>`<li>${esc(v)}</li>`).join('')}</ul></div>`:''}
+    <div class="mission${mOpen?' open':''}">
+      <div class="m-top">
+        <div style="flex:1;min-width:0">
+          <span class="label">Mein Masterziel</span>
+          <div class="goal-line">${esc(main.title)}</div>
+          ${main.start&&main.deadline?`<div class="tbar"><i style="width:${timePct(main)}%"></i></div><div class="tstat">${timeStatus(main)}</div>`:''}
+        </div>
+        ${mHasMore?`<button class="m-fold" id="mFold" aria-expanded="${mOpen}" title="${mOpen?'Zuklappen':'Mein Warum anzeigen'}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></button>`:''}
+      </div>
+      ${mOpen&&mHasMore?`<div class="m-body">
+        ${main.why?`<div class="m-hl"><small>Mein Warum</small><div>„${esc(main.why.trim().replace(/^[„"“]+|[“"”]+$/g,''))}“</div></div>`:''}
+        ${visionLines(main).length?`<div class="m-hl"><small>Das gewinne ich, wenn ich dranbleibe</small><ul>${visionLines(main).map(v=>`<li>${esc(v)}</li>`).join('')}</ul></div>`:''}
+      </div>`:''}
     </div>`:'';
   const taskCardV=taskCard.replace('%%VERDICT%%',`<p class="verdict ${vcls}" style="margin:6px 0 14px;font-size:14px">${verdict}</p>`);
 
@@ -1642,6 +1660,7 @@ function viewTag(){
     else if(a==='task'){d.tasks[+i].done=c.checked;if(c.checked)toast('Deinem Ziel ein Stück näher 💪')}
     else if(a==='relax'){d.relax[+i].done=c.checked;if(c.checked)toast('Gut für dich gesorgt 🌿')}
     markDay();viewTag()});
+  bind('#mFold',()=>{S.settings.missionOpen=!(S.settings.missionOpen===true);markMeta();viewTag()},'click');
   bind('#joy',el=>{d.joy=el.value;markDay()});
   bind('#goMc',()=>{range='monat';mcMonth=mcDue();page='report';location.hash='report';render();setTimeout(()=>{const e=document.getElementById('monthcheck');if(e)e.scrollIntoView({behavior:'smooth'})},50)},'click');
   bind('.relax-t',el=>{d.relax[+el.dataset.i].t=el.value;markDay()});
