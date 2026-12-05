@@ -51,6 +51,12 @@ main{flex:1;min-width:0;padding:26px 34px 60px;max-width:1100px}
 .phase-switch{position:absolute;top:14px;right:14px;display:flex;gap:4px;background:rgba(255,255,255,.08);backdrop-filter:blur(6px);padding:4px;border-radius:999px}
 .phase-switch button{all:unset;cursor:pointer;font-size:11.5px;color:var(--ink);padding:5px 10px;border-radius:999px}
 .phase-switch button.on{background:rgba(255,255,255,.16)}
+.zseg{display:flex;gap:2px;background:var(--panel);border-radius:999px;padding:3px;flex:none}
+.zseg button{all:unset;cursor:pointer;color:#8ba3a3;font-size:12.5px;font-weight:500;padding:9px 16px;border-radius:999px;transition:.15s}
+.zseg button:hover{color:var(--ink)}
+.zseg button.on{background:#2b4852;color:var(--ink)}
+.section-head{display:flex;align-items:flex-start;gap:18px;flex-wrap:wrap}
+.section-head>div:first-child{flex:1;min-width:220px}
 .mission .m-top{display:flex;align-items:flex-start;gap:16px}
 .m-fold{all:unset;cursor:pointer;flex:none;width:34px;height:34px;border-radius:50%;border:1px solid #2b4852;
   display:grid;place-items:center;color:var(--muted);transition:.2s}
@@ -1320,9 +1326,9 @@ const icons={
 icons.settings='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>';
 icons.weg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21c0-4 4-5 6-7s1-5-2-6 0-5 4-5"/><circle cx="6" cy="21" r=".6"/><path d="M17 3l2 1-2 1"/></svg>';
 icons.ideal='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
-const pages=[['tag','Mein Tag'],['zielbild','Zielbild'],['ziele','Meine Ziele'],['gew','Gewohnheiten'],['ideal','Mein idealer Tag'],['report','Reports'],['weg','Dein Weg'],['settings','Einstellungen']];
+const pages=[['tag','Mein Tag'],['ziele','Meine Ziele'],['gew','Gewohnheiten'],['ideal','Mein idealer Tag'],['report','Reports'],['weg','Dein Weg'],['settings','Einstellungen']];
 let page='tag';try{const h=location.hash.slice(1),nav=(performance.getEntriesByType('navigation')[0]||{}).type;if(h&&pages.some(x=>x[0]===h)&&(nav==='reload'||nav==='back_forward'))page=h;else if(location.hash&&location.hash!=='#tag')history.replaceState(null,'',location.pathname+location.search+'#tag')}catch(e){}
-const MOB_OPT=[['zielbild','Zielbild'],['ziele','Meine Ziele'],['gew','Gewohnheiten'],['ideal','Mein idealer Tag'],['report','Reports'],['weg','Dein Weg']];
+const MOB_OPT=[['ziele','Meine Ziele'],['gew','Gewohnheiten'],['ideal','Mein idealer Tag'],['report','Reports'],['weg','Dein Weg']];
 const MENU_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
 function mobSet(){const m=Array.isArray(S.settings.mobNav)?S.settings.mobNav:['ziele','gew'];return['tag',...m.filter(k=>MOB_OPT.some(o=>o[0]===k)).slice(0,3)]}
 function openMobMenu(){
@@ -1804,11 +1810,29 @@ function goalCard(g,big){
     ${!big?`<button class="btn ghost small" data-master="${g.id}" style="align-self:flex-start">Zum Masterziel machen</button>`:''}
   </div>`;
 }
+function bindZView(){
+  M.querySelectorAll('[data-zv]').forEach(b=>b.onclick=()=>{
+    S.settings.zieleView=b.dataset.zv;markMeta();viewZiele()});
+}
+const zieleView=()=>S.settings.zieleView==='zielbild'?'zielbild':'liste';
+function zieleHead(extra){
+  const v=zieleView();
+  return `<div class="section-head"><div><h1>Meine Ziele</h1>
+    <p>${v==='zielbild'
+      ? 'Du in der Mitte, deine Lebensbereiche drumherum. Antippen zum Öffnen, ziehen zum Verschieben, am kleinen Punkt die Größe ändern.'
+      : 'Dieselben Ziele wie im Zielbild, nur als Liste mit Zeitplan.'}</p></div>
+    <div class="zseg" role="group" aria-label="Ansicht">
+      <button data-zv="zielbild" class="${v==='zielbild'?'on':''}">Zielbild</button>
+      <button data-zv="liste" class="${v==='liste'?'on':''}">Liste &amp; Zeitplan</button>
+    </div>${extra||''}</div>`;
+}
 function viewZiele(){
+  if(zieleView()==='zielbild') return viewZielbild();
   const m=masterGoal(),opt=S.goals.filter(g=>g!==m);
   M.innerHTML=`
-  <div class="section-head"><div><h1>Meine Ziele</h1><p>Ein Ziel, das alles verändert. Dazu höchstens zwei, die es tragen.</p></div>${editBtn('ziele')}</div>
+  ${zieleHead(editBtn('ziele'))}
   ${editing.ziele?`<p class="info-msg" style="margin:-6px 0 18px">Formuliere jedes Ziel nach <b>SMART</b> (spezifisch, messbar, attraktiv, realistisch, terminiert) – und ergänze ein <b>Hindernis mit Wenn-dann-Plan</b>. Diese Kombination ist wissenschaftlich am besten belegt.</p>`:''}
+  ${fold('ziele:zeitplan','Zeitplan',(()=>{const G=S.goals.filter(g=>g.start&&g.deadline);if(!G.length)return 'noch keine Zeiträume';const a=G.map(g=>g.start).sort()[0],b=G.map(g=>g.deadline).sort().slice(-1)[0];return monLabel(a.slice(0,7))+' – '+monLabel(b.slice(0,7))})(),goalTimeline(),true,'Alle Ziele auf einer Achse · die Linie ist heute')}
   ${fold('ziele:master','Mein Masterziel',m?`${esc(m.title)} · ${goalProgress(m)} %`:'noch keins',
      m?goalCard(m,true).replace('<span class="label" style="display:block">Mein Masterziel</span>',''):'<div class="card">Noch kein Masterziel – leg über „Bearbeiten“ eins an.</div>')}
   ${fold('ziele:optional',`Optionale Ziele <small>${opt.length}/2</small>`,opt.map(g=>`${esc(g.title)} ${goalProgress(g)} %`).join(' · ')||'keine',
@@ -1821,8 +1845,8 @@ function viewZiele(){
       <button class="btn" id="gAdd">Ziel hinzufügen</button>
     </div>`:''}
     </div>`,true,'Empfehlung: höchstens 2 – Fokus schlägt Vielfalt')}
-  ${fold('ziele:zeitstrahl','Zeitstrahl',(()=>{const G=S.goals.filter(g=>g.start&&g.deadline);if(!G.length)return 'noch keine Zeiträume';const a=G.map(g=>g.start).sort()[0],b=G.map(g=>g.deadline).sort().slice(-1)[0];return monLabel(a.slice(0,7))+' – '+monLabel(b.slice(0,7))})(),goalTimeline(),true,'Alle Ziele im Zeitverlauf')}
 `;
+  bindZView();
   bindEdit('ziele',viewZiele);bindFolds(viewZiele);
   if(editing.ziele&&M.querySelector('#gAdd'))M.querySelector('#gAdd').onclick=()=>{const t=M.querySelector('#gT').value.trim();if(!t)return;
     S.goals.push({id:uid(),master:!S.goals.length,title:t,why:'',start:today(),deadline:'',progress:0,rhythm:'gesamt',months:{}});markMeta();viewZiele()};
@@ -1903,9 +1927,7 @@ function zbWrap(s,max){const w=s.split(' '),o=[];let c='';
 function viewZielbild(){
   const c=zbCfg(), live=zbLive();
   M.innerHTML=`
-  <div class="section-head"><div><h1>Zielbild</h1>
-    <p>Du in der Mitte, deine Lebensbereiche drumherum. Antippen zum Öffnen, ziehen zum Verschieben,
-       am kleinen Punkt die Größe ändern.</p></div></div>
+  ${zieleHead('')}
   <div class="card" style="padding:14px">
     <div class="zb-stage" id="zbStage">
       <svg id="zbSky" role="img" aria-label="Deine Lebensbereiche"></svg>
@@ -1929,6 +1951,7 @@ function viewZielbild(){
     b.onclick=()=>{c.mode=b.dataset.zbm;markMeta();viewZielbild()};
   });
   bind('#zbCore',()=>zbPick(null),'click');
+  bindZView();
   zbRenderList();
   if(live.length)zbBuild();
 }
@@ -2926,7 +2949,7 @@ function renderSheet(){
 
 function sober(){if(S.settings.layout!=='verbindlich')return;M.querySelectorAll('h3,.now-label').forEach(h=>{const n=h.firstChild;if(n&&n.nodeType===3)n.textContent=n.textContent.replace(/^[\p{Extended_Pictographic}\uFE0F\u200d\s]+/u,'')})}
 viewTag=(f=>()=>{f();sober()})(viewTag);viewZiele=(f=>()=>{f();sober()})(viewZiele);viewGew=(f=>()=>{f();sober()})(viewGew);viewWerte=(f=>()=>{f();sober()})(viewWerte);viewReport=(f=>()=>{f();sober()})(viewReport);viewSettings=(f=>()=>{f();sober()})(viewSettings);viewIdeal=(f=>()=>{f();sober()})(viewIdeal);
-function render(){if(page!=='tag')tagDate=null;DAY_OVR=page==='tag'?tagDate:null;applyPhase();renderNav();({tag:viewTag,zielbild:viewZielbild,ziele:viewZiele,gew:viewGew,werte:viewWerte,report:viewReport,settings:viewSettings,ideal:viewIdeal,weg:viewWeg})[page]();sober();renderSheet()}
+function render(){if(page!=='tag')tagDate=null;DAY_OVR=page==='tag'?tagDate:null;applyPhase();renderNav();({tag:viewTag,zielbild:viewZiele,ziele:viewZiele,gew:viewGew,werte:viewWerte,report:viewReport,settings:viewSettings,ideal:viewIdeal,weg:viewWeg})[page]();sober();renderSheet()}
 appMode(document.querySelector('.app').style.display!=='none');
 render();
 renderSave();
