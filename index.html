@@ -51,6 +51,16 @@ main{flex:1;min-width:0;padding:26px 34px 60px;max-width:1100px}
 .phase-switch{position:absolute;top:14px;right:14px;display:flex;gap:4px;background:rgba(255,255,255,.08);backdrop-filter:blur(6px);padding:4px;border-radius:999px}
 .phase-switch button{all:unset;cursor:pointer;font-size:11.5px;color:var(--ink);padding:5px 10px;border-radius:999px}
 .phase-switch button.on{background:rgba(255,255,255,.16)}
+.h-name{display:flex;align-items:center;gap:6px;min-width:0}
+.h-ord{display:flex;flex-direction:column;gap:1px;flex:none}
+.h-ord button{all:unset;cursor:pointer;font-size:9px;line-height:1;color:var(--faint);padding:1px 3px;border-radius:4px}
+.h-ord button:hover{color:var(--ink);background:#22383f}
+.h-nb{all:unset;cursor:pointer;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.h-nb:hover{color:var(--accent)}
+.mname-b{all:unset;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mname-b:hover{color:var(--accent)}
+.gflash{outline:2px solid var(--accent);outline-offset:3px;transition:outline-color .6s}
+[data-goalgo]:hover circle:nth-child(2){filter:brightness(1.12)}
 .ob-stage{border-radius:16px;background:radial-gradient(ellipse 58% 60% at 50% 48%, rgba(111,167,156,.13), rgba(19,34,42,0) 72%), var(--panel-2);padding:10px}
 circle[data-grow]{transition:r .7s cubic-bezier(.22,.8,.3,1)}
 .ob-h:hover circle:first-child{fill:#1f3640}
@@ -282,8 +292,8 @@ body.t-verbindlich .thread>.card{position:relative}
 .zb-hit:focus{outline:none}
 .zb-ring{fill:none}
 .zb-grip{cursor:nwse-resize}
-.zb-lab{font:600 13px/1 Inter,sans-serif;fill:#edf4f2;pointer-events:none}
-.zb-sub{font:500 11px/1 Inter,sans-serif;fill:#7d9c9c;pointer-events:none}
+.zb-lab{font:600 13px/1 'Hanken Grotesk',sans-serif;fill:#edf4f2;pointer-events:none}
+.zb-sub{font:500 11px/1 'Hanken Grotesk',sans-serif;fill:#7d9c9c;pointer-events:none}
 .zb-core{font-family:Faustina,Georgia,serif;font-size:16px;font-weight:600;fill:#edf4f2;pointer-events:none}
 .zb-coresub{font:500 10px/1 Inter,sans-serif;fill:#7d9c9c;pointer-events:none}
 .zb-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
@@ -547,15 +557,16 @@ body.t-verbindlich .logout-side{border-radius:4px}
 .h-name{all:unset;cursor:pointer;line-height:1.3}.h-name:hover{color:var(--accent)}
 .h-name small{display:block;font-size:11.5px;color:var(--muted)}.h-av{color:var(--ocker)}
 .week .nd{color:#cfc6b4}
-.hm-ov{position:fixed;inset:0;background:rgba(20,24,34,.45);display:grid;place-items:center;z-index:200;padding:16px}
+.hm-ov{position:fixed;inset:0;background:rgba(9,17,21,.62);backdrop-filter:blur(2px);display:grid;place-items:center;z-index:200;padding:16px}
 .hm{background:var(--panel);border-radius:12px;width:100%;max-width:480px;max-height:92vh;overflow:auto;padding:20px 22px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
 .hm-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.hm-head h3{margin:0}
 .hm-x{all:unset;cursor:pointer;font-size:24px;color:var(--muted);padding:0 4px}
 .hm-row{display:flex;gap:10px}.hm-icon{width:70px;font-size:18px}.hm-row input{flex:1}
 .hm-l{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin:14px 0 6px}.hm-l span{font-weight:400}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
-.seg button,.hm-days button{all:unset;cursor:pointer;padding:8px 12px;border-radius:8px;border:1.5px solid var(--line);font-size:14px;background:var(--ink)}
-.seg button.on{background:var(--field);border-color:var(--ink);color:var(--ink)}
+.seg button,.hm-days button{all:unset;cursor:pointer;padding:9px 14px;border-radius:999px;border:1.5px solid #2b4852;font-size:14px;background:none;color:var(--muted);transition:.15s}
+.seg button:hover,.hm-days button:hover{color:var(--ink);border-color:#3a5b66}
+.seg button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
 .hm-days{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.hm-days button{width:34px;padding:7px 0;text-align:center}
 .hm-days button.on{background:var(--accent);border-color:var(--accent);color:var(--ink)}
 .hm-inline{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px}.hm-inline select{width:70px}
@@ -1778,7 +1789,7 @@ function goalCard(g,big){
     const monthly=measurable(g)&&g.rhythm==='monat';
     const fd=x=>new Date(x+'T12:00').toLocaleDateString('de-DE');
     const sec=(h,body)=>body?`<div class="gsec"><div class="gh">${h}</div>${body}</div>`:'';
-    return `<div class="card ${big?'mission':''} goal-view" style="${big?'margin:0':''}">
+    return `<div class="card ${big?'mission':''} goal-view" data-gid="${g.id}" style="${big?'margin:0':''}">
       ${big?'<span class="label" style="display:block">Mein Masterziel</span>':''}
       <div class="gtitle" style="font-size:${big?24:18}px">${esc(g.title)}</div>
       <div class="gsplit">
@@ -2086,7 +2097,7 @@ function zbPaint(a,t){
     }else ar.setAttribute('opacity',0);
   }
   const tx=g.querySelectorAll('text'),ls=zbWrap(a.name,14);
-  tx.forEach((e,i)=>{e.setAttribute('x',p.x);e.setAttribute('y',p.y+r+19+i*15)});
+  tx.forEach((e,i)=>{e.setAttribute('x',p.x);e.setAttribute('y',p.y+br+19+i*15)});
   ls.forEach((l,i)=>{if(tx[i])tx[i].textContent=l});
   const last=tx[tx.length-1];
   if(last)last.textContent=Math.round(pr*100)+' %';
@@ -2623,11 +2634,16 @@ function lebensbaum(){
     const [ox,oy]=FRUIT[i], fx=CRX+ox, fy=CRY+oy, r=g.master?20:16;
     const col=ZB_AREAS.find(a=>a.id===zbOfGoal(g))?.hue||'var(--ocker)';
     const cr=2*Math.PI*(r+6), on=cr*(goalProgress(g)||0)/100;
-    s+=`<ellipse cx="${fx}" cy="${fy+4}" rx="${r+13}" ry="${r+11}" fill="#132b26" opacity=".5"/>
+    const kurz=g.title.length>24?g.title.slice(0,23)+'…':g.title;
+    s+=`<g data-goalgo="${g.id}" style="cursor:pointer">
+      <ellipse cx="${fx}" cy="${fy+4}" rx="${r+13}" ry="${r+11}" fill="#132b26" opacity=".5"/>
       <circle cx="${fx}" cy="${fy}" r="${r}" fill="${col}"/>
       <circle cx="${(fx-r*.3).toFixed(0)}" cy="${(fy-r*.34).toFixed(0)}" r="${(r*.27).toFixed(1)}" fill="#fff" opacity=".25"/>
       <circle cx="${fx}" cy="${fy}" r="${r+6}" fill="none" stroke="${col}" stroke-width="3" stroke-linecap="round"
-        stroke-dasharray="${on.toFixed(0)} ${(cr-on).toFixed(0)}" transform="rotate(-90 ${fx} ${fy})"/>`;
+        stroke-dasharray="${on.toFixed(0)} ${(cr-on).toFixed(0)}" transform="rotate(-90 ${fx} ${fy})"/>
+      <rect x="${(fx-Math.max(62,kurz.length*3.9)).toFixed(0)}" y="${(fy-r-34).toFixed(0)}" width="${(Math.max(124,kurz.length*7.8)).toFixed(0)}" height="36" rx="10" fill="#0f1f1a" opacity=".55"/>
+      <text x="${fx}" y="${(fy-r-18).toFixed(0)}" text-anchor="middle" fill="var(--ink)" style="font-size:12.5px;font-weight:600">${esc(kurz)}</text>
+      <text x="${fx}" y="${(fy-r-4).toFixed(0)}" text-anchor="middle" fill="${col}" style="font-size:11.5px;font-weight:600">${goalProgress(g)||0} %</text></g>`;
   });
   tips.forEach(({h,w,ex,ey,side})=>{
     const tx=ex+side*16, an=side<0?'end':'start';
@@ -2678,16 +2694,32 @@ function viewGew(){
     <div class="h-top"><h3>Diese Woche</h3><button class="btn" id="hNew">＋ Neue Gewohnheit</button></div>
     <p class="hint">Antippen, wenn erledigt. Bei Verzicht: ✓ standhaft → ✗ Ausrutscher → leer. Rückwirkend abhaken geht auch.</p>
     ${S.habits.length?`<div class="week">${head}
-      ${S.habits.map(h=>`<button class="h-name" data-hedit="${h.id}" title="Bearbeiten">${h.icon} ${esc(h.name)}</button>`+wk.map(d=>cell(h,d)).join('')+stat(h)).join('')}
+      ${S.habits.map(h=>`<div class="h-name"><span class="h-ord">
+        <button data-hmv="${h.id}|-1" aria-label="Nach oben" title="Nach oben">▲</button>
+        <button data-hmv="${h.id}|1" aria-label="Nach unten" title="Nach unten">▼</button></span>
+        <button class="h-nb" data-hedit="${h.id}" title="Bearbeiten">${h.icon} ${esc(h.name)}</button></div>`+wk.map(d=>cell(h,d)).join('')+stat(h)).join('')}
     </div>`:'<p class="empty">Noch keine Gewohnheiten. Leg deine erste an.</p>'}
     <p class="hint" style="margin:12px 0 0">Tippe auf den Namen einer Gewohnheit, um sie zu bearbeiten.</p>
   </div>
   ${habMonthCard()}`;
   bind('[data-hd]',el=>{const [h,d]=el.dataset.hd.split('|');if(el.checked)day(d).habits[h]=true;else delete day(d).habits[h];markDay(d);viewGew()},'change');
   bind('[data-ad]',el=>{const [h,d]=el.dataset.ad.split('|');const x=day(d),v=x.habits[h];if(v===undefined)x.habits[h]=true;else if(v===true)x.habits[h]=false;else delete x.habits[h];markDay(d);viewGew()},'click');
+  bind('[data-mtog]',el=>{const [hid,d]=el.dataset.mtog.split('|');const h=S.habits.find(z=>z.id===hid);
+    const x=day(d),v=x.habits[hid];
+    if(h.type==='avoid'){ if(v===undefined)x.habits[hid]=true; else if(v===true)x.habits[hid]=false; else delete x.habits[hid]; }
+    else { if(v===true)delete x.habits[hid]; else x.habits[hid]=true; }
+    markDay(d);viewGew()},'click');
+  bind('[data-hmv]',el=>{const [hid,dir]=el.dataset.hmv.split('|');const i=S.habits.findIndex(h=>h.id===hid);
+    const j=i+(+dir); if(i<0||j<0||j>=S.habits.length)return;
+    const [h]=S.habits.splice(i,1);S.habits.splice(j,0,h);markMeta();viewGew()},'click');
   bind('[data-hedit]',el=>habitModal(S.habits.find(h=>h.id===el.dataset.hedit)),'click');
   bind('#hNew',()=>habitModal(null),'click');
   M.querySelectorAll('[data-gv]').forEach(b=>b.onclick=()=>{S.settings.gewView=b.dataset.gv;markMeta();viewGew()});
+  bind('[data-goalgo]',el=>{const id=el.dataset.goalgo;
+    S.settings.zieleView='liste';markMeta();
+    page='ziele';location.hash='ziele';render();
+    setTimeout(()=>{const e=document.querySelector(`[data-gid="${id}"]`);
+      if(e){e.scrollIntoView({behavior:'smooth',block:'center'});e.classList.add('gflash');setTimeout(()=>e.classList.remove('gflash'),1600)}},220)},'click');
   lbWachsen();
   bindBody(viewGew);
   bind('[data-mnav]',el=>{const m=gewMonth||today().slice(0,7),d=new Date(+m.slice(0,4),+m.slice(5,7)-1+(+el.dataset.mnav),1);const nm=iso(d).slice(0,7);gewMonth=nm===today().slice(0,7)?null:nm;viewGew()},'click');
@@ -2704,13 +2736,13 @@ function habMonthCard(){
   const rows=S.habits.map(h=>{const past=ds.filter(d=>d<=t),x=habitRate(h,past);
     const cells=ds.map(d=>{const we=wdIdx(d)>=5;if(d>t)return`<span class="mc fut ${we?'we':''}"></span>`;
       if(!hStarted(h,d)||(hFreq(h)==='days'&&!isDue(h,d)))return`<span class="mc na ${we?'we':''}"></span>`;
-      const v=S.days[d]?.habits?.[h.id];return`<button class="mc ${v===true?'ok':v===false?'slip':''} ${we?'we':''}" data-mday="${d}" title="${fmtDate(d)}"></button>`}).join('');
-    return`<div class="mrow"><div class="mname">${h.icon} ${esc(h.name)}</div><div class="mcells" style="--n:${n}">${cells}</div><div class="mq ${!x.na&&x.r>=.8?'hit':''}">${x.na?'–':x.ok+'/'+x.goal}</div></div>`}).join('');
+      const v=S.days[d]?.habits?.[h.id];return`<button class="mc ${v===true?'ok':v===false?'slip':''} ${we?'we':''}" data-mtog="${h.id}|${d}" title="${fmtDate(d)} – antippen zum Abhaken"></button>`}).join('');
+    return`<div class="mrow"><button class="mname mname-b" data-hedit="${h.id}" title="Bearbeiten">${h.icon} ${esc(h.name)}</button><div class="mcells" style="--n:${n}">${cells}</div><div class="mq ${!x.na&&x.r>=.8?'hit':''}">${x.na?'–':x.ok+'/'+x.goal}</div></div>`}).join('');
   return`<div class="card hmonth" style="margin-bottom:20px">
     <div class="h-top"><h3>Monatsübersicht</h3><div class="mnav"><button data-mnav="-1" aria-label="Vorheriger Monat">‹</button><span>${label}</span><button data-mnav="1" aria-label="Nächster Monat" ${isCur?'disabled':''}>›</button></div></div>
     <div class="mlegend"><span><i class="mc ok"></i>geschafft</span><span><i class="mc slip"></i>Ausrutscher</span><span><i class="mc"></i>offen</span><span><i class="mc na"></i>nicht geplant</span></div>
     ${head}${rows}
-    <p class="hint" style="margin:10px 0 0">Tippe auf einen Tag, um ihn auf Mein Tag im Rückblick zu öffnen.</p>
+    <p class="hint" style="margin:10px 0 0">Tippe in eine Zeile, um den Tag abzuhaken. Oben in der Datumsleiste öffnest du den Tag im Rückblick, links den Namen zum Bearbeiten.</p>
   </div>`;
 }
 function habitModal(h){
