@@ -2108,7 +2108,7 @@ function zbPaint(a,t){
 function zbPaintAll(){zbLive().forEach(a=>zbPaint(a,ZB.ph))}
 /* Eine Schleife, dauerhaft. Sie beendet sich, sobald die Seite gewechselt wird. */
 function zbLoop(){
-  if(page!=='zielbild'||!document.getElementById('zbSky')){ZB.run=false;return}
+  if(!document.getElementById('zbSky')){ZB.run=false;return}
   ZB.ph+=.015;zbPaintAll();requestAnimationFrame(zbLoop);
 }
 function zbDrag(g,a){
@@ -2210,7 +2210,7 @@ function zbOpen(a){
     toast(a.name+' ausgeblendet. Unten wieder einschalten.',2600)},'click');
 }
 let ZB_RZ;
-addEventListener('resize',()=>{clearTimeout(ZB_RZ);ZB_RZ=setTimeout(()=>{if(page==='zielbild')zbBuild()},160)});
+addEventListener('resize',()=>{clearTimeout(ZB_RZ);ZB_RZ=setTimeout(()=>{if(document.getElementById('zbSky'))zbBuild()},160)});
 
 function viewIdeal(){
   const {now}=idealNow();
