@@ -2534,7 +2534,7 @@ function orbitSvg(){
       <text x="${CX}" y="500" text-anchor="middle" fill="var(--muted-2)" style="font-size:12px;font-weight:500">letzte 7 Tage</text>`;
   hs.forEach((h,i)=>{
     const w=hWeek(h), ang=(-90+i*(360/n))*Math.PI/180;
-    const x=CX+RX*Math.cos(ang), y=CY+RY*Math.sin(ang);
+    const x=CX+RX*Math.cos(ang), y=CY+RY*Math.sin(ang), oben=y<CY-70;
     const col=ZB_AREAS.find(a=>a.id===zbOfHabit(h))?.hue||'var(--accent)';
     let seg='';
     for(let k=0;k<7;k++){
@@ -2545,8 +2545,8 @@ function orbitSvg(){
     s+=`<g class="ob-h" data-hedit="${h.id}" style="cursor:pointer">
       <circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="30" fill="var(--panel-2)"/>${seg}
       <text x="${x.toFixed(0)}" y="${(y+6).toFixed(0)}" text-anchor="middle" fill="${col}" style="font-family:Faustina,Georgia,serif;font-size:17px;font-weight:600">${w.kept}</text>
-      <text x="${x.toFixed(0)}" y="${(y+54).toFixed(0)}" text-anchor="middle" fill="var(--ink)" style="font-size:12.5px;font-weight:600">${esc(h.name.length>20?h.name.slice(0,19)+'…':h.name)}</text>
-      <text x="${x.toFixed(0)}" y="${(y+70).toFixed(0)}" text-anchor="middle" fill="var(--muted-2)" style="font-size:11px">${w.kept} von ${w.due||7} Tagen</text></g>`;
+      <text x="${x.toFixed(0)}" y="${(y+(oben?-46:54)).toFixed(0)}" text-anchor="middle" fill="var(--ink)" style="font-size:12.5px;font-weight:600">${esc(h.name.length>20?h.name.slice(0,19)+'…':h.name)}</text>
+      <text x="${x.toFixed(0)}" y="${(y+(oben?-30:70)).toFixed(0)}" text-anchor="middle" fill="var(--muted-2)" style="font-size:11px">${w.kept} von ${w.due||7} Tagen</text></g>`;
   });
   return `<svg viewBox="0 20 900 620" style="width:100%;display:block" role="img" aria-label="Deine Woche">${s}</svg>`;
 }
@@ -2678,7 +2678,7 @@ function viewGew(){
     <div class="h-top"><h3>Diese Woche</h3><button class="btn" id="hNew">＋ Neue Gewohnheit</button></div>
     <p class="hint">Antippen, wenn erledigt. Bei Verzicht: ✓ standhaft → ✗ Ausrutscher → leer. Rückwirkend abhaken geht auch.</p>
     ${S.habits.length?`<div class="week">${head}
-      ${S.habits.map(h=>`<button class="h-name" data-hedit="${h.id}" title="Bearbeiten">${h.icon} ${esc(h.name)}<small>${freqLabel(h)}${h.type==='avoid'?' · <span class="h-av">Verzicht</span>':''}</small></button>`+wk.map(d=>cell(h,d)).join('')+stat(h)).join('')}
+      ${S.habits.map(h=>`<button class="h-name" data-hedit="${h.id}" title="Bearbeiten">${h.icon} ${esc(h.name)}</button>`+wk.map(d=>cell(h,d)).join('')+stat(h)).join('')}
     </div>`:'<p class="empty">Noch keine Gewohnheiten. Leg deine erste an.</p>'}
     <p class="hint" style="margin:12px 0 0">Tippe auf den Namen einer Gewohnheit, um sie zu bearbeiten.</p>
   </div>
