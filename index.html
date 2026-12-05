@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Erfolgsjournal</title>
+<title>Atlas</title>
 <meta name="theme-color" content="#1c2230">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -252,6 +252,36 @@ body.t-verbindlich .now-label{color:var(--accent)}
 body.t-verbindlich .thread{grid-template-columns:1fr;position:relative;padding-left:32px}
 body.t-verbindlich .thread::before{content:"";position:absolute;left:10px;top:28px;bottom:24px;width:2px;background:var(--accent)}
 body.t-verbindlich .thread>.card{position:relative}
+/* ---- Zielbild ---- */
+.zb-stage{background:#15242b;border-radius:var(--r);position:relative;overflow:hidden;
+  height:min(62vh,540px);touch-action:none}
+.zb-stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.zb-hit{cursor:grab}
+.zb-hit:active{cursor:grabbing}
+.zb-hit:focus{outline:none}
+.zb-ring{fill:none}
+.zb-grip{cursor:nwse-resize}
+.zb-lab{font:600 13px/1 Inter,sans-serif;fill:#edf4f2;pointer-events:none}
+.zb-sub{font:500 11px/1 Inter,sans-serif;fill:#7d9c9c;pointer-events:none}
+.zb-core{font-family:Newsreader,Georgia,serif;font-size:16px;font-weight:600;fill:#edf4f2;pointer-events:none}
+.zb-coresub{font:500 10px/1 Inter,sans-serif;fill:#7d9c9c;pointer-events:none}
+.zb-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.zb-seg{display:flex;gap:2px;background:var(--line);border-radius:999px;padding:3px}
+.zb-seg button{border:0;background:none;cursor:pointer;color:var(--muted);font:500 12px/1 Inter,sans-serif;
+  padding:7px 11px;border-radius:999px}
+.zb-seg button[aria-pressed="true"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.zb-empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;
+  color:#9bb3b2;font-size:14px;line-height:1.6}
+.zb-list{display:flex;flex-direction:column;gap:2px;margin-top:4px}
+.zb-row{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid var(--line);
+  width:100%;text-align:left;background:none;border-left:0;border-right:0;border-top:0;font:inherit;
+  color:var(--ink);cursor:pointer}
+.zb-row:last-child{border-bottom:0}
+.zb-row .zb-dot{width:12px;height:12px;border-radius:50%;flex:0 0 12px}
+.zb-row span{flex:1;font-size:15px}
+.zb-row em{font-style:normal;font-size:12.5px;color:var(--muted)}
+.zb-row.off span{color:var(--muted)}
+.zb-row.off .zb-dot{background:transparent!important;box-shadow:inset 0 0 0 1.5px var(--line)}
 body.t-verbindlich .thread>.card::before{content:"";position:absolute;left:-29px;top:22px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--accent)}
 body.t-verbindlich details.more summary{border-radius:4px}
 @media (max-width:860px){.hero{height:210px}.hq{font-size:14px}body.t-verbindlich .hero{height:auto}body.t-verbindlich .thread{padding-left:24px}body.t-verbindlich .thread::before{left:6px}body.t-verbindlich .thread>.card::before{left:-23px}}
@@ -1020,7 +1050,7 @@ function lpMockDay(){return `
     <div class="mock-bar"><i></i><i></i><i></i><span>erfolgsjournal · Mein Tag</span></div>
     <div class="mock-app">
       <aside class="m-side">
-        <div class="m-brand">${LP_SUN}<div><b>Erfolgsjournal</b><small>Log dich in deinen Tag ein</small></div></div>
+        <div class="m-brand">${LP_SUN}<div><b>Atlas</b><small>Deine Ziele im Blick</small></div></div>
         <div class="m-nav on">☀ Mein Tag</div>
         <div class="m-lbl">MEIN KOMPASS</div>
         <div class="m-nav">◎ Meine Ziele</div><div class="m-nav">▦ Gewohnheiten</div><div class="m-nav">◷ Mein idealer Tag</div>
@@ -1068,7 +1098,7 @@ function lpMockReview(){return `
 function landingHTML(){return `
 <div class="lp">
   <header class="lp-nav"><div class="lp-wrap">
-    <a class="lp-logo" href="#" onclick="return false">${LP_SUN}<span>Erfolgsjournal</span></a>
+    <a class="lp-logo" href="#" onclick="return false">${LP_SUN}<span>Atlas</span></a>
     <nav><a href="#lp-features" class="lp-link">Funktionen</a><button class="lp-btn ghost" data-go="login">Anmelden</button></nav>
   </div></header>
 
@@ -1076,7 +1106,7 @@ function landingHTML(){return `
     <div>
       <span class="lp-kicker">Raus aus dem Hamsterrad</span>
       <h1>Eine Sache.<br>Die alles verändert.</h1>
-      <p class="lp-sub">Der Alltag zieht dich in hundert Richtungen. Das Erfolgsjournal macht dein <b>Masterziel</b> zum Zentrum deines Tages: Du siehst es jeden Morgen zuerst, gehst täglich zwei Schritte darauf zu – und erkennst, wie weit du schon gekommen bist.</p>
+      <p class="lp-sub">Der Alltag zieht dich in hundert Richtungen. Atlas macht dein <b>Masterziel</b> zum Zentrum deines Tages: Du siehst es jeden Morgen zuerst, gehst täglich zwei Schritte darauf zu – und erkennst, wie weit du schon gekommen bist.</p>
       <div class="lp-cta"><button class="lp-btn" data-go="signup">Konto erstellen</button><button class="lp-btn ghost" data-go="login">Ich habe schon ein Konto</button></div>
       <div class="lp-trust">🔒 Ende-zu-Ende verschlüsselt · Server in Deutschland · Keine Werbung</div>
       <div class="lp-beta">Private Beta – nur auf Einladung</div>
@@ -1094,9 +1124,9 @@ function landingHTML(){return `
   <div class="lp-wrap lp-shot">${lpMockDay()}</div></section>
 
   <section class="lp-why"><div class="lp-wrap">
-    <span class="lp-kicker">Warum es das Erfolgsjournal gibt</span>
+    <span class="lp-kicker">Warum es das Atlas gibt</span>
     <h2>Jeden Tag im Hamsterrad.<br>Und das große Ziel bleibt liegen.</h2>
-    <p class="lp-why-lead">Arbeit, Termine, Nachrichten, Shorts bis Mitternacht. Wir sind ständig beschäftigt – aber selten mit dem, was unser Leben wirklich verändern würde. Genau aus diesem Gefühl ist das Erfolgsjournal entstanden.</p>
+    <p class="lp-why-lead">Arbeit, Termine, Nachrichten, Shorts bis Mitternacht. Wir sind ständig beschäftigt – aber selten mit dem, was unser Leben wirklich verändern würde. Genau aus diesem Gefühl ist das Atlas entstanden.</p>
     <div class="lp-steps">
       <div><small>Vorher</small><b>Viele Ziele, wenig Fortschritt</b><p>Zehn Vorsätze, fünf Apps – und am Monatsende ist keins davon wirklich weiter.</p></div>
       <div><small>Die Entscheidung</small><b>Ein Masterziel</b><p>Du legst die eine Sache fest, die alles verändert. Sie steht jeden Morgen ganz oben, vor allem anderen.</p></div>
@@ -1135,7 +1165,7 @@ function landingHTML(){return `
   
 
   <section class="lp-end"><div class="lp-wrap"><h2>Welche eine Sache würde dein Leben verändern?</h2><p class="lp-end-sub">Leg sie heute fest. Der erste Schritt dauert fünf Minuten.</p><button class="lp-btn" data-go="signup">Mein Masterziel festlegen</button></div></section>
-  <footer class="lp-foot"><div class="lp-wrap"><span>${LP_SUN} Erfolgsjournal · Private Beta</span><span>Private Testversion – kein öffentliches Angebot</span></div></footer>
+  <footer class="lp-foot"><div class="lp-wrap"><span>${LP_SUN} Atlas · Private Beta</span><span>Private Testversion – kein öffentliches Angebot</span></div></footer>
 </div>`}
 
 function showLogin(){
@@ -1268,6 +1298,7 @@ let qOffset=0;const quoteOfDay=()=>quotes[(Math.floor(new Date(today()+'T12:00')
    Navigation
    ========================================================= */
 const icons={
+  zielbild:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="8.4"/><circle cx="19" cy="8.6" r="1.9" fill="currentColor" stroke="none"/><circle cx="6.2" cy="15.4" r="1.6" fill="currentColor" stroke="none"/></svg>',
  tag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
  ziele:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>',
  gew:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4M8.5 14.5l2 2 4-4"/></svg>',
@@ -1277,9 +1308,9 @@ const icons={
 icons.settings='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>';
 icons.weg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21c0-4 4-5 6-7s1-5-2-6 0-5 4-5"/><circle cx="6" cy="21" r=".6"/><path d="M17 3l2 1-2 1"/></svg>';
 icons.ideal='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
-const pages=[['tag','Mein Tag'],['ziele','Meine Ziele'],['gew','Gewohnheiten'],['ideal','Mein idealer Tag'],['report','Reports'],['weg','Dein Weg'],['settings','Einstellungen']];
+const pages=[['tag','Mein Tag'],['zielbild','Zielbild'],['ziele','Meine Ziele'],['gew','Gewohnheiten'],['ideal','Mein idealer Tag'],['report','Reports'],['weg','Dein Weg'],['settings','Einstellungen']];
 let page='tag';try{const h=location.hash.slice(1),nav=(performance.getEntriesByType('navigation')[0]||{}).type;if(h&&pages.some(x=>x[0]===h)&&(nav==='reload'||nav==='back_forward'))page=h;else if(location.hash&&location.hash!=='#tag')history.replaceState(null,'',location.pathname+location.search+'#tag')}catch(e){}
-const MOB_OPT=[['ziele','Meine Ziele'],['gew','Gewohnheiten'],['ideal','Mein idealer Tag'],['report','Reports'],['weg','Dein Weg']];
+const MOB_OPT=[['zielbild','Zielbild'],['ziele','Meine Ziele'],['gew','Gewohnheiten'],['ideal','Mein idealer Tag'],['report','Reports'],['weg','Dein Weg']];
 const MENU_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
 function mobSet(){const m=Array.isArray(S.settings.mobNav)?S.settings.mobNav:['ziele','gew'];return['tag',...m.filter(k=>MOB_OPT.some(o=>o[0]===k)).slice(0,3)]}
 function openMobMenu(){
@@ -1298,7 +1329,7 @@ function toTop(){window.scrollTo(0,0);if(M)M.scrollTop=0}
 const appMode=on=>document.documentElement.classList.toggle('appmode',on);
 function renderNav(){
   const n=document.getElementById('nav');
-  n.innerHTML=`<div class="brand"><div class="brand-mark">${LP_SUN}</div><div><b>Erfolgsjournal</b><small>Log dich in deinen Tag ein</small></div></div>`+
+  n.innerHTML=`<div class="brand"><div class="brand-mark">${LP_SUN}</div><div><b>Atlas</b><small>Deine Ziele im Blick</small></div></div>`+
   pages.map((p,i)=>(i===1?'<div class="nav-label">Mein Kompass</div>':'')+(i===4?'<div class="nav-label">Auswertung</div>':'')+(i===5?'<div style="height:14px"></div>':'')+
    `<button class="nav-btn ${page===p[0]?'active':''} ${mobSet().includes(p[0])?'':'mob-hide'}" data-p="${p[0]}">${icons[p[0]]}<span>${p[1]}</span></button>`).join('')+
   `<button class="nav-btn nav-more ${mobSet().includes(page)?'':'active'}" id="navMore" aria-label="Menü">${MENU_IC}<span>Menü</span></button>`+
@@ -1319,7 +1350,7 @@ async function aiFill(){
   if(!SB||!cloud){toast(aiMsg({code:'no_ai'}),4000);return}
   aiBusy=true;render();
   const d=day();
-  const prompt=`Du bist der Eingabe-Assistent eines deutschen Erfolgsjournals. Der Nutzer hat frei eingesprochen, was in sein heutiges Journal soll. Ordne den Text den Feldern zu. Erfinde nichts, lass Felder weg, die nicht vorkommen. Formuliere kurz und in der Ich-Form, korrigiere Diktierfehler.
+  const prompt=`Du bist der Eingabe-Assistent einer deutschen Journal-App. Der Nutzer hat frei eingesprochen, was in sein heutiges Journal soll. Ordne den Text den Feldern zu. Erfinde nichts, lass Felder weg, die nicht vorkommen. Formuliere kurz und in der Ich-Form, korrigiere Diktierfehler.
 
 Verfügbare Ziele (id: Titel):
 ${S.goals.map(g=>g.id+': '+g.title+(g.master?' (MASTERZIEL)':'')).join('\n')||'(keine)'}
@@ -1622,9 +1653,9 @@ function viewTag(){
   bind('[data-tt]',async el=>{
     const t=d.tasks[+el.dataset.tt];if(!t||!t.t.trim())return;
     const g=goalById(t.goal);
-    const title=t.t.trim(),text=`${title}\n\nAus dem Erfolgsjournal · Tagesaufgabe vom ${new Date().toLocaleDateString('de-DE')}${g?`\nZiel: ${g.title}`:''}\n#Erfolgsjournal`;
+    const title=t.t.trim(),text=`${title}\n\nAus Atlas · Tagesaufgabe vom ${new Date().toLocaleDateString('de-DE')}${g?`\nZiel: ${g.title}`:''}\n#Atlas`;
     if(navigator.share){try{await navigator.share({title,text});toast('In TickTick: Fälligkeit „heute“ setzen – fertig.',3500)}catch(e){if(e&&e.name!=='AbortError')toast('Teilen nicht möglich.')}}
-    else{try{await navigator.clipboard.writeText(title+' heute #Erfolgsjournal');toast('Kopiert – in TickTick einfügen (Strg + V).',3500)}catch(e){toast('Kopieren hier nicht möglich.')}}
+    else{try{await navigator.clipboard.writeText(title+' heute #Atlas');toast('Kopiert – in TickTick einfügen (Strg + V).',3500)}catch(e){toast('Kopieren hier nicht möglich.')}}
   },'click');
   bind('[data-h]',el=>{const id=el.dataset.h;d.habits[id]=d.habits[id]===true?undefined:true;if(d.habits[id]===undefined)delete d.habits[id];markDay();viewTag()},'click');
   bind('[data-a]',el=>{const id=el.dataset.a,v=d.habits[id];
@@ -1789,6 +1820,346 @@ const hm=t=>{if(!t)return null;const [h,m]=t.split(':').map(Number);return h*60+
 function idealSorted(){return [...S.idealDay].sort((a,b)=>(hm(a.time)??9999)-(hm(b.time)??9999))}
 function idealNow(){const n=new Date(),cur=n.getHours()*60+n.getMinutes(),L=idealSorted().filter(x=>x.time);let now=null,next=null;
   L.forEach((x,i)=>{const st=hm(x.time),en=x.end?hm(x.end):(L[i+1]?hm(L[i+1].time):st+60);if(cur>=st&&cur<en)now=x;if(st>cur&&!next)next=x});return{now,next}}
+
+/* =========================================================
+   ZIELBILD – deine Lebensbereiche um dich herum
+   ========================================================= */
+const ZB_AREAS=[
+  {id:'koerper',  name:'Körper & Geist',   hue:'#8ab59f'},
+  {id:'beruf',    name:'Bildung & Beruf',  hue:'#c9a868'},
+  {id:'familie',  name:'Familie & Freunde',hue:'#c98f87'},
+  {id:'finanzen', name:'Finanzen',         hue:'#8099b4'},
+  {id:'haltung',  name:'Einstellung',      hue:'#a593b6'},
+  {id:'freizeit', name:'Freizeit & Spaß',  hue:'#d6a97c'}
+];
+const zbArea=id=>ZB_AREAS.find(a=>a.id===id)||ZB_AREAS[0];
+function zbCfg(){
+  const c=S.settings.zb||(S.settings.zb={});
+  if(!c.a)c.a={};
+  if(!c.mode)c.mode='ring';
+  ZB_AREAS.forEach((a,i)=>{ if(!c.a[a.id])c.a[a.id]={on:true,ang:-90+i*60,rad:1,size:1,img:null}; });
+  return c;
+}
+/* Bestehende Einträge haben noch keinen Bereich – wir raten aus dem Text. */
+function zbGuess(txt){
+  const n=(txt||'').toLowerCase();
+  if(/lauf|sport|gym|fitness|bewegung|yoga|schlaf|ernähr|essen|wasser|gesund|kilo|abnehm|rauch|alkohol|meditat/.test(n))return'koerper';
+  if(/geld|spar|euro|einkommen|umsatz|schulden|finanz|invest|depot|rücklage|puffer/.test(n))return'finanzen';
+  if(/lesen|lern|kurs|studium|beruf|karriere|job|projekt|kunde|selbstständ|weiterbild|sprache/.test(n))return'beruf';
+  if(/familie|frau|mann|kind|sohn|tochter|freund|partner|eltern|beziehung/.test(n))return'familie';
+  if(/urlaub|reise|hobby|spaß|freizeit|musik|spiel|garten/.test(n))return'freizeit';
+  return'haltung';
+}
+const zbOfGoal =g=>g.bereich||(g.bereich=zbGuess(g.title));
+const zbOfHabit=h=>h.bereich||(h.bereich=zbGuess(h.name));
+const zbGoals =id=>S.goals.filter(g=>zbOfGoal(g)===id);
+const zbHabits=id=>S.habits.filter(h=>zbOfHabit(h)===id);
+
+/* Fortschritt: Ziele und Gewohnheiten gemischt, nie unter 10 Prozent. */
+function zbProgress(id){
+  const gs=zbGoals(id), hs=zbHabits(id), days=bodyDays(realToday());
+  const gp=gs.length?gs.reduce((a,g)=>a+Math.min(1,(g.progress||0)/100),0)/gs.length:null;
+  const rs=hs.map(h=>habitRate(h,days)).filter(x=>!x.na);
+  const hp=rs.length?rs.reduce((a,x)=>a+x.r,0)/rs.length:null;
+  if(gp===null&&hp===null)return 0;
+  const v=gp===null?hp:hp===null?gp:gp*.45+hp*.55;
+  return Math.max(.1,Math.min(1,v));
+}
+const zbLive=()=>ZB_AREAS.filter(a=>zbCfg().a[a.id].on&&(zbGoals(a.id).length||zbHabits(a.id).length));
+
+let ZB={W:0,H:0,CX:0,CY:0,CORE:0,BASE:0,RX:0,RY:0,ph:0,run:false,sel:null};
+const ZBNS='http://www.w3.org/2000/svg';
+const zbMk=(t,a)=>{const n=document.createElementNS(ZBNS,t);for(const k in a)n.setAttribute(k,a[k]);return n};
+const zbRad=a=>ZB.BASE*(.74+zbProgress(a.id)*.36)*(zbCfg().a[a.id].size||1);
+function zbPos(a){const c=zbCfg().a[a.id],t=c.ang*Math.PI/180;
+  return{x:ZB.CX+Math.cos(t)*ZB.RX*c.rad,y:ZB.CY+Math.sin(t)*ZB.RY*c.rad}}
+function zbWrap(s,max){const w=s.split(' '),o=[];let c='';
+  w.forEach(x=>{if((c+' '+x).trim().length>max&&c){o.push(c);c=x}else c=(c+' '+x).trim()});
+  if(c)o.push(c);return o}
+
+function viewZielbild(){
+  const c=zbCfg(), live=zbLive();
+  M.innerHTML=`
+  <div class="section-head"><div><h1>Zielbild</h1>
+    <p>Du in der Mitte, deine Lebensbereiche drumherum. Antippen zum Öffnen, ziehen zum Verschieben,
+       am kleinen Punkt die Größe ändern.</p></div></div>
+  <div class="card" style="padding:14px">
+    <div class="zb-stage" id="zbStage">
+      <svg id="zbSky" role="img" aria-label="Deine Lebensbereiche"></svg>
+      ${live.length?'':'<div class="zb-empty">Sobald du ein Ziel oder eine Gewohnheit angelegt hast,<br>erscheint sie hier als Bubble.</div>'}
+    </div>
+    <div class="zb-bar">
+      <div class="zb-seg" role="group" aria-label="Fortschritt zeigen als">
+        <button data-zbm="ring">Ring</button><button data-zbm="wasser">Wasserstand</button><button data-zbm="puls">Puls</button>
+      </div>
+      <button class="btn small ghost no-ag" id="zbCore">Bild in die Mitte</button>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3>Deine Bereiche</h3>
+    <p class="hint">Was du ausblendest, verschwindet aus dem Zielbild.</p>
+    <div class="zb-list" id="zbList"></div>
+  </div>`;
+
+  document.querySelectorAll('[data-zbm]').forEach(b=>{
+    b.setAttribute('aria-pressed',String(b.dataset.zbm===c.mode));
+    b.onclick=()=>{c.mode=b.dataset.zbm;markMeta();viewZielbild()};
+  });
+  bind('#zbCore',()=>zbPick(null),'click');
+  zbRenderList();
+  if(live.length)zbBuild();
+}
+
+function zbRenderList(){
+  const c=zbCfg(),el=document.getElementById('zbList');if(!el)return;
+  el.innerHTML=ZB_AREAS.map(a=>{
+    const n=zbGoals(a.id).length+zbHabits(a.id).length, on=c.a[a.id].on;
+    return `<button class="zb-row${on?'':' off'}" data-zba="${a.id}">
+      <span class="zb-dot" style="background:${a.hue}"></span>
+      <span>${esc(a.name)}</span>
+      <em>${!n?'noch nichts drin':on?Math.round(zbProgress(a.id)*100)+' %':'ausgeblendet'}</em></button>`}).join('');
+  el.querySelectorAll('[data-zba]').forEach(b=>b.onclick=()=>{
+    const x=c.a[b.dataset.zba];x.on=!x.on;markMeta();viewZielbild();
+    toast(x.on?'Wieder im Zielbild.':'Ausgeblendet.',1800);
+  });
+}
+
+function zbBuild(){
+  const sky=document.getElementById('zbSky'),stage=document.getElementById('zbStage');
+  if(!sky||!stage)return;
+  const r=stage.getBoundingClientRect();
+  ZB.W=r.width;ZB.H=r.height;ZB.CX=ZB.W/2;ZB.CY=ZB.H/2;
+  const m=Math.min(ZB.W,ZB.H);
+  ZB.CORE=Math.max(24,Math.min(m*.085,48));
+  ZB.BASE=Math.max(21,Math.min(m*.076,44));
+  const rawX=ZB.W/2-ZB.BASE-14, rawY=ZB.H/2-ZB.BASE-40, fl=ZB.CORE+ZB.BASE*1.45;
+  ZB.RX=Math.max(fl,Math.min(rawX,rawY*1.4));
+  ZB.RY=Math.max(fl,Math.min(rawY,ZB.RX*1.5));
+  sky.setAttribute('viewBox',`0 0 ${ZB.W} ${ZB.H}`);
+  sky.textContent='';
+  const c=zbCfg(),live=zbLive();
+
+  const defs=zbMk('defs');
+  const gg=zbMk('radialGradient',{id:'zbg'});
+  gg.append(zbMk('stop',{offset:'0%','stop-color':'#6fa79c','stop-opacity':'.24'}),
+            zbMk('stop',{offset:'100%','stop-color':'#6fa79c','stop-opacity':'0'}));
+  defs.append(gg);
+  const cpc=zbMk('clipPath',{id:'zbcp-core'});cpc.append(zbMk('circle',{id:'zbc-core',r:1,cx:0,cy:0}));
+  defs.append(cpc);
+  live.forEach(a=>{
+    const lg=zbMk('linearGradient',{id:'zblg-'+a.id,x1:'0',y1:'0',x2:'0',y2:'1'});
+    lg.append(zbMk('stop',{offset:'0%','stop-color':a.hue,'stop-opacity':'.95'}),
+              zbMk('stop',{offset:'100%','stop-color':a.hue,'stop-opacity':'.6'}));
+    const cp=zbMk('clipPath',{id:'zbcp-'+a.id});cp.append(zbMk('circle',{id:'zbc-'+a.id,r:1,cx:0,cy:0}));
+    defs.append(lg,cp);
+  });
+  sky.append(defs);
+  sky.append(zbMk('ellipse',{cx:ZB.CX,cy:ZB.CY,rx:ZB.RX*1.2,ry:ZB.RY*1.2,fill:'url(#zbg)','pointer-events':'none'}));
+
+  const th=zbMk('g');sky.append(th);
+  live.forEach(a=>th.append(zbMk('path',{class:'zbthread','data-id':a.id,fill:'none',stroke:a.hue,
+    'stroke-width':1.5,'stroke-linecap':'round',opacity:.46})));
+
+  const core=zbMk('g',{'pointer-events':'none'});
+  core.append(zbMk('circle',{cx:ZB.CX,cy:ZB.CY,r:ZB.CORE,fill:'#1d3038'}));
+  if(c.core){
+    const b=zbMk('g',{'clip-path':'url(#zbcp-core)'});
+    b.append(zbMk('image',{href:c.core,x:ZB.CX-ZB.CORE,y:ZB.CY-ZB.CORE,width:ZB.CORE*2,height:ZB.CORE*2,
+      preserveAspectRatio:'xMidYMid slice'}));
+    core.append(b);
+    const q=document.getElementById('zbc-core');q.setAttribute('cx',ZB.CX);q.setAttribute('cy',ZB.CY);q.setAttribute('r',ZB.CORE);
+  }
+  core.append(zbMk('circle',{cx:ZB.CX,cy:ZB.CY,r:ZB.CORE,fill:'none',stroke:'#6fa79c','stroke-width':1.4,opacity:.6}));
+  core.append(zbMk('circle',{cx:ZB.CX,cy:ZB.CY,r:ZB.CORE+5,fill:'none',stroke:'#6fa79c','stroke-width':1,opacity:.2}));
+  if(!c.core){
+    const t1=zbMk('text',{x:ZB.CX,y:ZB.CY-1,'text-anchor':'middle',class:'zb-core'});
+    t1.textContent=(S.name||'Du').split(' ')[0];
+    const t2=zbMk('text',{x:ZB.CX,y:ZB.CY+14,'text-anchor':'middle',class:'zb-coresub'});
+    t2.textContent=live.length+' Bereiche';
+    core.append(t1,t2);
+  }
+  sky.append(core);
+
+  live.forEach(a=>{
+    const g=zbMk('g',{class:'zb-hit','data-id':a.id,tabindex:'0',role:'button'});
+    g.append(zbMk('circle',{class:'zbv',fill:'#1d3038'}));
+    g.append(zbMk('circle',{class:'zbt',fill:a.hue,opacity:.14}));
+    const cl=zbMk('g',{'clip-path':`url(#zbcp-${a.id})`});
+    if(c.a[a.id].img)cl.append(zbMk('image',{class:'zbp',href:c.a[a.id].img,preserveAspectRatio:'xMidYMid slice'}));
+    cl.append(zbMk('path',{class:'zbl',fill:`url(#zblg-${a.id})`,d:''}));
+    g.append(cl);
+    g.append(zbMk('circle',{class:'zb-ring',stroke:a.hue,'stroke-width':1.3,opacity:.65}));
+    g.append(zbMk('circle',{class:'zba',stroke:a.hue,'stroke-width':3,fill:'none','stroke-linecap':'round'}));
+    zbWrap(a.name,14).forEach(()=>g.append(zbMk('text',{'text-anchor':'middle',class:'zb-lab'})));
+    g.append(zbMk('text',{'text-anchor':'middle',class:'zb-sub'}));
+    sky.append(g);
+    zbDrag(g,a);
+  });
+  const hs=zbMk('g');sky.append(hs);
+  live.forEach(a=>{const h=zbMk('circle',{class:'zb-grip','data-id':a.id,r:7,fill:a.hue,opacity:.55,
+    stroke:'#15242b','stroke-width':2});hs.append(h);zbSize(h,a)});
+
+  if(!ZB.run){ZB.run=true;requestAnimationFrame(zbLoop)}
+  zbPaintAll();
+}
+
+function zbPaint(a,t){
+  const sky=document.getElementById('zbSky');if(!sky)return;
+  const g=sky.querySelector(`g[data-id="${a.id}"]`);if(!g)return;
+  const c=zbCfg(),cfg=c.a[a.id],p=zbPos(a),pr=zbProgress(a.id),br=zbRad(a);
+  const beat=(c.mode==='wasser')?0:Math.sin(t*.9)*br*.035*(.35+pr);
+  const r=br+beat;
+  g.querySelectorAll('circle').forEach(x=>{x.setAttribute('cx',p.x);x.setAttribute('cy',p.y)});
+  g.querySelector('.zbv').setAttribute('r',r);
+  g.querySelector('.zbt').setAttribute('r',r);
+  g.querySelector('.zb-ring').setAttribute('r',r);
+  const cp=document.getElementById('zbc-'+a.id);
+  if(cp){cp.setAttribute('cx',p.x);cp.setAttribute('cy',p.y);cp.setAttribute('r',r)}
+  const ph=g.querySelector('.zbp');
+  if(ph){ph.setAttribute('x',p.x-r);ph.setAttribute('y',p.y-r);ph.setAttribute('width',r*2);ph.setAttribute('height',r*2)}
+  const lq=g.querySelector('.zbl'),ar=g.querySelector('.zba'),ti=g.querySelector('.zbt');
+  if(c.mode==='wasser'){
+    const top=p.y+r-2*r*pr;let d=`M ${(p.x-r).toFixed(1)} ${top.toFixed(1)}`;
+    for(let i=1;i<=18;i++){const f=i/18;
+      d+=` L ${(p.x-r+2*r*f).toFixed(1)} ${(top+Math.sin(f*Math.PI*2+t*1.3)*3.2).toFixed(1)}`}
+    lq.setAttribute('d',d+` L ${(p.x+r).toFixed(1)} ${(p.y+r).toFixed(1)} L ${(p.x-r).toFixed(1)} ${(p.y+r).toFixed(1)} Z`);
+    lq.setAttribute('opacity',cfg.img?.62:1);ar.setAttribute('opacity',0);
+    ti.setAttribute('opacity',cfg.img?0:.14);
+  }else{
+    lq.setAttribute('d','');
+    ti.setAttribute('opacity',cfg.img?0:(c.mode==='puls'?.14+pr*.5:.12+pr*.22));
+    if(c.mode==='ring'){
+      const R=r+7,C=2*Math.PI*R;
+      ar.setAttribute('r',R);
+      ar.setAttribute('stroke-dasharray',`${(pr*C).toFixed(1)} ${C.toFixed(1)}`);
+      ar.setAttribute('transform',`rotate(-90 ${p.x} ${p.y})`);
+      ar.setAttribute('opacity',.9);
+    }else ar.setAttribute('opacity',0);
+  }
+  const tx=g.querySelectorAll('text'),ls=zbWrap(a.name,14);
+  tx.forEach((e,i)=>{e.setAttribute('x',p.x);e.setAttribute('y',p.y+r+19+i*15)});
+  ls.forEach((l,i)=>{if(tx[i])tx[i].textContent=l});
+  const last=tx[tx.length-1];
+  if(last)last.textContent=Math.round(pr*100)+' %';
+  g.setAttribute('aria-label',`${a.name}, ${Math.round(pr*100)} Prozent`);
+  const hd=sky.querySelector(`.zb-grip[data-id="${a.id}"]`);
+  if(hd){const k=Math.SQRT1_2;hd.setAttribute('cx',p.x+r*k);hd.setAttribute('cy',p.y+r*k)}
+  const tp=sky.querySelector(`path.zbthread[data-id="${a.id}"]`);
+  if(tp){
+    const dx=p.x-ZB.CX,dy=p.y-ZB.CY,len=Math.hypot(dx,dy)||1;
+    const ux=dx/len,uy=dy/len,nx=-uy,ny=ux;
+    const f0={x:ZB.CX+ux*(ZB.CORE+6),y:ZB.CY+uy*(ZB.CORE+6)},t0={x:p.x-ux*r,y:p.y-uy*r};
+    const amp=Math.min(14,Math.hypot(t0.x-f0.x,t0.y-f0.y)*.1);
+    let d='';
+    for(let i=0;i<=24;i++){const f=i/24,env=Math.sin(f*Math.PI),o=Math.sin(f*Math.PI*2.1-t)*amp*env;
+      d+=(i?'L':'M')+(f0.x+(t0.x-f0.x)*f+nx*o).toFixed(1)+' '+(f0.y+(t0.y-f0.y)*f+ny*o).toFixed(1)}
+    tp.setAttribute('d',d);
+  }
+}
+function zbPaintAll(){zbLive().forEach(a=>zbPaint(a,ZB.ph))}
+/* Eine Schleife, dauerhaft. Sie beendet sich, sobald die Seite gewechselt wird. */
+function zbLoop(){
+  if(page!=='zielbild'||!document.getElementById('zbSky')){ZB.run=false;return}
+  ZB.ph+=.015;zbPaintAll();requestAnimationFrame(zbLoop);
+}
+function zbDrag(g,a){
+  let id=null,moved=false;const c=zbCfg().a[a.id];
+  g.addEventListener('pointerdown',e=>{id=e.pointerId;moved=false;g.setPointerCapture(id);e.preventDefault()});
+  g.addEventListener('pointermove',e=>{
+    if(id===null||e.pointerId!==id)return;
+    const b=document.getElementById('zbStage').getBoundingClientRect();
+    const px=e.clientX-b.left-ZB.CX,py=e.clientY-b.top-ZB.CY;
+    if(Math.hypot(px,py)>7)moved=true;
+    const x=px/ZB.RX,y=py/ZB.RY;
+    c.ang=Math.atan2(y,x)*180/Math.PI;
+    c.rad=Math.max((ZB.CORE+zbRad(a)+14)/Math.min(ZB.RX,ZB.RY),Math.min(1,Math.hypot(x,y)));
+    zbPaint(a,ZB.ph);
+  });
+  const end=()=>{if(id===null)return;try{g.releasePointerCapture(id)}catch(_){}
+    id=null;moved?markMeta():zbOpen(a)};
+  g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
+  g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();zbOpen(a)}});
+}
+function zbSize(h,a){
+  let id=null;const c=zbCfg().a[a.id];
+  h.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();id=e.pointerId;h.setPointerCapture(id)});
+  h.addEventListener('pointermove',e=>{
+    if(id===null||e.pointerId!==id)return;e.stopPropagation();
+    const b=document.getElementById('zbStage').getBoundingClientRect(),p=zbPos(a);
+    const dist=Math.hypot(e.clientX-b.left-p.x,e.clientY-b.top-p.y);
+    c.size=Math.max(.55,Math.min(2.3,dist/(ZB.BASE*(.74+zbProgress(a.id)*.36))));
+    zbPaint(a,ZB.ph);
+  });
+  const end=()=>{if(id===null)return;try{h.releasePointerCapture(id)}catch(_){}id=null;markMeta()};
+  h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);
+}
+/* Bild wählen: wird auf 320 Pixel verkleinert, sonst sprengt ein Handyfoto den Speicher. */
+function zbPick(a){
+  const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
+  inp.onchange=()=>{
+    const f=inp.files&&inp.files[0];if(!f)return;
+    const fr=new FileReader();
+    fr.onload=()=>{
+      const im=new Image();
+      im.onload=()=>{
+        const sz=320,cv=document.createElement('canvas');cv.width=cv.height=sz;
+        const k=Math.max(sz/im.width,sz/im.height),w=im.width*k,hh=im.height*k;
+        cv.getContext('2d').drawImage(im,(sz-w)/2,(sz-hh)/2,w,hh);
+        const data=cv.toDataURL('image/jpeg',.82);
+        const c=zbCfg();
+        if(a)c.a[a.id].img=data;else c.core=data;
+        markMeta();viewZielbild();toast('Bild gesetzt.',1800);
+      };
+      im.onerror=()=>toast('Dieses Bild konnte nicht gelesen werden.',2400);
+      im.src=fr.result;
+    };
+    fr.readAsDataURL(f);
+  };
+  inp.click();
+}
+function zbSheet(title,html){
+  let bg=document.getElementById('zbsheet');
+  if(bg)bg.remove();
+  bg=document.createElement('div');bg.id='zbsheet';bg.className='sheet-bg';
+  bg.onclick=e=>{if(e.target===bg)zbClose()};
+  bg.innerHTML=`<div class="card sheet" style="max-height:84vh;overflow-y:auto">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px">
+      <h3>${esc(title)}</h3><button class="x" id="zbX" aria-label="Schließen">×</button></div>${html}</div>`;
+  document.body.appendChild(bg);
+  bg.querySelector('#zbX').onclick=zbClose;
+}
+const zbClose=()=>{const b=document.getElementById('zbsheet');if(b)b.remove()};
+
+function zbOpen(a){
+  const gs=zbGoals(a.id),hs=zbHabits(a.id),days=bodyDays(realToday()),pr=zbProgress(a.id),c=zbCfg();
+  zbSheet(a.name,`
+    <div class="zb-meter" style="height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin:2px 0 8px">
+      <i style="display:block;height:100%;width:${Math.round(pr*100)}%;background:${a.hue};border-radius:9px"></i></div>
+    <p class="hint" style="margin-bottom:18px">${Math.round(pr*100)} % – aus ${gs.length} Ziel${gs.length===1?'':'en'}
+      und ${hs.length} Gewohnheit${hs.length===1?'':'en'} in diesem Bereich.</p>
+    ${gs.length?`<h4 style="font:600 12.5px Inter,sans-serif;color:var(--muted);margin:0 0 8px">Ziele</h4>
+      ${gs.map(g=>`<div style="padding:9px 0;border-bottom:1px solid var(--line)">
+        <b style="font-size:15px;font-weight:600">${esc(g.title)}</b>
+        ${g.why?`<div class="hint" style="margin-top:3px">„${esc(g.why)}"</div>`:''}
+        <div class="hint" style="margin-top:3px">${g.progress||0} %${g.deadline?' · bis '+new Date(g.deadline+'T12:00').toLocaleDateString('de-DE'):''}</div>
+      </div>`).join('')}`:'<p class="hint">Noch kein Ziel in diesem Bereich.</p>'}
+    ${hs.length?`<h4 style="font:600 12.5px Inter,sans-serif;color:var(--muted);margin:20px 0 8px">Diese Woche</h4>
+      ${hs.map(h=>{const r=habitRate(h,days);return `<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)">
+        <span style="flex:1;font-size:14.5px">${esc(h.name)}<br><span class="hint">${freqLabel(h)}</span></span>
+        <b style="font-variant-numeric:tabular-nums">${r.ok}/${r.goal||0}</b></div>`}).join('')}`:''}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:22px">
+      <button class="btn small ghost no-ag" id="zbImg">${c.a[a.id].img?'Bild tauschen':'Bild einsetzen'}</button>
+      ${c.a[a.id].img?'<button class="btn small ghost no-ag" id="zbImgDel">Bild entfernen</button>':''}
+      <button class="btn small ghost no-ag" id="zbHide">Ausblenden</button>
+    </div>`);
+  bind('#zbImg',()=>zbPick(a),'click');
+  bind('#zbImgDel',()=>{c.a[a.id].img=null;markMeta();zbClose();viewZielbild()},'click');
+  bind('#zbHide',()=>{c.a[a.id].on=false;markMeta();zbClose();viewZielbild();
+    toast(a.name+' ausgeblendet. Unten wieder einschalten.',2600)},'click');
+}
+let ZB_RZ;
+addEventListener('resize',()=>{clearTimeout(ZB_RZ);ZB_RZ=setTimeout(()=>{if(page==='zielbild')zbBuild()},160)});
+
 function viewIdeal(){
   const {now}=idealNow();
   if(!editing.ideal){
@@ -2018,7 +2389,7 @@ function viewWeg(){
   <header class="weg-hero">
     <div class="weg-kick">Dein Weg</div>
     <h1>Warum dieses Journal funktioniert</h1>
-    <p class="weg-lead">Nicht mit mehr Disziplin, sondern mit einem besseren Rahmen. Hier erfährst du, was hinter jedem Teil des Erfolgsjournals steckt – und was die Forschung dazu sagt.</p>
+    <p class="weg-lead">Nicht mit mehr Disziplin, sondern mit einem besseren Rahmen. Hier erfährst du, was hinter jedem Teil von Atlas steckt – und was die Forschung dazu sagt.</p>
   </header>
 
   <section class="weg-sec"><div class="weg-n">1</div><div>
@@ -2240,7 +2611,7 @@ async function runReview(){
   if(!data.length){toast('Für diesen Zeitraum gibt es noch keine Einträge.');return}
   reviewBusy=true;aiReview[range]='';viewReport();
   const label=range==='woche'?'diese Woche':range==='monat'?'diesen Monat':'dieses Jahr';
-  const prompt=`Du bist ein klarer, warmherziger Coach (Deutsch, Du-Form, keine Floskeln, kein Moralisieren). Werte das Erfolgsjournal von ${esc(S.name)} für ${label} aus.
+  const prompt=`Du bist ein klarer, warmherziger Coach (Deutsch, Du-Form, keine Floskeln, kein Moralisieren). Werte das Journal von ${esc(S.name)} für ${label} aus.
 
 Ziele: ${JSON.stringify(S.goals.map(g=>({masterziel:!!g.master,ziel:g.title,warum:g.why,fortschritt:g.progress+'%'})))}
 Gewohnheiten: ${JSON.stringify(S.habits.map(h=>({name:h.name,art:h.type==='avoid'?'verzichten':'tun',wochenziel:h.target})))}
@@ -2261,7 +2632,7 @@ Ausrutscher sachlich benennen, nie beschämen.`;
   reviewBusy=false;viewReport();
 }
 
-/* Monats-Check (wie im 6-Minuten-Erfolgsjournal) */
+/* Monats-Check (wie im 6-Minuten-Atlas) */
 const MC_GROUPS=[
   ['Produktivität',[['fokus','Fokus & Konzentration'],['sinn','Sinn & Motivation'],['kreativ','Kreativität & Inspiration']]],
   ['Achtsamkeit',[['dank','Dankbarkeit'],['gesund','Gesundheit'],['ruhe','Ruhe & Gelassenheit']]],
@@ -2461,7 +2832,7 @@ function viewSettings(){
    Tutorial bei der Erstanmeldung
    ========================================================= */
 const TOUR=[
-  {t:'Willkommen im Erfolgsjournal',x:'Hier loggst du dich jeden Tag in deinen Tag ein – mit einem Ziel, das dir wirklich wichtig ist. Die Tour dauert eine Minute. Alles, was du gleich siehst, sind <b>Beispiele</b> – du passt sie danach an.',name:true},
+  {t:'Willkommen bei Atlas',x:'Hier loggst du dich jeden Tag in deinen Tag ein – mit einem Ziel, das dir wirklich wichtig ist. Die Tour dauert eine Minute. Alles, was du gleich siehst, sind <b>Beispiele</b> – du passt sie danach an.',name:true},
   {p:'tag',s:'.mission',t:'Dein Masterziel',x:'Ganz oben steht immer dein wichtigstes Ziel – mit Zeitraum, Warum und dem, was sich in deinem Leben dadurch verändert. Jeden Tag, wenn du die Seite öffnest, siehst du zuerst das.'},
   {p:'tag',s:'.day-sec',t:'Dein Tag in zwei Teilen',x:'<b>Mein Plan für heute</b> bleibt den ganzen Tag offen: dein Tagesfokus, die 2 Aufgaben, die dich deinem Ziel am nächsten bringen, Gewohnheiten und worauf du bewusst verzichtest.<br><b>Tagesabschluss:</b> Am Abend öffnet sich die ehrliche Reflexion – was lief gut, was hat dich abgelenkt.'},
   {p:'tag',s:'#fab',t:'Einfach einsprechen',x:'Keine Lust zu tippen? Tippe auf das Mikrofon und sprich. Am Handy geht auch immer die Mikrofon-Taste deiner Tastatur.'},
@@ -2532,7 +2903,7 @@ function renderSheet(){
 
 function sober(){if(S.settings.layout!=='verbindlich')return;M.querySelectorAll('h3,.now-label').forEach(h=>{const n=h.firstChild;if(n&&n.nodeType===3)n.textContent=n.textContent.replace(/^[\p{Extended_Pictographic}\uFE0F\u200d\s]+/u,'')})}
 viewTag=(f=>()=>{f();sober()})(viewTag);viewZiele=(f=>()=>{f();sober()})(viewZiele);viewGew=(f=>()=>{f();sober()})(viewGew);viewWerte=(f=>()=>{f();sober()})(viewWerte);viewReport=(f=>()=>{f();sober()})(viewReport);viewSettings=(f=>()=>{f();sober()})(viewSettings);viewIdeal=(f=>()=>{f();sober()})(viewIdeal);
-function render(){if(page!=='tag')tagDate=null;DAY_OVR=page==='tag'?tagDate:null;applyPhase();renderNav();({tag:viewTag,ziele:viewZiele,gew:viewGew,werte:viewWerte,report:viewReport,settings:viewSettings,ideal:viewIdeal,weg:viewWeg})[page]();sober();renderSheet()}
+function render(){if(page!=='tag')tagDate=null;DAY_OVR=page==='tag'?tagDate:null;applyPhase();renderNav();({tag:viewTag,zielbild:viewZielbild,ziele:viewZiele,gew:viewGew,werte:viewWerte,report:viewReport,settings:viewSettings,ideal:viewIdeal,weg:viewWeg})[page]();sober();renderSheet()}
 appMode(document.querySelector('.app').style.display!=='none');
 render();
 renderSave();
