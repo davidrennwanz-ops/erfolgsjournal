@@ -1942,7 +1942,7 @@ function viewZielbild(){
   </div>
   <div class="card" style="margin-top:14px">
     <h3>Deine Bereiche</h3>
-    <p class="hint">Was du ausblendest, verschwindet aus dem Zielbild.</p>
+    <p class="hint">Hier blendest du Bereiche ein und aus. Ziele selbst bearbeitest du unter „Liste &amp; Zeitplan“ – oder tippe eine Blase an.</p>
     <div class="zb-list" id="zbList"></div>
   </div>`;
 
@@ -2183,21 +2183,24 @@ function zbOpen(a){
       <i style="display:block;height:100%;width:${Math.round(pr*100)}%;background:${a.hue};border-radius:9px"></i></div>
     <p class="hint" style="margin-bottom:18px">${Math.round(pr*100)} % – aus ${gs.length} Ziel${gs.length===1?'':'en'}
       und ${hs.length} Gewohnheit${hs.length===1?'':'en'} in diesem Bereich.</p>
-    ${gs.length?`<h4 style="font:600 12.5px Inter,sans-serif;color:var(--muted);margin:0 0 8px">Ziele</h4>
+    ${gs.length?`<h4 style="font:600 12.5px 'Hanken Grotesk',sans-serif;color:var(--muted);margin:0 0 8px">Ziele</h4>
       ${gs.map(g=>`<div style="padding:9px 0;border-bottom:1px solid var(--line)">
         <b style="font-size:15px;font-weight:600">${esc(g.title)}</b>
         ${g.why?`<div class="hint" style="margin-top:3px">„${esc(g.why)}"</div>`:''}
         <div class="hint" style="margin-top:3px">${g.progress||0} %${g.deadline?' · bis '+new Date(g.deadline+'T12:00').toLocaleDateString('de-DE'):''}</div>
       </div>`).join('')}`:'<p class="hint">Noch kein Ziel in diesem Bereich.</p>'}
-    ${hs.length?`<h4 style="font:600 12.5px Inter,sans-serif;color:var(--muted);margin:20px 0 8px">Diese Woche</h4>
+    ${hs.length?`<h4 style="font:600 12.5px 'Hanken Grotesk',sans-serif;color:var(--muted);margin:20px 0 8px">Diese Woche</h4>
       ${hs.map(h=>{const r=habitRate(h,days);return `<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)">
         <span style="flex:1;font-size:14.5px">${esc(h.name)}<br><span class="hint">${freqLabel(h)}</span></span>
         <b style="font-variant-numeric:tabular-nums">${r.ok}/${r.goal||0}</b></div>`}).join('')}`:''}
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:22px">
+      <button class="btn small no-ag" id="zbEdit">Ziele bearbeiten</button>
       <button class="btn small ghost no-ag" id="zbImg">${c.a[a.id].img?'Bild tauschen':'Bild einsetzen'}</button>
       ${c.a[a.id].img?'<button class="btn small ghost no-ag" id="zbImgDel">Bild entfernen</button>':''}
       <button class="btn small ghost no-ag" id="zbHide">Ausblenden</button>
     </div>`);
+  bind('#zbEdit',()=>{zbClose();S.settings.zieleView='liste';markMeta();viewZiele();
+    setTimeout(()=>{const e=document.querySelector('.gt');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},60)},'click');
   bind('#zbImg',()=>zbPick(a),'click');
   bind('#zbImgDel',()=>{c.a[a.id].img=null;markMeta();zbClose();viewZielbild()},'click');
   bind('#zbHide',()=>{c.a[a.id].on=false;markMeta();zbClose();viewZielbild();
