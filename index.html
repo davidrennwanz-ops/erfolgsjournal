@@ -400,7 +400,7 @@ body.t-verbindlich details.more summary{border-radius:4px}
 .edit-btn{all:unset;cursor:pointer;font-size:13.5px;font-weight:500;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);white-space:nowrap}
 .edit-btn.on{background:var(--accent);border-color:var(--accent);color:var(--ink)}
 body.t-verbindlich .edit-btn{border-radius:4px}
-/* Idealer Tag – Ansicht */
+/* Tagesrhythmus – Ansicht */
 .manifest{font-family:Faustina,Georgia,serif;font-style:italic;font-size:19px;line-height:1.5;padding:4px 0 22px;color:var(--ink);max-width:760px}
 .timeline{position:relative;padding-left:0}
 .tl-row{display:grid;grid-template-columns:118px 28px 1fr;align-items:start;min-height:64px}
@@ -1208,7 +1208,7 @@ function lpMockDay(){return `
         <div class="m-brand">${LP_SUN}<div><b>Atlas</b><small>Deine Ziele im Blick</small></div></div>
         <div class="m-nav on">☀ Mein Tag</div>
         <div class="m-lbl">MEIN KOMPASS</div>
-        <div class="m-nav">◎ Meine Ziele</div><div class="m-nav">▦ Gewohnheiten</div><div class="m-nav">◷ Mein idealer Tag</div>
+        <div class="m-nav">◎ Meine Ziele</div><div class="m-nav">▦ Gewohnheiten</div><div class="m-nav">◷ Mein Tagesrhythmus</div>
         <div class="m-lbl">AUSWERTUNG</div>
         <div class="m-nav">▮ Reports</div><div class="m-nav" style="margin-top:14px">⚙ Einstellungen</div>
         <div class="m-sync">● Synchronisiert</div>
@@ -1479,9 +1479,9 @@ const TILE_OPT=[['mission','Masterziel ganz oben','Dein wichtigstes Ziel über a
   ['review','Tagesreview','Am Abend in ein paar Sätzen festhalten, wie der Tag war.']];
 const TILE_DEF={mission:true,quote:true,grat:true,joy:true,relax:false,review:true};
 const tileOn=k=>{const o=S.settings.tiles||{};return o[k]===undefined?TILE_DEF[k]:o[k]!==false};
-const pages=[['tag','Mein Tag'],['ziele','Meine Ziele'],['gew','Gewohnheiten'],['ideal','Mein idealer Tag'],['lz','Lebenszeit'],['report','Reports'],['weg','Dein Weg'],['settings','Einstellungen']];
+const pages=[['tag','Mein Tag'],['ziele','Meine Ziele'],['gew','Gewohnheiten'],['ideal','Mein Tagesrhythmus'],['lz','Lebenszeit'],['report','Reports'],['weg','Dein Weg'],['settings','Einstellungen']];
 let page='tag';try{const h=location.hash.slice(1),nav=(performance.getEntriesByType('navigation')[0]||{}).type;if(h&&pages.some(x=>x[0]===h)&&(nav==='reload'||nav==='back_forward'))page=h;else if(location.hash&&location.hash!=='#tag')history.replaceState(null,'',location.pathname+location.search+'#tag')}catch(e){}
-const MOB_OPT=[['ziele','Meine Ziele'],['gew','Gewohnheiten'],['ideal','Mein idealer Tag'],['lz','Lebenszeit'],['report','Reports'],['weg','Dein Weg']];
+const MOB_OPT=[['ziele','Meine Ziele'],['gew','Gewohnheiten'],['ideal','Mein Tagesrhythmus'],['lz','Lebenszeit'],['report','Reports'],['weg','Dein Weg']];
 const MENU_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
 function mobSet(){const m=Array.isArray(S.settings.mobNav)?S.settings.mobNav:['ziele','gew'];return['tag',...m.filter(k=>MOB_OPT.some(o=>o[0]===k)).slice(0,3)]}
 function openMobMenu(){
@@ -2111,7 +2111,7 @@ function viewZiele(){
 }
 
 /* =========================================================
-   Mein idealer Tag
+   Mein Tagesrhythmus
    ========================================================= */
 const hm=t=>{if(!t)return null;const [h,m]=t.split(':').map(Number);return h*60+m};
 function idealSorted(){return [...S.idealDay].sort((a,b)=>(hm(a.time)??9999)-(hm(b.time)??9999))}
@@ -2576,14 +2576,14 @@ function viewIdeal(){
   if(!editing.ideal){
     const L=idealSorted(),cur=new Date().getHours()*60+new Date().getMinutes();
     M.innerHTML=`
-    <div class="section-head"><div><h1>Mein idealer Tag</h1><p>So sieht der Tag aus, für den ich arbeite – jeden Tag.</p></div>${editBtn('ideal')}</div>
+    <div class="section-head"><div><h1>Mein Tagesrhythmus</h1><p>So läuft mein Tag, wenn er läuft – der Takt, für den ich arbeite.</p></div>${editBtn('ideal')}</div>
     ${S.idealWhy?`<div class="manifest">„${esc(S.idealWhy)}“</div>`:''}
     <div class="card"><div class="timeline">${L.map(x=>{const isNow=now&&now.id===x.id,past=!isNow&&hm(x.end||x.time)<cur;
-      return `<div class="tl-row ${isNow?'now':''} ${past?'past':''}"><div class="tl-time">${esc(x.time)}${x.end?`<small>bis ${esc(x.end)}</small>`:''}</div><div class="tl-rail"><i></i></div><div class="tl-title">${esc(x.title)}${isNow?' <span class="tag" style="margin-left:6px">Jetzt</span>':''}</div></div>`}).join('')||'<p class="empty">Noch leer – über „Bearbeiten“ deinen idealen Tag anlegen.</p>'}</div></div>`;
+      return `<div class="tl-row ${isNow?'now':''} ${past?'past':''}"><div class="tl-time">${esc(x.time)}${x.end?`<small>bis ${esc(x.end)}</small>`:''}</div><div class="tl-rail"><i></i></div><div class="tl-title">${esc(x.title)}${isNow?' <span class="tag" style="margin-left:6px">Jetzt</span>':''}</div></div>`}).join('')||'<p class="empty">Noch leer – über „Bearbeiten“ deinen Tagesrhythmus anlegen.</p>'}</div></div>`;
     bindEdit('ideal',viewIdeal);return;
   }
   M.innerHTML=`
-  <div class="section-head"><div><h1>Mein idealer Tag</h1><p>So sieht der Tag aus, für den ich arbeite – jeden Tag.</p></div>${editBtn('ideal')}</div>
+  <div class="section-head"><div><h1>Mein Tagesrhythmus</h1><p>So läuft mein Tag, wenn er läuft – der Takt, für den ich arbeite.</p></div>${editBtn('ideal')}</div>
   <div class="card" style="margin-bottom:20px">
     <h3>Warum dieser Tag?</h3><p class="hint">Wenn du jeden Tag so leben könntest – was hätte sich in deinem Leben verändert?</p>
     <textarea id="iWhy" placeholder="z. B. Ich bin frei in meiner Zeiteinteilung, verdiene mein Geld mit Trading und habe morgens Zeit für mich und meine Familie.">${esc(S.idealWhy)}</textarea>
@@ -3589,7 +3589,7 @@ const TOUR=[
   {p:'tag',s:'#savepill',t:'Speichert sich selbst',x:'Du musst nie auf „Speichern“ drücken. Deine Einträge werden automatisch gesichert – <b>verschlüsselt mit deinem Passwort</b>. Niemand außer dir kann sie lesen.'},
   {p:'ziele',s:'.nav-btn[data-p="ziele"]',t:'Meine Ziele',x:'Ein <b>Masterziel</b> und höchstens zwei optionale Ziele – Fokus schlägt Vielfalt. Mit „<b>Bearbeiten</b>“ oben rechts passt du alles an: messbar, mit Zeitraum und einem Wenn-dann-Plan für schwache Momente.'},
   {p:'gew',s:'.nav-btn[data-p="gew"]',t:'Gewohnheiten',x:'Was du <b>tun</b> willst (z. B. 3× pro Woche Sport) und worauf du <b>verzichtest</b> (z. B. Social Media am Abend). Ein Ausrutscher löscht keinen Fortschritt – du siehst „23 von 30 Tagen“.'},
-  {p:'ideal',s:'.nav-btn[data-p="ideal"]',t:'Mein idealer Tag',x:'Wie sähe dein Tag aus, wenn dein Ziel erreicht ist? Hier legst du ihn mit Uhrzeiten an – als Bild, für das du arbeitest.'},
+  {p:'ideal',s:'.nav-btn[data-p="ideal"]',t:'Mein Tagesrhythmus',x:'Wie sähe dein Tag aus, wenn dein Ziel erreicht ist? Hier legst du ihn mit Uhrzeiten an – der Takt, für den du arbeitest. Fällst du mal raus, findest du hier wieder rein.'},
   {p:'report',s:'.nav-btn[data-p="report"]',t:'Reports',x:'Woche, Monat, Jahr: Was lief gut, was hat dich abgelenkt, wie viele Aufgaben für dein Ziel hast du erledigt.'},
   {p:'settings',s:'.nav-btn[data-p="settings"]',t:'Einstellungen',x:'Layout, eigene Ablenkungen, Datensicherung – und hier kannst du diese Tour jederzeit erneut starten.'},
   {t:'Los geht’s',x:'Am wichtigsten ist dein <b>Masterziel</b>. Leg es jetzt an – die Beispiele kannst du einfach überschreiben.',final:true}
