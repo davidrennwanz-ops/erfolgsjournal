@@ -342,6 +342,9 @@ body.t-verbindlich .thread>.card{position:relative}
 .zb-hit{cursor:grab}
 .zb-hit:active{cursor:grabbing}
 .zb-hit:focus{outline:none}
+.zb-core-hit{cursor:pointer}
+.zb-core-hit:focus{outline:none}
+.zb-core-hit:hover .zb-core{fill:var(--accent)}
 .zb-ring{fill:none}
 .zb-grip{cursor:nwse-resize}
 .zb-lab{font:600 13px/1 'Hanken Grotesk',sans-serif;fill:#edf4f2;pointer-events:none}
@@ -2135,7 +2138,7 @@ function viewZielbild(){
       <div class="zb-seg" role="group" aria-label="Fortschritt zeigen als">
         <button data-zbm="ring">Ring</button><button data-zbm="wasser">Wasserstand</button><button data-zbm="puls">Puls</button>
       </div>
-      <button class="btn small ghost no-ag" id="zbCore">Bild in die Mitte</button>
+
     </div>
   </div>
   <div class="card" style="margin-top:14px">
@@ -2148,7 +2151,6 @@ function viewZielbild(){
     b.setAttribute('aria-pressed',String(b.dataset.zbm===c.mode));
     b.onclick=()=>{c.mode=b.dataset.zbm;markMeta();viewZielbild()};
   });
-  bind('#zbCore',()=>zbPick(null),'click');
   bindZView();
   zbRenderList();
   if(live.length)zbBuild();
@@ -2204,7 +2206,9 @@ function zbBuild(){
   live.forEach(a=>th.append(zbMk('path',{class:'zbthread','data-id':a.id,fill:'none',stroke:a.hue,
     'stroke-width':1.5,'stroke-linecap':'round',opacity:.46})));
 
-  const core=zbMk('g',{'pointer-events':'none'});
+  const core=zbMk('g',{class:'zb-core-hit',tabindex:'0',role:'button','aria-label':'Mitte bearbeiten'});
+  core.addEventListener('click',zbCoreOpen);
+  core.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();zbCoreOpen()}});
   core.append(zbMk('circle',{cx:ZB.CX,cy:ZB.CY,r:ZB.CORE,fill:'#1d3038'}));
   if(c.core){
     const b=zbMk('g',{'clip-path':'url(#zbcp-core)'});
@@ -2217,7 +2221,7 @@ function zbBuild(){
   core.append(zbMk('circle',{cx:ZB.CX,cy:ZB.CY,r:ZB.CORE+5,fill:'none',stroke:'#6fa79c','stroke-width':1,opacity:.2}));
   if(!c.core){
     const t1=zbMk('text',{x:ZB.CX,y:ZB.CY-1,'text-anchor':'middle',class:'zb-core'});
-    t1.textContent=(S.name||'Du').split(' ')[0];
+    t1.textContent=zbCoreLabel();
     const t2=zbMk('text',{x:ZB.CX,y:ZB.CY+14,'text-anchor':'middle',class:'zb-coresub'});
     t2.textContent=live.length+' Bereiche';
     core.append(t1,t2);
@@ -2373,7 +2377,29 @@ function zbSheet(title,html){
   bg.querySelector('#zbX').onclick=zbClose;
 }
 const zbClose=()=>{const b=document.getElementById('zbsheet');if(b)b.remove()};
+function zbBind(sel,fn,ev='click'){const b=document.getElementById('zbsheet');if(!b)return;
+  b.querySelectorAll(sel).forEach(el=>el.addEventListener(ev,e=>fn(el,e)))}
 
+const zbCoreLabel=()=>{const c=zbCfg();return (c.label!==undefined&&c.label!==null?c.label:(S.name||'Du').split(' ')[0])};
+function zbCoreOpen(){
+  const c=zbCfg();
+  zbSheet('Deine Mitte',`
+    <p class="hint">Das bist du im Zentrum deines Zielbilds. Der Text erscheint in der Mitte, solange dort kein Bild liegt.</p>
+    <label class="hm-l">Was soll in der Mitte stehen?</label>
+    <input type="text" id="zbLab" class="no-ag" value="${esc(zbCoreLabel())}" placeholder="z. B. David, Mein Leben, 2027" maxlength="22">
+    <p class="hint" style="margin-top:6px">Leer lassen geht auch – dann steht dort nichts.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:22px">
+      <button class="btn small no-ag" id="zbLabSave">Speichern</button>
+      <button class="btn small ghost no-ag" id="zbCoreImg">${c.core?'Bild tauschen':'Bild einsetzen'}</button>
+      ${c.core?'<button class="btn small ghost no-ag" id="zbCoreDel">Bild entfernen</button>':''}
+    </div>`);
+  const save=()=>{const el=document.getElementById('zbLab');if(!el)return;c.label=el.value.trim();markMeta();zbClose();viewZielbild()};
+  zbBind('#zbLabSave',save);
+  const inp=document.getElementById('zbLab');
+  if(inp){inp.focus();inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();save()}})}
+  zbBind('#zbCoreImg',()=>zbPick(null));
+  zbBind('#zbCoreDel',()=>{c.core=null;markMeta();zbClose();viewZielbild()});
+}
 function zbOpen(a){
   const gs=zbGoals(a.id),hs=zbHabits(a.id),days=bodyDays(realToday()),pr=zbProgress(a.id),c=zbCfg();
   zbSheet(a.name,`
@@ -2397,12 +2423,12 @@ function zbOpen(a){
       ${c.a[a.id].img?'<button class="btn small ghost no-ag" id="zbImgDel">Bild entfernen</button>':''}
       <button class="btn small ghost no-ag" id="zbHide">Ausblenden</button>
     </div>`);
-  bind('#zbEdit',()=>{zbClose();S.settings.zieleView='liste';markMeta();viewZiele();
-    setTimeout(()=>{const e=document.querySelector('.gt');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},60)},'click');
-  bind('#zbImg',()=>zbPick(a),'click');
-  bind('#zbImgDel',()=>{c.a[a.id].img=null;markMeta();zbClose();viewZielbild()},'click');
-  bind('#zbHide',()=>{c.a[a.id].on=false;markMeta();zbClose();viewZielbild();
-    toast(a.name+' ausgeblendet. Unten wieder einschalten.',2600)},'click');
+  zbBind('#zbEdit',()=>{zbClose();S.settings.zieleView='liste';markMeta();viewZiele();
+    setTimeout(()=>{const e=document.querySelector('.gt');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},60)});
+  zbBind('#zbImg',()=>zbPick(a));
+  zbBind('#zbImgDel',()=>{c.a[a.id].img=null;markMeta();zbClose();viewZielbild()});
+  zbBind('#zbHide',()=>{c.a[a.id].on=false;markMeta();zbClose();viewZielbild();
+    toast(a.name+' ausgeblendet. Unten wieder einschalten.',2600)});
 }
 let ZB_RZ;
 addEventListener('resize',()=>{clearTimeout(ZB_RZ);ZB_RZ=setTimeout(()=>{if(document.getElementById('zbSky'))zbBuild()},160)});
