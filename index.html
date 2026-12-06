@@ -824,7 +824,9 @@ h1,h2,h3,.brand b,.gtitle,.goal-line,.sec-head .t,.fold-head .t,.lp h1,.lp h2,.l
 .yr{font-size:10px;color:var(--faint);line-height:11px;text-align:right;padding-right:6px}
 .plan-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .plan-top h3{font-size:20px;margin:0}
-.kick{font-size:11px;font-weight:600;letter-spacing:.1em;color:var(--muted-2);margin-bottom:10px}
+.kick{font-size:11px;font-weight:600;letter-spacing:.1em;color:var(--muted-2);margin-bottom:10px;display:flex;align-items:center;gap:10px}
+.kick .k-pen{all:unset;cursor:pointer;color:var(--muted-2);display:inline-flex;padding:2px;border-radius:6px}
+.kick .k-pen:hover{color:var(--ink);background:var(--field)}
 .plan-part .t-actions{margin-top:10px}
 .plan-part .logged,.plan-part .t-row{margin-bottom:6px}
 .hab-card h3{font-size:20px;margin:0}
@@ -839,8 +841,9 @@ h1,h2,h3,.brand b,.gtitle,.goal-line,.sec-head .t,.fold-head .t,.lp h1,.lp h2,.l
 .review-card{margin-top:20px}
 .review-card h3{font-size:20px;margin:0}
 .review-card textarea{min-height:120px}
-.tday{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.tday{display:flex;gap:16px;flex-wrap:wrap;align-items:stretch}
 .tday>.tcol{display:flex;flex-direction:column;gap:16px;min-width:0}
+.tday>.tcol>.card{flex:1 1 auto;box-sizing:border-box}
 .tday>.tcol:first-child{flex:999 1 360px}
 .tday>.tcol-r{flex:1 1 300px}
 .tpair{display:flex;gap:16px;flex-wrap:wrap;margin-top:16px}
@@ -1383,7 +1386,7 @@ function mobSet(){const m=Array.isArray(S.settings.mobNav)?S.settings.mobNav:['z
 function openMobMenu(){
   const ov=document.createElement('div');ov.className='mm-ov';
   ov.innerHTML=`<div class="mm"><div class="mm-head"><b>Menü</b><button class="mm-x" aria-label="Schließen">×</button></div>
-    ${pages.map((p,i)=>(i===1?'<div class="mm-lab">Mein Kompass</div>':'')+(i===4?'<div class="mm-lab">Auswertung</div>':'')+(i===5?'<div class="mm-sp"></div>':'')+
+    ${pages.map((p,i)=>(i===1?'<div class="mm-lab">Mein Kompass</div>':'')+(i===5?'<div class="mm-lab">Auswertung</div>':'')+(i===7?'<div class="mm-sp"></div>':'')+
       `<button class="mm-btn ${page===p[0]?'on':''}" data-mp="${p[0]}">${icons[p[0]]}<span>${p[1]}</span></button>`).join('')}
     ${SB&&cloud?'<button class="mm-btn mm-out" data-mout="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Abmelden</span></button>':''}</div>`;
   document.body.appendChild(ov);
@@ -1397,7 +1400,7 @@ const appMode=on=>document.documentElement.classList.toggle('appmode',on);
 function renderNav(){
   const n=document.getElementById('nav');
   n.innerHTML=`<div class="brand"><div class="brand-mark">${LP_SUN}</div><div><b>Atlas</b><small>Deine Ziele im Blick</small></div></div>`+
-  pages.map((p,i)=>(i===1?'<div class="nav-label">Mein Kompass</div>':'')+(i===4?'<div class="nav-label">Auswertung</div>':'')+(i===5?'<div style="height:14px"></div>':'')+
+  pages.map((p,i)=>(i===1?'<div class="nav-label">Mein Kompass</div>':'')+(i===5?'<div class="nav-label">Auswertung</div>':'')+(i===7?'<div style="height:14px"></div>':'')+
    `<button class="nav-btn ${page===p[0]?'active':''} ${mobSet().includes(p[0])?'':'mob-hide'}" data-p="${p[0]}">${icons[p[0]]}<span>${p[1]}</span></button>`).join('')+
   `<button class="nav-btn nav-more ${mobSet().includes(page)?'':'active'}" id="navMore" aria-label="Menü">${MENU_IC}<span>Menü</span></button>`+
   `<div class="side-foot"><span id="sync" class="sync"></span>${SB&&cloud?'<button class="logout-side" id="logoutSide"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Abmelden</button>':''}</div>`;
@@ -1672,19 +1675,16 @@ function viewTag(){
   const tilesHTML=`
     ${(()=>{const tl=id=>TL.find(x=>x.id===id);
       const plain=o=>tileHTML(Object.assign({},o,{wide:0}));
+      const pen=id=>{const o=tl(id);return o.filled&&!isEd(id)?`<button class="k-pen" data-pen="${id}" title="Bearbeiten">${PEN}</button>`:''};
       const nTask=Math.max(1,d.tasks.filter(x=>x.t.trim()).length), dTask=filledTasks.filter(x=>x.done).length;
       const planCard=`<div class="card plan-card">
         <div class="plan-top"><h3>Mein Plan für heute</h3><span class="meta">${dTask} von ${nTask} erledigt</span></div>
         <div class="bar" style="height:5px;margin:12px 0 24px"><i style="width:${Math.round(dTask/nTask*100)}%;background:var(--thread)"></i></div>
-        <div class="kick">TAGESFOKUS</div>
-        <div class="plan-part">${tileBody(tl('focus'))}</div>
-        <div class="kick" style="margin-top:24px">DIESE SCHRITTE BRINGEN MICH HEUTE MEINEM ZIEL NÄHER</div>
-        <div class="plan-part">${tileBody(tl('tasks'))}</div>
+        <div class="kick">TAGESFOKUS${pen('focus')}</div>
+        <div class="plan-part" data-tile="focus">${tileBody(tl('focus'))}</div>
+        <div class="kick" style="margin-top:24px">DIESE SCHRITTE BRINGEN MICH HEUTE MEINEM ZIEL NÄHER${pen('tasks')}</div>
+        <div class="plan-part" data-tile="tasks">${tileBody(tl('tasks'))}</div>
       </div>`;
-      const gest=(()=>{const y=addDays(today(),-1),yd=S.days[y];if(!yd)return '';
-        const due=S.habits.filter(h=>hStarted(h,y)&&(hFreq(h)==='weekly'||isDue(h,y)));
-        if(!due.length)return '';const ok=due.filter(h=>yd.habits?.[h.id]===true).length;
-        return `<p class="calm">Gestern ${ok} von ${due.length} gehalten. Ein ausgelassener Tag ändert am Ganzen nichts.</p>`})();
       const habCard=S.habits.length?`<div class="card hab-card">
         <h3>Meine Gewohnheiten</h3>
         <p class="meta" style="margin:3px 0 16px">Heute ${habDone} von ${dueH.length}</p>
@@ -1694,14 +1694,12 @@ function viewTag(){
             <span class="hbox ${on?'on':''} ${slip?'slip':''}" style="${on?`background:${col};border-color:${col}`:''}">${on?'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#13222a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>':slip?'✗':''}</span>
             <span class="hname ${on?'struck':''}">${esc(h.name)}</span>
             <span class="hdot" style="background:${col}"></span></button>`}).join('')||'<span class="empty">Heute steht keine Gewohnheit an.</span>'}
-        ${gest}
       </div>`:'';
       return `<div class="tday">
         <div class="tcol">${planCard}</div>
         <div class="tcol tcol-r">${habCard}</div>
       </div>
-      <div class="tpair">${plain(tl('grat'))}${plain(tl('joy'))}</div>
-      <div class="tsolo">${tileHTML(Object.assign({},tl('relax'),{wide:0}))}</div>`})()}`;
+      <div class="tpair">${plain(tl('grat'))}${plain(tl('joy'))}</div>`})()}`;
   const closeKey='abschluss:'+today();
   const closeOpen=uiOpen(closeKey,isEve&&!eveningDone);
   const closeSum=eveningDone?'✓ Tag abgeschlossen':isEve?'Jetzt dran':`öffnet ab ${eve}:00 Uhr`;
@@ -1741,12 +1739,12 @@ function viewTag(){
   /* Kacheln: Eingaben, Eintragen, Bearbeiten, Abhaken */
   const setK=(k,v)=>{const [a,i]=k.split(':');
     if(a==='goal')d.goal=v;else if(a==='joy')d.joy=v;else if(a==='task')d.tasks[+i].t=v;else if(a==='taskgoal')d.tasks[+i].goal=v;else if(a==='grat')d.grat[+i]=v;else if(a==='relax')d.relax[+i].t=v;markDay()};
-  M.querySelectorAll('.tile [data-k]').forEach(el=>{
+  M.querySelectorAll('[data-tile] [data-k]').forEach(el=>{
     el.addEventListener(el.tagName==='SELECT'?'change':'input',()=>setK(el.dataset.k,el.value));
     if(el.tagName!=='SELECT')el.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();const id=el.closest('[data-tile]').dataset.tile;tileEdit[tk(id)]=false;viewTag()}});
   });
   M.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>{tileEdit[tk(b.dataset.save)]=false;viewTag()});
-  M.querySelectorAll('[data-pen]').forEach(b=>b.onclick=()=>{const id=b.dataset.pen;tileEdit[tk(id)]=true;viewTag();const f=M.querySelector(`[data-tile="${id}"] [data-k]`);if(f){f.focus();if(f.select)f.select()}});
+  M.querySelectorAll('[data-pen]').forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.pen;tileEdit[tk(id)]=true;viewTag();const f=M.querySelector(`[data-tile="${id}"] [data-k]`);if(f){f.focus();if(f.select)f.select()}});
   M.querySelectorAll('[data-ck]').forEach(c=>c.onchange=()=>{const [a,i]=c.dataset.ck.split(':');
     if(a==='goal'){d.goalDone=c.checked;if(c.checked)toast('Tagesfokus erreicht – stark! 💪',2500)}
     else if(a==='task'){d.tasks[+i].done=c.checked;if(c.checked)toast('Deinem Ziel ein Stück näher 💪')}
@@ -2296,6 +2294,7 @@ function zbOpen(a){
 let ZB_RZ;
 addEventListener('resize',()=>{clearTimeout(ZB_RZ);ZB_RZ=setTimeout(()=>{if(document.getElementById('zbSky'))zbBuild()},160)});
 
+const lzDateOk=v=>/^\d{4}-\d{2}-\d{2}$/.test(v)&&+v.slice(0,4)>=1900&&+v.slice(0,4)<=2200;
 function lzCfg(){const c=S.settings.lz||(S.settings.lz={});
   if(!c.geb)c.geb='';if(!c.spanne)c.spanne=85;if(c.ziel===undefined)c.ziel='';return c}
 function viewLz(){
@@ -2305,10 +2304,10 @@ function viewLz(){
     M.innerHTML=`<div class="section-head"><div><h1>Lebenszeit</h1>
       <p>Eine Zeile ist ein Jahr, ein Punkt eine Woche. Trag deinen Geburtstag ein, dann siehst du, wo du stehst.</p></div></div>
       <div class="card" style="max-width:420px">
-        <label class="hm-l">Geburtstag</label><input type="date" id="lzGeb" value="">
+        <label class="hm-l">Geburtstag</label><input type="date" id="lzGeb" value="" min="1900-01-01" max="${realToday()}">
         <p class="hint" style="margin:12px 0 0">Die Angabe bleibt bei dir – sie wird nur zum Zeichnen genutzt.</p>
       </div>`;
-    bind('#lzGeb',el=>{if(el.value){c.geb=el.value;markMeta();viewLz()}},'change');
+    bind('#lzGeb',el=>{if(lzDateOk(el.value)&&el.value<=realToday()){c.geb=el.value;markMeta();viewLz()}},'change');
     return;
   }
   const gelebt=Math.max(0,Math.floor(dayDiff(c.geb,realToday())/7));
@@ -2333,7 +2332,7 @@ function viewLz(){
   </div>
   <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:22px">
     <label style="display:flex;flex-direction:column;gap:5px" class="meta">Geburtstag
-      <input type="date" id="lzGeb" value="${c.geb}" style="width:170px"></label>
+      <input type="date" id="lzGeb" value="${c.geb}" min="1900-01-01" max="${realToday()}" style="width:170px"></label>
     <label style="display:flex;flex-direction:column;gap:5px" class="meta">Zeitspanne in Jahren
       <input type="number" id="lzSp" min="40" max="110" value="${c.spanne}" style="width:120px"></label>
     <label style="display:flex;flex-direction:column;gap:5px" class="meta">Ein Ziel mit Datum
@@ -2358,9 +2357,9 @@ function viewLz(){
   ${zw>gelebt?`<p style="font-family:Faustina,Georgia,serif;font-size:17px;line-height:1.55;color:var(--muted);
     border-left:2px solid var(--thread);padding-left:16px;margin:24px 0 0;max-width:58ch">
     Zwischen heute und deinem Zieldatum liegen ${zw-gelebt} Punkte. Das ist keine Drohung, sondern ein Maßstab.</p>`:''}`;
-  bind('#lzGeb',el=>{if(el.value){c.geb=el.value;markMeta();viewLz()}},'change');
+  bind('#lzGeb',el=>{if(lzDateOk(el.value)&&el.value<=realToday()){c.geb=el.value;markMeta();viewLz()}},'change');
   bind('#lzSp',el=>{const v=+el.value;if(v>=40&&v<=110){c.spanne=v;markMeta();viewLz()}},'change');
-  bind('#lzZd',el=>{c.ziel=el.value;markMeta();viewLz()},'change');
+  bind('#lzZd',el=>{if(!el.value){c.ziel='';markMeta();viewLz()}else if(lzDateOk(el.value)){c.ziel=el.value;markMeta();viewLz()}},'change');
 }
 
 function viewIdeal(){
