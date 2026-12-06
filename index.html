@@ -73,6 +73,14 @@ main{flex:1;min-width:0;padding:26px 34px 60px;max-width:1100px}
 .ob-stage{border-radius:16px;background:radial-gradient(ellipse 58% 60% at 50% 48%, rgba(111,167,156,.13), rgba(19,34,42,0) 72%), var(--panel-2);padding:10px}
 circle[data-grow]{transition:r .7s cubic-bezier(.22,.8,.3,1)}
 .ob-h:hover circle:first-child{fill:#1f3640}
+.tgl{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--muted);cursor:pointer;flex:none;user-select:none}
+.tgl input{position:absolute;opacity:0;width:0;height:0}
+.tgl .sw{width:42px;height:24px;border-radius:999px;background:var(--field);border:1px solid var(--line);position:relative;transition:.2s;flex:none}
+.tgl .sw::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--muted-2);transition:.2s}
+.tgl input:checked+.sw{background:var(--accent);border-color:var(--accent)}
+.tgl input:checked+.sw::after{left:21px;background:var(--accent-ink)}
+.sh{font-family:Faustina,Georgia,serif;font-size:19px;font-weight:600;margin:0 0 10px;display:flex;align-items:baseline;gap:8px}
+.sh span{font-family:'Hanken Grotesk';font-size:12.5px;font-weight:500;color:var(--muted-2)}
 .zseg{display:flex;gap:2px;background:var(--panel);border-radius:999px;padding:3px;flex:none}
 .zseg button{all:unset;cursor:pointer;color:#8ba3a3;font-size:12.5px;font-weight:500;padding:9px 16px;border-radius:999px;transition:.15s}
 .zseg button:hover{color:var(--ink)}
@@ -1990,6 +1998,9 @@ function goalCard(g,big){
         <label class="nlab">Zielwert<input type="number" data-f="${g.id}|target" value="${esc(g.target??'')}" placeholder="z. B. 50" style="width:110px"></label>
         ${f('unit','Minuten / kg','style="width:110px"')}</div>`:''}
       ${(g.kind||'')===''?`<div class="row" style="margin:10px 0 0"><input type="range" min="0" max="100" step="5" value="${g.progress||0}" data-g="${g.id}" style="flex:1"><span class="meta" id="p-${g.id}">${g.progress||0} %</span></div>`:''}</div>
+    <div><label class="l">Lebensbereich <span class="meta">(bestimmt die Blase im Zielbild)</span></label>
+      <select data-f="${g.id}|bereich" style="width:100%;max-width:300px">
+        ${ZB_AREAS.map(a=>`<option value="${a.id}" ${zbOfGoal(g)===a.id?'selected':''}>${a.name}</option>`).join('')}</select></div>
     <div><label class="l">A/R – Warum ist mir das wichtig?</label>${f('why','z. B. Freiheit über meine Zeit')}</div>
     ${big?`<div><label class="l">Das gewinne ich, wenn ich dranbleibe: <span class="meta">(eine Zeile pro Punkt)</span></label><textarea data-f="${g.id}|vision" placeholder="z. B. Ich bestimme selbst über meine Zeit …">${esc(g.vision||'')}</textarea></div>`:''}
     <div><label class="l">T – Zeitraum</label><div class="row" style="margin:0;flex-wrap:wrap"><span class="meta">von</span><input type="date" data-f="${g.id}|start" value="${esc(g.start||'')}" style="width:auto"><span class="meta">bis</span><input type="date" data-f="${g.id}|deadline" value="${esc(g.deadline||'')}" style="width:auto"></div></div>
@@ -1998,27 +2009,32 @@ function goalCard(g,big){
     ${!big?`<button class="btn ghost small" data-master="${g.id}" style="align-self:flex-start">Zum Masterziel machen</button>`:''}
   </div>`;
 }
+const zbAn=()=>S.settings.zbOn!==false;
 function bindZView(){
-  M.querySelectorAll('[data-zv]').forEach(b=>b.onclick=()=>{
-    S.settings.zieleView=b.dataset.zv;markMeta();viewZiele()});
+  const s=M.querySelector('#zbOn');
+  if(s)s.onchange=()=>{S.settings.zbOn=s.checked;markMeta();viewZiele()};
 }
-const zieleView=()=>S.settings.zieleView==='zielbild'?'zielbild':'liste';
 function zieleHead(extra){
-  const v=zieleView();
   return `<div class="section-head"><div><h1>Meine Ziele</h1>
-    <p>${v==='zielbild'
-      ? 'Du in der Mitte, deine Lebensbereiche drumherum. Antippen zum Öffnen, ziehen zum Verschieben, am kleinen Punkt die Größe ändern.'
-      : 'Dieselben Ziele wie im Zielbild, nur als Liste mit Zeitplan.'}</p></div>
-    <div class="zseg" role="group" aria-label="Ansicht">
-      <button data-zv="liste" class="${v==='liste'?'on':''}">Liste &amp; Zeitplan</button>
-      <button data-zv="zielbild" class="${v==='zielbild'?'on':''}">Zielbild</button>
-    </div>${extra||''}</div>`;
+    <p>Zielbild und Liste auf einer Seite. Jedes Ziel gehört zu einem Lebensbereich – daraus entstehen die Blasen.</p></div>
+    <label class="tgl"><input type="checkbox" id="zbOn" ${zbAn()?'checked':''}><span class="sw"></span>Zielbild</label>${extra||''}</div>`;
 }
 function viewZiele(){
-  if(zieleView()==='zielbild') return viewZielbild();
   const m=masterGoal(),opt=S.goals.filter(g=>g!==m);
   M.innerHTML=`
   ${zieleHead(editBtn('ziele'))}
+  ${zbAn()?`<div class="card" style="padding:14px;margin-bottom:16px">
+    <div class="zb-stage" id="zbStage">
+      <svg id="zbSky" role="img" aria-label="Deine Lebensbereiche"></svg>
+      ${zbLive().length?'':'<div class="zb-empty">Wähle bei einem Ziel einen Lebensbereich,<br>dann erscheint er hier als Blase.</div>'}
+    </div>
+    <div class="zb-bar">
+      <div class="zb-seg" role="group" aria-label="Fortschritt zeigen als">
+        <button data-zbm="ring">Ring</button><button data-zbm="wasser">Wasserstand</button><button data-zbm="puls">Puls</button>
+      </div>
+      <span class="hint" style="margin-left:auto">Je mehr Ziele und Gewohnheiten drinstecken, desto größer die Blase.</span>
+    </div>
+  </div>`:''}
   ${editing.ziele?`<p class="info-msg" style="margin:-6px 0 18px">Formuliere jedes Ziel nach <b>SMART</b> (spezifisch, messbar, attraktiv, realistisch, terminiert) – und ergänze ein <b>Hindernis mit Wenn-dann-Plan</b>. Diese Kombination ist wissenschaftlich am besten belegt.</p>`:''}
   ${fold('ziele:zeitplan','Zeitplan',(()=>{const G=S.goals.filter(g=>g.start&&g.deadline);if(!G.length)return 'noch keine Zeiträume';const a=G.map(g=>g.start).sort()[0],b=G.map(g=>g.deadline).sort().slice(-1)[0];return monLabel(a.slice(0,7))+' – '+monLabel(b.slice(0,7))})(),goalTimeline(),true,'Alle Ziele auf einer Achse · die Linie ist heute')}
   ${fold('ziele:master','Mein Masterziel',m?`${esc(m.title)} · ${goalProgress(m)} %`:'noch keins',
@@ -2035,6 +2051,12 @@ function viewZiele(){
     </div>`,true,'Empfehlung: höchstens 2 – Fokus schlägt Vielfalt')}
 `;
   bindZView();
+  if(zbAn()){
+    const zc=zbCfg();
+    M.querySelectorAll('[data-zbm]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.zbm===zc.mode));
+      b.onclick=()=>{zc.mode=b.dataset.zbm;markMeta();viewZiele()}});
+    if(zbLive().length)zbBuild();
+  }
   bindEdit('ziele',viewZiele);bindFolds(viewZiele);
   if(editing.ziele&&M.querySelector('#gAdd'))M.querySelector('#gAdd').onclick=()=>{const t=M.querySelector('#gT').value.trim();if(!t)return;
     S.goals.push({id:uid(),master:!S.goals.length,title:t,why:'',start:today(),deadline:'',progress:0,kind:'',rhythm:'gesamt',months:{}});markMeta();viewZiele()};
@@ -2118,57 +2140,17 @@ const zbLive=()=>ZB_AREAS.filter(a=>zbCfg().a[a.id].on&&(zbGoals(a.id).length||z
 let ZB={W:0,H:0,CX:0,CY:0,CORE:0,BASE:0,RX:0,RY:0,ph:0,run:false,sel:null};
 const ZBNS='http://www.w3.org/2000/svg';
 const zbMk=(t,a)=>{const n=document.createElementNS(ZBNS,t);for(const k in a)n.setAttribute(k,a[k]);return n};
-const zbRad=a=>ZB.BASE*(.74+zbProgress(a.id)*.36)*(zbCfg().a[a.id].size||1);
+const zbWeight=a=>zbGoals(a.id).length*1.6+zbHabits(a.id).length;
+function zbRad(a){
+  const live=zbLive(), mx=Math.max(1,...live.map(zbWeight));
+  const k=0.60+0.82*Math.sqrt(zbWeight(a)/mx);        // Fläche wächst mit dem Inhalt
+  return ZB.BASE*k*(.90+zbProgress(a.id)*.18);
+}
 function zbPos(a){const c=zbCfg().a[a.id],t=c.ang*Math.PI/180;
   return{x:ZB.CX+Math.cos(t)*ZB.RX*c.rad,y:ZB.CY+Math.sin(t)*ZB.RY*c.rad}}
 function zbWrap(s,max){const w=s.split(' '),o=[];let c='';
   w.forEach(x=>{if((c+' '+x).trim().length>max&&c){o.push(c);c=x}else c=(c+' '+x).trim()});
   if(c)o.push(c);return o}
-
-function viewZielbild(){
-  const c=zbCfg(), live=zbLive();
-  M.innerHTML=`
-  ${zieleHead('')}
-  <div class="card" style="padding:14px">
-    <div class="zb-stage" id="zbStage">
-      <svg id="zbSky" role="img" aria-label="Deine Lebensbereiche"></svg>
-      ${live.length?'':'<div class="zb-empty">Sobald du ein Ziel oder eine Gewohnheit angelegt hast,<br>erscheint sie hier als Bubble.</div>'}
-    </div>
-    <div class="zb-bar">
-      <div class="zb-seg" role="group" aria-label="Fortschritt zeigen als">
-        <button data-zbm="ring">Ring</button><button data-zbm="wasser">Wasserstand</button><button data-zbm="puls">Puls</button>
-      </div>
-
-    </div>
-  </div>
-  <div class="card" style="margin-top:14px">
-    <h3>Deine Bereiche</h3>
-    <p class="hint">Hier blendest du Bereiche ein und aus. Ziele selbst bearbeitest du unter „Liste &amp; Zeitplan“ – oder tippe eine Blase an.</p>
-    <div class="zb-list" id="zbList"></div>
-  </div>`;
-
-  document.querySelectorAll('[data-zbm]').forEach(b=>{
-    b.setAttribute('aria-pressed',String(b.dataset.zbm===c.mode));
-    b.onclick=()=>{c.mode=b.dataset.zbm;markMeta();viewZielbild()};
-  });
-  bindZView();
-  zbRenderList();
-  if(live.length)zbBuild();
-}
-
-function zbRenderList(){
-  const c=zbCfg(),el=document.getElementById('zbList');if(!el)return;
-  el.innerHTML=ZB_AREAS.map(a=>{
-    const n=zbGoals(a.id).length+zbHabits(a.id).length, on=c.a[a.id].on;
-    return `<button class="zb-row${on?'':' off'}" data-zba="${a.id}">
-      <span class="zb-dot" style="background:${a.hue}"></span>
-      <span>${esc(a.name)}</span>
-      <em>${!n?'noch nichts drin':on?Math.round(zbProgress(a.id)*100)+' %':'ausgeblendet'}</em></button>`}).join('');
-  el.querySelectorAll('[data-zba]').forEach(b=>b.onclick=()=>{
-    const x=c.a[b.dataset.zba];x.on=!x.on;markMeta();viewZielbild();
-    toast(x.on?'Wieder im Zielbild.':'Ausgeblendet.',1800);
-  });
-}
 
 function zbBuild(){
   const sky=document.getElementById('zbSky'),stage=document.getElementById('zbStage');
@@ -2243,9 +2225,6 @@ function zbBuild(){
     sky.append(g);
     zbDrag(g,a);
   });
-  const hs=zbMk('g');sky.append(hs);
-  live.forEach(a=>{const h=zbMk('circle',{class:'zb-grip','data-id':a.id,r:7,fill:a.hue,opacity:.55,
-    stroke:'#15242b','stroke-width':2});hs.append(h);zbSize(h,a)});
 
   if(!ZB.run){ZB.run=true;requestAnimationFrame(zbLoop)}
   zbPaintAll();
@@ -2356,7 +2335,7 @@ function zbPick(a){
         const data=cv.toDataURL('image/jpeg',.82);
         const c=zbCfg();
         if(a)c.a[a.id].img=data;else c.core=data;
-        markMeta();viewZielbild();toast('Bild gesetzt.',1800);
+        markMeta();viewZiele();toast('Bild gesetzt.',1800);
       };
       im.onerror=()=>toast('Dieses Bild konnte nicht gelesen werden.',2400);
       im.src=fr.result;
@@ -2393,12 +2372,12 @@ function zbCoreOpen(){
       <button class="btn small ghost no-ag" id="zbCoreImg">${c.core?'Bild tauschen':'Bild einsetzen'}</button>
       ${c.core?'<button class="btn small ghost no-ag" id="zbCoreDel">Bild entfernen</button>':''}
     </div>`);
-  const save=()=>{const el=document.getElementById('zbLab');if(!el)return;c.label=el.value.trim();markMeta();zbClose();viewZielbild()};
+  const save=()=>{const el=document.getElementById('zbLab');if(!el)return;c.label=el.value.trim();markMeta();zbClose();viewZiele()};
   zbBind('#zbLabSave',save);
   const inp=document.getElementById('zbLab');
   if(inp){inp.focus();inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();save()}})}
   zbBind('#zbCoreImg',()=>zbPick(null));
-  zbBind('#zbCoreDel',()=>{c.core=null;markMeta();zbClose();viewZielbild()});
+  zbBind('#zbCoreDel',()=>{c.core=null;markMeta();zbClose();viewZiele()});
 }
 function zbOpen(a){
   const gs=zbGoals(a.id),hs=zbHabits(a.id),days=bodyDays(realToday()),pr=zbProgress(a.id),c=zbCfg();
@@ -2407,28 +2386,25 @@ function zbOpen(a){
       <i style="display:block;height:100%;width:${Math.round(pr*100)}%;background:${a.hue};border-radius:9px"></i></div>
     <p class="hint" style="margin-bottom:18px">${Math.round(pr*100)} % – aus ${gs.length} Ziel${gs.length===1?'':'en'}
       und ${hs.length} Gewohnheit${hs.length===1?'':'en'} in diesem Bereich.</p>
-    ${gs.length?`<h4 style="font:600 12.5px 'Hanken Grotesk',sans-serif;color:var(--muted);margin:0 0 8px">Ziele</h4>
-      ${gs.map(g=>`<div style="padding:9px 0;border-bottom:1px solid var(--line)">
+    <h4 class="sh">Ziele <span>${gs.length}</span></h4>
+    ${gs.length?`      ${gs.map(g=>`<div style="padding:9px 0;border-bottom:1px solid var(--line)">
         <b style="font-size:15px;font-weight:600">${esc(g.title)}</b>
         ${g.why?`<div class="hint" style="margin-top:3px">„${esc(g.why)}"</div>`:''}
         <div class="hint" style="margin-top:3px">${g.progress||0} %${g.deadline?' · bis '+new Date(g.deadline+'T12:00').toLocaleDateString('de-DE'):''}</div>
       </div>`).join('')}`:'<p class="hint">Noch kein Ziel in diesem Bereich.</p>'}
-    ${hs.length?`<h4 style="font:600 12.5px 'Hanken Grotesk',sans-serif;color:var(--muted);margin:20px 0 8px">Diese Woche</h4>
-      ${hs.map(h=>{const r=habitRate(h,days);return `<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)">
+    <h4 class="sh" style="margin-top:26px">Gewohnheiten <span>${hs.length}</span></h4>
+    ${hs.length?`      ${hs.map(h=>{const r=habitRate(h,days);return `<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)">
         <span style="flex:1;font-size:14.5px">${esc(h.name)}<br><span class="hint">${freqLabel(h)}</span></span>
-        <b style="font-variant-numeric:tabular-nums">${r.ok}/${r.goal||0}</b></div>`}).join('')}`:''}
+        <b style="font-variant-numeric:tabular-nums">${r.ok}/${r.goal||0}</b></div>`}).join('')}`:'<p class="hint">Noch keine Gewohnheit in diesem Bereich.</p>'}
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:22px">
       <button class="btn small no-ag" id="zbEdit">Ziele bearbeiten</button>
       <button class="btn small ghost no-ag" id="zbImg">${c.a[a.id].img?'Bild tauschen':'Bild einsetzen'}</button>
       ${c.a[a.id].img?'<button class="btn small ghost no-ag" id="zbImgDel">Bild entfernen</button>':''}
-      <button class="btn small ghost no-ag" id="zbHide">Ausblenden</button>
     </div>`);
-  zbBind('#zbEdit',()=>{zbClose();S.settings.zieleView='liste';markMeta();viewZiele();
+  zbBind('#zbEdit',()=>{zbClose();viewZiele();
     setTimeout(()=>{const e=document.querySelector('.gt');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},60)});
   zbBind('#zbImg',()=>zbPick(a));
-  zbBind('#zbImgDel',()=>{c.a[a.id].img=null;markMeta();zbClose();viewZielbild()});
-  zbBind('#zbHide',()=>{c.a[a.id].on=false;markMeta();zbClose();viewZielbild();
-    toast(a.name+' ausgeblendet. Unten wieder einschalten.',2600)});
+  zbBind('#zbImgDel',()=>{c.a[a.id].img=null;markMeta();zbClose();viewZiele()});
 }
 let ZB_RZ;
 addEventListener('resize',()=>{clearTimeout(ZB_RZ);ZB_RZ=setTimeout(()=>{if(document.getElementById('zbSky'))zbBuild()},160)});
