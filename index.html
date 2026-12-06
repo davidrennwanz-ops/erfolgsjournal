@@ -940,6 +940,11 @@ h1,h2,h3,.brand b,.gtitle,.goal-line,.sec-head .t,.fold-head .t,.lp h1,.lp h2,.l
 .wact:hover{color:var(--ink);background:var(--field)}
 .wact.go{color:var(--thread)}
 .wdone .wtext{color:var(--muted-2)}
+.wrow.wedit{flex-wrap:wrap;gap:8px}
+.wrow .wpen{color:var(--muted-2);line-height:0;padding:5px 7px}
+.wrow .wpen:hover{color:var(--ink)}
+.wact.wdelx{color:var(--rose)}
+.wact.wdelx:hover{background:rgba(201,143,135,.14);color:var(--rose)}
 .wform{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px}
 .lz{width:8px;height:8px;border-radius:50%;background:var(--veil);opacity:.85;display:inline-block;justify-self:center}
 .lz.gelebt{background:var(--sage);opacity:.75}
@@ -1578,12 +1583,11 @@ ${S.habits.filter(h=>h.type==='do').map(h=>h.id+': '+h.name).join('\n')||'(keine
 Dinge, auf die der Nutzer bewusst VERZICHTET (id: Name):
 ${S.habits.filter(h=>h.type==='avoid').map(h=>h.id+': '+h.name).join('\n')||'(keine)'}
 
-Ablenkungs-Kategorien (key: Name): ${dl().map(x=>x[0]+': '+x[1].replace(/^\S+\s/,'')).join(', ')}
 
 Antworte NUR mit JSON in genau dieser Form (alle Felder optional):
-{"focus":"Tagesfokus in einem Satz","gratitude":["…"],"tasks":[{"text":"…","goal":"Ziel-id oder leer"}],"done":["id von erledigten TUN-Gewohnheiten"],"avoided":["id von Verzicht-Gewohnheiten, bei denen er standhaft blieb"],"slipped":["id von Verzicht-Gewohnheiten, bei denen er schwach wurde"],"distractions":["key"],"distractionNote":"Auswirkung/Auslöser","joy":"worauf er sich heute freut","relax":["geplante Erholung"],"win":"heutiger Erfolg","good":"was war gut","learn":"was morgen besser","mood":1-5,"bed":"HH:MM","phoneOff":"HH:MM"}
+{"focus":"Tagesfokus in einem Satz","gratitude":["…"],"tasks":[{"text":"…","goal":"Ziel-id oder leer"}],"done":["id von erledigten TUN-Gewohnheiten"],"avoided":["id von Verzicht-Gewohnheiten, bei denen er standhaft blieb"],"slipped":["id von Verzicht-Gewohnheiten, bei denen er schwach wurde"],"joy":"worauf er sich heute freut","relax":["geplante Erholung"],"win":"heutiger Erfolg","good":"was war gut","learn":"was morgen besser","mood":1-5,"bed":"HH:MM","phoneOff":"HH:MM"}
 
-Regeln: höchstens 3 Dankbarkeiten, höchstens 2 Aufgaben (die wichtigsten, die auf ein Ziel einzahlen). Wenn er z. B. sagt, er habe Bier getrunken, dann slipped = Alkohol-id UND distractions enthält "alk". Shorts/YouTube/Instagram im Bett = "shorts".
+Regeln: höchstens 3 Dankbarkeiten, höchstens 2 Aufgaben (die wichtigsten, die auf ein Ziel einzahlen). Wenn er z. B. sagt, er habe Bier getrunken, dann slipped = Alkohol-id.
 
 Text des Nutzers:
 """${txt}"""`;
@@ -1599,9 +1603,6 @@ Text des Nutzers:
     (r.avoided||[]).forEach(id=>{if(S.habits.find(h=>h.id===id))d.habits[id]=true});
     (r.slipped||[]).forEach(id=>{if(S.habits.find(h=>h.id===id))d.habits[id]=false});
     if((r.done||[]).length||(r.avoided||[]).length||(r.slipped||[]).length)applied.push('Gewohnheiten');
-    (r.distractions||[]).forEach(k=>{if(dl().find(x=>x[0]===k)&&!d.distr.includes(k))d.distr.push(k)});
-    if((r.distractions||[]).length)applied.push('Ablenkungen');
-    if(r.distractionNote){d.distrNote=d.distrNote?d.distrNote+' '+r.distractionNote:r.distractionNote}
     if(r.joy){d.joy=r.joy;applied.push('Vorfreude')}
     if(Array.isArray(r.relax)&&r.relax.length){r.relax.slice(0,2).forEach(t=>{let i=d.relax.findIndex(x=>!x.t.trim());if(i<0)i=1;d.relax[i]={t,done:false}});applied.push('Entspannung')}
     if(r.win){d.win=r.win;applied.push('Erfolg')}
@@ -1715,25 +1716,6 @@ function viewTag(){
       <input type="text" id="win" value="${esc(d.win)}" placeholder="z. B. Eine Stunde konzentriert an meinem Projekt gearbeitet und um 22 Uhr das Handy weggelegt.">
     </div>`;
 
-  const reflectCard=`
-    <div class="card full" style="${evening?'border-color:var(--accent)':''}">
-      <h3>🌙 Abendreflexion <span class="tag">Abends</span></h3>
-      <p class="hint">Ehrlich, ohne dich fertigzumachen. Bewusstsein ist der erste Schritt.</p>
-      <label class="l">Was hat mich heute abgelenkt?</label>
-      <div class="pills" style="margin-bottom:12px">${dl().map(x=>`<button class="pill dpill ${d.distr.includes(x[0])?'slip':''}" data-d="${x[0]}">${esc(x[1])}</button>`).join('')}<button class="pill" id="addDistr" style="border-style:dashed;color:var(--muted)">＋ Eigene</button></div>
-      <div id="distrForm" class="row" style="display:none;flex-wrap:wrap;margin:-4px 0 12px">
-        <select id="dI" style="width:72px">${['🍺','🍷','📱','📺','🎮','🛒','🍫','🍕','☕','🚬','🌙','⏳','🛋️','💬','😤','📧'].map(i=>`<option>${i}</option>`).join('')}</select>
-        <input type="text" id="dN" placeholder="z. B. Netflix, Online-Shopping, Grübeln …" style="flex:1;min-width:160px">
-        <button class="btn small" id="dAdd">Hinzufügen</button>
-      </div>
-      <textarea id="distrNote" placeholder="Wie hat sich das ausgewirkt – auf Körper, Kopf, Ziele? Was war der Auslöser?" style="min-height:56px;margin-bottom:14px">${esc(d.distrNote)}</textarea>
-      <div class="two" style="margin-top:4px">
-        <div><label class="l">Was war heute gut?</label><textarea id="good" placeholder="Drei schöne Momente …">${esc(d.good)}</textarea></div>
-        <div><label class="l">Was mache ich morgen besser?</label><textarea id="learn" placeholder="Eine Sache …">${esc(d.learn)}</textarea></div>
-      </div>
-      <label class="l" style="margin-top:14px">Wie war mein Tag?</label>
-      <div class="moods">${['😞','😕','😐','🙂','😄'].map((m,i)=>`<button class="mood ${d.mood===i+1?'on':''}" data-m="${i+1}">${m}</button>`).join('')}</div>
-    </div>`;
 
   // Fokus-Karte: Hauptziel, Countdown, Tagesstatus und eine ehrliche Ansage
   const main=masterGoal();
@@ -1769,7 +1751,7 @@ function viewTag(){
   const taskCardV=taskCard.replace('%%VERDICT%%',`<p class="verdict ${vcls}" style="margin:6px 0 14px;font-size:14px">${verdict}</p>`);
 
   // Drei Abschnitte: Morgen, Tagsüber, Abend – öffnen/schließen sich nach Uhrzeit und Erledigung
-  const hr=new Date().getHours(),eve=S.settings.evening||17,isEve=tagDate?tagDate<realToday():(hr>=eve||hr<5);
+  const hr=new Date().getHours(),eve=17,isEve=tagDate?tagDate<realToday():(hr>=eve||hr<5);
   const mDone=[!!d.goal.trim(),d.tasks.some(t=>t.t.trim()),d.grat.some(g=>g.trim())];
   const morningDone=mDone.every(Boolean);
   const avLogged=avH.filter(h=>d.habits[h.id]!==undefined).length;
@@ -1930,10 +1912,6 @@ function viewTag(){
     markDay();viewTag()},'click');
   bind('#review',el=>{d.review=el.value;markDay()});
   bind('#win',el=>{d.win=el.value;markDay()});
-  bind('.dpill',el=>{const k=el.dataset.d;d.distr=d.distr.includes(k)?d.distr.filter(x=>x!==k):[...d.distr,k];el.classList.toggle('slip');markDay()},'click');
-  bind('#distrNote',el=>{d.distrNote=el.value;markDay()});
-  bind('#addDistr',el=>{const f=M.querySelector('#distrForm');f.style.display=f.style.display==='none'?'flex':'none';if(f.style.display==='flex')M.querySelector('#dN').focus()},'click');
-  bind('#dAdd',()=>{const n=M.querySelector('#dN').value.trim();if(!n)return;const k='c'+uid();S.distractions.push([k,M.querySelector('#dI').value+' '+n]);d.distr.push(k);markMeta();markDay();toast('Neue Ablenkung angelegt und für heute markiert.');viewTag()},'click');
   const screen=()=>{const m=minsBetween(d.bed,d.phoneOff),box=M.querySelector('#screenMsg');if(!box)return;
     if(m===null){box.innerHTML='';return}
     box.innerHTML=m<=10?`<p class="ok-msg">💪 ${m?`Nur ${m} Min.`:'Kein'} Handy im Bett – stark.</p>`:
@@ -2627,6 +2605,14 @@ function lzWishCard(gebJahr){
   const offen=ws.filter(w=>!w.done).sort((a,b)=>(a.year||9999)-(b.year||9999));
   const fertig=ws.filter(w=>w.done).sort((a,b)=>(b.doneAt||'').localeCompare(a.doneAt||''));
   const zeile=w=>{const hue=lzHue(w), g=w.goalId&&S.goals.some(x=>x.id===w.goalId);
+    if(wEd[w.id])return `<div class="wrow wedit">
+      <span class="wdot" style="background:${hue}"></span>
+      <input type="text" class="no-ag" data-wf="${w.id}|text" value="${esc(w.text)}" maxlength="90" style="flex:1;min-width:150px">
+      <input type="number" class="no-ag" data-wf="${w.id}|year" value="${w.year?esc(w.year):''}" min="${jetzt}" max="${gebJahr+110}" placeholder="Jahr" style="width:95px">
+      <select data-wf="${w.id}|bereich" style="width:160px">${ZB_AREAS.map(a=>`<option value="${a.id}" ${w.bereich===a.id?'selected':''}>${a.name}</option>`).join('')}</select>
+      <button class="wact go" data-wready="${w.id}">✓ Fertig</button>
+      <button class="wact wdelx" data-wdel="${w.id}">Löschen</button>
+    </div>`;
     return `<div class="wrow ${w.done?'wdone':''}">
       <span class="wdot" style="background:${hue};${w.done?'':'opacity:.85'}"></span>
       <span class="wtext">${esc(w.text)}${w.done?`<small>erlebt am ${fmtDate(w.doneAt)}</small>`:(g?'<small>als Ziel in Arbeit</small>':'')}</span>
@@ -2634,7 +2620,7 @@ function lzWishCard(gebJahr){
       ${w.done?`<button class="wact" data-wundo="${w.id}">zurück</button>`
         :`<button class="wact" data-wdone="${w.id}">Erlebt</button>
           ${g?'':`<button class="wact go" data-wgoal="${w.id}">Zu meinen Zielen</button>`}`}
-      <button class="wact" data-wdel="${w.id}" title="Löschen">×</button>
+      <button class="wact wpen" data-wedit="${w.id}" title="Bearbeiten" aria-label="Bearbeiten">${GPEN}</button>
     </div>`};
   return `<div class="card" style="margin-top:22px">
     <h3>Was ich noch erleben will</h3>
@@ -2661,12 +2647,18 @@ function lzBindWishes(){
   bind('#wAdd',add,'click');
   const inp=M.querySelector('#wText');
   if(inp)inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();add()}});
+  bind('[data-wedit]',el=>{wEd[el.dataset.wedit]=true;viewLz()},'click');
+  bind('[data-wready]',el=>{delete wEd[el.dataset.wready];markMeta();viewLz()},'click');
+  bind('[data-wf]',el=>{const [id,k]=el.dataset.wf.split('|');const w=ws.find(x=>x.id===id);if(!w)return;
+    w[k]=k==='year'?(el.value===''?0:+el.value):el.value;markMeta();if(k!=='text')viewLz()},'change');
+  bind('input[data-wf]',el=>{const [id,k]=el.dataset.wf.split('|');const w=ws.find(x=>x.id===id);
+    if(w&&k==='text')w[k]=el.value},'input');
   bind('[data-wdone]',el=>{const w=ws.find(x=>x.id===el.dataset.wdone);if(!w)return;
     w.done=true;w.doneAt=realToday();markMeta();viewLz();toast('Erlebt. Schön. ✨',2600)},'click');
   bind('[data-wundo]',el=>{const w=ws.find(x=>x.id===el.dataset.wundo);if(!w)return;
     w.done=false;w.doneAt='';markMeta();viewLz()},'click');
   bind('[data-wdel]',el=>{const i=ws.findIndex(x=>x.id===el.dataset.wdel);if(i<0)return;
-    const snap=ws.splice(i,1)[0];markMeta();viewLz();
+    const snap=ws.splice(i,1)[0];delete wEd[snap.id];markMeta();viewLz();
     toastUndo(`„${snap.text}“ gelöscht.`,()=>{lzWishes().splice(Math.min(i,lzWishes().length),0,snap);markMeta();viewLz()},20000)},'click');
   bind('[data-wgoal]',el=>{const w=ws.find(x=>x.id===el.dataset.wgoal);if(!w)return;
     const g={id:uid(),master:!S.goals.length,title:w.text,why:'',bereich:w.bereich,
@@ -2674,6 +2666,7 @@ function lzBindWishes(){
     S.goals.push(g);w.goalId=g.id;markMeta();viewLz();
     toast('Steht jetzt bei „Meine Ziele“ – dort kannst du es ausformulieren.',3600)},'click');
 }
+const wEd={};
 function lzWishes(){const c=lzCfg();if(!Array.isArray(c.wishes))c.wishes=[];return c.wishes}
 const lzHue=w=>ZB_AREAS.find(a=>a.id===w.bereich)?.hue||'var(--ocker)';
 function lzCfg(){const c=S.settings.lz||(S.settings.lz={});
@@ -3630,9 +3623,7 @@ function viewReport(){
     <div class="card"><h3>Darauf verzichte ich</h3><p class="hint">Standhafte Tage im Zeitraum</p>
       ${avH.map(h=>{const ok=past.filter(d=>S.days[d]?.habits?.[h.id]===true).length,sl=past.filter(d=>S.days[d]?.habits?.[h.id]===false).length;const p=past.length?Math.round(ok/past.length*100):0;
         return `<div class="hrow"><span>${h.icon} ${esc(h.name)}</span><div class="bar"><i style="width:${p}%;background:var(--ok)"></i></div><span class="meta">${ok} ✓ ${sl?`· ${sl} ✗`:''}</span></div>`}).join('')||'<p class="empty">–</p>'}</div>
-    <div class="card"><h3>Ablenkungen</h3><p class="hint">Was hat dich vom Wesentlichen abgehalten?</p>
-      ${dl().map(x=>{const n=past.filter(d=>S.days[d]?.distr?.includes(x[0])).length;const p=past.length?Math.round(n/past.length*100):0;
-        return `<div class="hrow"><span>${x[1]}</span><div class="bar"><i style="width:${p}%;background:var(--slip)"></i></div><span class="meta">${n}×</span></div>`}).join('')}
+    <div class="card"><h3>Handy am Abend</h3><p class="hint">Zwischen „Handy weg“ und „im Bett“.</p>
       ${(()=>{const ms=past.map(d=>minsBetween(S.days[d]?.bed,S.days[d]?.phoneOff)).filter(m=>m!==null);if(!ms.length)return '';const s=ms.reduce((a,b)=>a+b,0);
         return `<p class="slip-msg">📱 Handy im Bett: <b>${Math.round(s/6)/10} Std.</b> gesamt (Ø ${Math.round(s/ms.length)} Min. pro Abend)</p>`})()}
     </div>
@@ -3670,16 +3661,12 @@ function viewSettings(){
   ];
   const SECS=[['allg','Allgemein','⚙️'],['look','Darstellung','🎨'],['tag','Mein Tag','☀️'],['notif','Benachrichtigungen','🔔'],['data','Daten & Hilfe','💾']];
   const N=notifCfg();
-  const DI=['📱','🍺','🍷','📺','🎮','🛒','🍫','🍕','☕','🚬','🌙','⏳','🛋️','💬','😤','📧'];
   const body={
   allg:`<div class="card">
         <h3>Dein Name</h3><p class="hint">Für die Begrüßung auf „Mein Tag“.</p>
         <input type="text" id="sName" class="no-ag" value="${esc(S.name)}" placeholder="Dein Vorname">
       </div>
-      <div class="card">
-        <h3>Abend beginnt um</h3><p class="hint">Ab dieser Uhrzeit klappt der Tagesabschluss auf „Mein Tag“ automatisch auf.</p>
-        <select id="sEve" style="width:140px">${[15,16,17,18,19,20,21].map(h=>`<option value="${h}" ${S.settings.evening===h?'selected':''}>${h}:00 Uhr</option>`).join('')}</select>
-      </div>`,
+`,
   look:`<div class="card">
       <h3>Layout</h3><p class="hint">Wie soll dein Journal aussehen?</p>
       ${L.map(l=>`<div class="layout-opt ${S.settings.layout===l[0]?'on':''}" data-l="${l[0]}">
@@ -3697,11 +3684,7 @@ function viewSettings(){
       </div>
       <div class="card"><h3>KI-Spracheingabe</h3><p class="hint">Der Mikrofon-Knopf unten rechts auf „Mein Tag“: Du sprichst deinen Tag ein, und die KI trägt alles in die passenden Felder ein.</p>
         <label class="sw-row"><input type="checkbox" id="sVoice" ${S.settings.voice!==false?'checked':''}><span class="sw-tog"></span><span>${S.settings.voice!==false?'Aktiviert':'Deaktiviert'}</span></label></div>
-      <div class="card">
-        <h3>Ablenkungen</h3><p class="hint">Diese Auswahl erscheint in der Abendreflexion. Leg an, was dich typischerweise vom Ziel abhält.</p>
-        ${dl().map(x=>`<div class="set-row"><span>${esc(x[1])}</span><button class="x" data-ddel="${x[0]}" aria-label="Löschen">×</button></div>`).join('')||'<p class="empty">Noch keine Ablenkungen.</p>'}
-        <div class="set-add"><select id="sdI" style="width:72px">${DI.map(i=>`<option>${i}</option>`).join('')}</select><input type="text" id="sdN" class="no-ag" placeholder="z. B. Netflix, Online-Shopping, Grübeln …"><button class="btn small" id="sdAdd">Hinzufügen</button></div>
-      </div>`,
+`,
   notif:`<div class="n-note"><b>Push ist startklar.</b> Aktiviere Push auf deinem Handy und schalte Morgen und/oder Abend ein.</div>
       <div class="card"><h3>Push auf diesem Gerät</h3><p class="hint">Die Nachrichten erscheinen in deinem Benachrichtigungscenter.</p>
         <div class="n-push" id="nPushBox"><span>Status: <b id="nPushSt">…</b></span><button class="btn small ghost" id="nPerm" style="display:none">Push aktivieren</button><button class="btn small ghost" id="nTest" style="display:none">Test senden</button></div>
@@ -3736,7 +3719,6 @@ function viewSettings(){
   </div>`;
   bind('[data-ss]',el=>{setSec=el.dataset.ss;viewSettings()},'click');
   bind('[data-l]',el=>{S.settings.layout=el.dataset.l;markMeta();render()},'click');
-  bind('#sEve',el=>{S.settings.evening=+el.value;markMeta();toast('Gespeichert ✓',1200)},'change');
   bind('#sName',el=>{S.name=el.value;markMeta()});
   bind('#exp',()=>{const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='erfolgsjournal-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)},'click');
   bind('#imp',el=>{const f=el.files[0];if(!f)return;f.text().then(t=>{try{const n=normalize(JSON.parse(t));S=n;markMeta();Object.keys(S.days).forEach(d=>dirty.add('d-'+d));schedule();toast('Import erfolgreich.');render()}catch(e){toast('Datei konnte nicht gelesen werden.')}})},'change');
@@ -3756,10 +3738,6 @@ function viewSettings(){
   bind('#nTest',async el=>{el.disabled=true;el.textContent='Sende …';try{notifySync();await new Promise(r=>setTimeout(r,3000));const r=await nCall({action:'test',kind:new Date().getHours()>=12?'evening':'morning'});toast(r.ok&&r.sent&&r.sent.length?'Test gesendet – schau in deine Benachrichtigungen.':'Nichts angekommen: '+(r.error||'kein Gerät aktiviert'),3500)}catch(e){toast('Test fehlgeschlagen.',2500)}el.disabled=false;el.textContent='Test senden'},'click');
   if(setSec==='notif')pushState().then(st=>{const b=document.getElementById('nPushSt');if(!b)return;b.textContent={on:'aktiv ✓',off:'nicht aktiv',denied:'im Browser blockiert',na:'nicht unterstützt'}[st];
     const p=document.getElementById('nPerm'),t=document.getElementById('nTest');if(p)p.style.display=st==='off'?'':'none';if(t)t.style.display=st==='on'?'':'none'});
-  bind('[data-ddel]',el=>{S.distractions=S.distractions.filter(x=>x[0]!==el.dataset.ddel);markMeta();viewSettings()},'click');
-  const addD=()=>{const n=M.querySelector('#sdN').value.trim();if(!n){M.querySelector('#sdN').focus();return}S.distractions.push(['c'+uid(),M.querySelector('#sdI').value+' '+n]);markMeta();toast('Ablenkung hinzugefügt ✓',1400);viewSettings();setTimeout(()=>{const i=M.querySelector('#sdN');if(i)i.focus()},30)};
-  bind('#sdAdd',addD,'click');
-  bind('#sdN',(el,e)=>{if(e.key==='Enter'){e.preventDefault();addD()}},'keydown');
 }
 
 /* =========================================================
