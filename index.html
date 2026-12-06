@@ -140,6 +140,23 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .week .cell{display:grid;place-items:center}
 .week .rate{text-align:right;color:var(--muted);font-size:12.5px}
 .week .rate.hit{color:var(--ok);font-weight:600}
+.mtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(252px,1fr));gap:14px;margin-top:4px}
+.mtile{min-width:0;margin:0;padding:16px 18px;background:var(--panel-2)}
+.mt-top{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+.mt-name{all:unset;cursor:pointer;flex:1;min-width:0;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mt-name:hover{color:var(--accent)}
+.mt-rate{color:var(--muted);font-size:12.5px;flex:none}
+.mt-rate.hit{color:var(--ok)}
+.mcal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;justify-items:center}
+.mcw{font-size:10.5px;letter-spacing:.04em;color:var(--muted-2);padding-bottom:2px}
+.mcell{width:26px;height:26px;border-radius:7px;border:2px solid #2b4852;display:grid;place-items:center;font-size:11px;color:var(--faint);box-sizing:border-box}
+button.mcell{all:unset;width:26px;height:26px;border-radius:7px;border:2px solid #2b4852;display:grid;place-items:center;font-size:11px;color:var(--faint);cursor:pointer;box-sizing:border-box;transition:.15s}
+button.mcell:hover{border-color:var(--thread);color:var(--muted)}
+button.mcell.ok{background:var(--ok);border-color:var(--ok);color:var(--accent-ink);font-size:13px;font-weight:700}
+button.mcell.slip{border-color:var(--rose);color:var(--rose);font-size:13px;font-weight:700}
+.mcell.na{border-style:dashed;border-color:var(--line);color:var(--line)}
+.mcell.fut{border-color:var(--line);color:var(--line)}
+.mcell.blank{border:0}
 .nlab{display:flex;flex-direction:column;gap:3px;font-size:11px;letter-spacing:.04em;color:var(--muted-2);flex:none}
 .hm-arch{all:unset;cursor:pointer;font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:9px;padding:7px 12px}
 .hm-arch:hover{color:var(--ink);background:var(--field)}
@@ -2950,6 +2967,7 @@ function viewGew(){
   bind('#hOrdDone',()=>{hOrder=false;viewGew()},'click');
   bindOrdList();
   bind('[data-hedit]',el=>habitModal(S.habits.find(h=>h.id===el.dataset.hedit)),'click');
+  bind('[data-mview]',el=>{S.settings.monatView=el.dataset.mview;markMeta();viewGew()},'click');
   bind('[data-harest]',el=>{const id=el.dataset.harest,i=(S.habitsArch||[]).findIndex(h=>h.id===id);if(i<0)return;
     const h=S.habitsArch.splice(i,1)[0];delete h.archived;S.habits.push(h);markMeta();viewGew();toast(`„${h.name}“ ist wieder dabei ✓`,2200)},'click');
   bind('#hNew',()=>habitModal(null),'click');
@@ -3008,6 +3026,22 @@ function archCard(){
     ${a.map(h=>`<div class="arch-row"><span>${h.icon||'✨'}</span><b>${esc(h.name)}</b><span class="meta">seit ${fd(h.archived)}</span><button class="arch-back" data-harest="${h.id}">Zurückholen</button></div>`).join('')}
   </div>`;
 }
+/* Monat als Kachel je Gewohnheit – 7 Spalten Wochentage, im Stil der Wochentabelle */
+function habMonthTiles(ds,t){
+  const lead=wdIdx(ds[0]);
+  return `<div class="mtiles">${S.habits.map(h=>{
+    const x=habitRate(h,ds.filter(d=>d<=t));
+    const cells=[...Array(lead)].map(()=>'<span class="mcell blank"></span>').join('')
+      +ds.map(d=>{const dd=+d.slice(8);
+        if(d>t)return `<span class="mcell fut">${dd}</span>`;
+        if(!hStarted(h,d)||(hFreq(h)==='days'&&!isDue(h,d)))return `<span class="mcell na" title="${fmtDate(d)} – nicht geplant">${dd}</span>`;
+        const v=S.days[d]?.habits?.[h.id];
+        return `<button class="mcell ${v===true?'ok':v===false?'slip':''}" data-mtog="${h.id}|${d}" title="${fmtDate(d)} – antippen zum Abhaken">${v===true?'✓':v===false?'✗':dd}</button>`}).join('');
+    return `<div class="card mtile">
+      <div class="mt-top"><button class="mt-name" data-hedit="${h.id}" title="Bearbeiten">${h.icon} ${esc(h.name)}</button><span class="mt-rate ${!x.na&&x.r>=.8?'hit':''}">${x.na?'–':x.ok+'/'+x.goal}</span></div>
+      <div class="mcal">${WD.map(w=>`<span class="mcw">${w}</span>`).join('')}${cells}</div>
+    </div>`}).join('')}</div>`;
+}
 function habMonthCard(){
   if(!S.habits.length)return'';
   const m=gewMonth||today().slice(0,7),t=today(),y=+m.slice(0,4),mo=+m.slice(5,7),n=new Date(y,mo,0).getDate();
@@ -3020,11 +3054,19 @@ function habMonthCard(){
       if(!hStarted(h,d)||(hFreq(h)==='days'&&!isDue(h,d)))return`<span class="mc na ${we?'we':''}"></span>`;
       const v=S.days[d]?.habits?.[h.id];return`<button class="mc ${v===true?'ok':v===false?'slip':''} ${we?'we':''}" data-mtog="${h.id}|${d}" title="${fmtDate(d)} – antippen zum Abhaken"></button>`}).join('');
     return`<div class="mrow"><button class="mname mname-b" data-hedit="${h.id}" title="Bearbeiten">${h.icon} ${esc(h.name)}</button><div class="mcells" style="--n:${n}">${cells}</div><div class="mq ${!x.na&&x.r>=.8?'hit':''}">${x.na?'–':x.ok+'/'+x.goal}</div></div>`}).join('');
+  const mv=S.settings.monatView==='einzeln'?'einzeln':'alle';
   return`<div class="card hmonth" style="margin-bottom:20px">
-    <div class="h-top"><h3>Monatsübersicht</h3><div class="mnav"><button data-mnav="-1" aria-label="Vorheriger Monat">‹</button><span>${label}</span><button data-mnav="1" aria-label="Nächster Monat" ${isCur?'disabled':''}>›</button></div></div>
+    <div class="h-top"><h3>Monatsübersicht</h3><div class="h-tools">
+      <div class="zseg" role="group" aria-label="Ansicht">
+        <button data-mview="alle" class="${mv==='alle'?'on':''}">Alle</button>
+        <button data-mview="einzeln" class="${mv==='einzeln'?'on':''}">Einzeln</button>
+      </div>
+      <div class="mnav"><button data-mnav="-1" aria-label="Vorheriger Monat">‹</button><span>${label}</span><button data-mnav="1" aria-label="Nächster Monat" ${isCur?'disabled':''}>›</button></div></div></div>
     <div class="mlegend"><span><i class="mc ok"></i>geschafft</span><span><i class="mc slip"></i>Ausrutscher</span><span><i class="mc"></i>offen</span><span><i class="mc na"></i>nicht geplant</span></div>
-    ${head}${rows}
-    <p class="hint" style="margin:10px 0 0">Tippe in eine Zeile, um den Tag abzuhaken. Oben in der Datumsleiste öffnest du den Tag im Rückblick, links den Namen zum Bearbeiten.</p>
+    ${mv==='einzeln'?habMonthTiles(ds,t):head+rows}
+    <p class="hint" style="margin:14px 0 0">${mv==='einzeln'
+      ? 'Ein Kästchen antippen hakt den Tag ab. Der Name oben öffnet die Gewohnheit zum Bearbeiten.'
+      : 'Tippe in eine Zeile, um den Tag abzuhaken. Oben in der Datumsleiste öffnest du den Tag im Rückblick, links den Namen zum Bearbeiten.'}</p>
   </div>`;
 }
 function habitModal(h){
