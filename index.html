@@ -1471,6 +1471,14 @@ const icons={lz:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" str
 icons.settings='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>';
 icons.weg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21c0-4 4-5 6-7s1-5-2-6 0-5 4-5"/><circle cx="6" cy="21" r=".6"/><path d="M17 3l2 1-2 1"/></svg>';
 icons.ideal='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+const TILE_OPT=[['mission','Masterziel ganz oben','Dein wichtigstes Ziel über allem anderen.'],
+  ['quote','Zitat unter der Begrüßung','Ein Gedanke zum Tag.'],
+  ['grat','Dafür bin ich dankbar','Drei Zeilen, die den Blick drehen.'],
+  ['joy','Darauf freue ich mich heute','Eine Sache, groß oder klein.'],
+  ['relax','Bewusst entspannen','Geplante Erholung statt Handy aus Langeweile.'],
+  ['review','Tagesreview','Am Abend in ein paar Sätzen festhalten, wie der Tag war.']];
+const TILE_DEF={mission:true,quote:true,grat:true,joy:true,relax:false,review:true};
+const tileOn=k=>{const o=S.settings.tiles||{};return o[k]===undefined?TILE_DEF[k]:o[k]!==false};
 const pages=[['tag','Mein Tag'],['ziele','Meine Ziele'],['gew','Gewohnheiten'],['ideal','Mein idealer Tag'],['lz','Lebenszeit'],['report','Reports'],['weg','Dein Weg'],['settings','Einstellungen']];
 let page='tag';try{const h=location.hash.slice(1),nav=(performance.getEntriesByType('navigation')[0]||{}).type;if(h&&pages.some(x=>x[0]===h)&&(nav==='reload'||nav==='back_forward'))page=h;else if(location.hash&&location.hash!=='#tag')history.replaceState(null,'',location.pathname+location.search+'#tag')}catch(e){}
 const MOB_OPT=[['ziele','Meine Ziele'],['gew','Gewohnheiten'],['ideal','Mein idealer Tag'],['lz','Lebenszeit'],['report','Reports'],['weg','Dein Weg']];
@@ -1797,7 +1805,9 @@ function viewTag(){
         <div class="tcol">${planCard}</div>
         <div class="tcol tcol-r">${habCard}</div>
       </div>
-      <div class="tpair">${plain(tl('grat'))}${plain(tl('joy'))}</div>`})()}`;
+      ${(()=>{const an=['grat','joy'].filter(tileOn);
+        return (an.length?`<div class="tpair">${an.map(k=>plain(tl(k))).join('')}</div>`:'')
+             + (tileOn('relax')?`<div class="tsolo">${plain(tl('relax'))}</div>`:'')})()}`})()}`;
   const closeKey='abschluss:'+today();
   const closeOpen=uiOpen(closeKey,isEve&&!eveningDone);
   const closeSum=eveningDone?'✓ Tag abgeschlossen':isEve?'Jetzt dran':`öffnet ab ${eve}:00 Uhr`;
@@ -1809,21 +1819,21 @@ function viewTag(){
         <div class="daynav"><button data-dn="-1" title="Vorheriger Tag" aria-label="Vorheriger Tag">‹</button>${tagDate?'<button data-dn="0" class="dn-today">Heute</button>':''}<button data-dn="1" title="Nächster Tag" aria-label="Nächster Tag" ${today()>=addDays(realToday(),1)?'disabled':''}>›</button></div>
       </div>
       <h1>${tagDate?(tagDate<realToday()?'Rückblick':'Vorschau auf morgen'):greet[phase]+(S.name?', '+esc(S.name):'')}${tagDate?'':'.'}</h1>
-      <p class="hq">„${esc(q[0])}“ <span>— ${esc(q[1])}</span></p>
+      ${tileOn('quote')?`<p class="hq">„${esc(q[0])}“ <span>— ${esc(q[1])}</span></p>`:''}
     </div>
   </section>
   ${!CONFIGURED?'<div class="banner">Testmodus: Deine Einträge liegen nur auf diesem Gerät. Für Login und Sync die Datei config.js ausfüllen (siehe Anleitung).</div>':''}
-  ${missionCard}
+  ${tileOn('mission')?missionCard:''}
   ${(()=>{const m=mcDue();if(!m||(S.monthly[m]&&S.monthly[m].done))return '';return `<div class="banner mc-banner">🗓️ <b>Zeit für deinen Monats-Check</b> – 5 Minuten für Erfolge, Selbsteinschätzung und deine wichtigste Erkenntnis. <button class="btn small" id="goMc">Jetzt starten</button></div>`})()}
   <section class="day-sec open plan bare">
     <div class="sec-body">${tilesHTML}</div>
   </section>
-  <div class="card review-card">
+  ${tileOn('review')?`<div class="card review-card">
     <h3>Tagesreview</h3>
     <p class="meta" style="margin:3px 0 14px">Wie war dein Tag? Ein paar Sätze reichen – ehrlich, ohne dich fertigzumachen.</p>
     <textarea id="review" placeholder="Was lief gut, was hat mich aufgehalten, was nehme ich mit?">${esc(d.review||'')}</textarea>
     <p class="meta" style="margin:10px 0 0">Wird automatisch gespeichert.</p>
-  </div>
+  </div>`:''}
 `;
   requestAnimationFrame(()=>requestAnimationFrame(()=>M.querySelectorAll('.b-lvl').forEach(r=>r.setAttribute('y',r.dataset.to))));
   bind('[data-dn]',el=>{const n=+el.dataset.dn;const nd=n===0?null:addDays(today(),n);tagDate=nd&&nd!==realToday()?nd:null;render();toTop()},'click');
@@ -3494,7 +3504,14 @@ function viewSettings(){
     </div>
     <div class="card"><h3>Mobilansicht</h3><p class="hint">Was soll unten in der Leiste auf dem Handy stehen? „Mein Tag“ und „Menü“ sind immer da – im Menü findest du alle Seiten. Du kannst bis zu 3 weitere wählen.</p>
         ${MOB_OPT.map(([k,l])=>{const on=mobSet().includes(k),full=mobSet().length>=4&&!on;return`<label class="mob-opt ${full?'dis':''}"><input type="checkbox" data-mob="${k}" ${on?'checked':''} ${full?'disabled':''}> ${icons[k]}<span>${l}</span></label>`}).join('')}</div>`,
-  tag:`<div class="card"><h3>KI-Spracheingabe</h3><p class="hint">Der Mikrofon-Knopf unten rechts auf „Mein Tag“: Du sprichst deinen Tag ein, und die KI trägt alles in die passenden Felder ein.</p>
+  tag:`<div class="card"><h3>Kacheln auf „Mein Tag“</h3>
+        <p class="hint">Was auf deiner Tagesseite erscheinen soll. Plan, Aufgaben und Gewohnheiten bleiben immer da.</p>
+        ${TILE_OPT.map(([k,l,h])=>`<label class="sw-row" style="padding:9px 0">
+          <input type="checkbox" data-tileon="${k}" ${tileOn(k)?'checked':''}><span class="sw-tog"></span>
+          <span><b style="font-weight:500">${l}</b><br><span class="meta">${h}</span></span></label>`).join('')}
+        <p class="hint" style="margin:12px 0 0">Ausgeschaltete Kacheln verstecken nur die Felder – was du schon eingetragen hast, bleibt gespeichert.</p>
+      </div>
+      <div class="card"><h3>KI-Spracheingabe</h3><p class="hint">Der Mikrofon-Knopf unten rechts auf „Mein Tag“: Du sprichst deinen Tag ein, und die KI trägt alles in die passenden Felder ein.</p>
         <label class="sw-row"><input type="checkbox" id="sVoice" ${S.settings.voice!==false?'checked':''}><span class="sw-tog"></span><span>${S.settings.voice!==false?'Aktiviert':'Deaktiviert'}</span></label></div>
       <div class="card">
         <h3>Ablenkungen</h3><p class="hint">Diese Auswahl erscheint in der Abendreflexion. Leg an, was dich typischerweise vom Ziel abhält.</p>
@@ -3540,6 +3557,8 @@ function viewSettings(){
   bind('#exp',()=>{const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='erfolgsjournal-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)},'click');
   bind('#imp',el=>{const f=el.files[0];if(!f)return;f.text().then(t=>{try{const n=normalize(JSON.parse(t));S=n;markMeta();Object.keys(S.days).forEach(d=>dirty.add('d-'+d));schedule();toast('Import erfolgreich.');render()}catch(e){toast('Datei konnte nicht gelesen werden.')}})},'change');
   bind('#impGo',()=>{try{S=normalize(JSON.parse(M.querySelector('#impTxt').value));markMeta();Object.keys(S.days).forEach(d=>dirty.add('d-'+d));schedule();toast('Übernommen ✓');render()}catch(e){toast('Text konnte nicht gelesen werden.')}},'click');
+  bind('[data-tileon]',el=>{const o=S.settings.tiles||(S.settings.tiles={});
+    o[el.dataset.tileon]=el.checked;markMeta();toast(el.checked?'Kachel eingeblendet.':'Kachel ausgeblendet.',1600)},'change');
   bind('#sVoice',el=>{S.settings.voice=el.checked;markMeta();renderSheet();viewSettings();toast(el.checked?'Spracheingabe aktiviert':'Spracheingabe deaktiviert',1600)},'change');
   bind('[data-mob]',el=>{const cur=mobSet().slice(1);const k=el.dataset.mob;S.settings.mobNav=el.checked?[...cur,k].slice(0,3):cur.filter(x=>x!==k);markMeta();renderNav();viewSettings()},'change');
   bind('#tourAgain',startTour,'click');
