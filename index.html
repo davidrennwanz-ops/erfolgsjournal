@@ -2798,7 +2798,7 @@ function orbitSvg(){
   s+=fig;
   s+=`<rect x="${CX-46}" y="232" width="92" height="40" rx="20" fill="var(--bg)" fill-opacity=".82"/>
       <text x="${CX}" y="260" text-anchor="middle" fill="var(--ink)" style="font-family:Faustina,Georgia,serif;font-size:24px;font-weight:600">${Math.round(tot*100)} %</text>
-      <text x="${CX}" y="500" text-anchor="middle" fill="var(--muted-2)" style="font-size:12px;font-weight:500">letzte 7 Tage</text>`;
+`;
   hs.forEach((h,i)=>{
     const w=hWeek(h), ang=(-90+i*(360/n))*Math.PI/180;
     const x=CX+RX*Math.cos(ang), y=CY+RY*Math.sin(ang), oben=y<CY-70;
@@ -2812,8 +2812,8 @@ function orbitSvg(){
     s+=`<g class="ob-h" data-hedit="${h.id}" style="cursor:pointer">
       <circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="30" fill="var(--panel-2)"/>${seg}
       <text x="${x.toFixed(0)}" y="${(y+6).toFixed(0)}" text-anchor="middle" fill="${col}" style="font-family:Faustina,Georgia,serif;font-size:17px;font-weight:600">${w.kept}</text>
-      <text x="${x.toFixed(0)}" y="${(y+(oben?-46:54)).toFixed(0)}" text-anchor="middle" fill="var(--ink)" style="font-size:12.5px;font-weight:600">${esc(h.name.length>20?h.name.slice(0,19)+'…':h.name)}</text>
-      <text x="${x.toFixed(0)}" y="${(y+(oben?-30:70)).toFixed(0)}" text-anchor="middle" fill="var(--muted-2)" style="font-size:11px">${w.kept} von ${w.due||7} Tagen</text></g>`;
+      <text x="${x.toFixed(0)}" y="${(y+(oben?-54:54)).toFixed(0)}" text-anchor="middle" fill="var(--ink)" style="font-size:12.5px;font-weight:600">${esc(h.name.length>20?h.name.slice(0,19)+'…':h.name)}</text>
+      <text x="${x.toFixed(0)}" y="${(y+(oben?-38:70)).toFixed(0)}" text-anchor="middle" fill="var(--muted-2)" style="font-size:11px">${w.kept} von ${w.due||7} Tagen</text></g>`;
   });
   return `<svg viewBox="0 20 900 620" style="width:100%;display:block" role="img" aria-label="Deine Woche">${s}</svg>`;
 }
@@ -2924,7 +2924,7 @@ function wochenCard(){
       <div><h3 style="font-size:19px">Deine Woche</h3>
         <p class="hint" style="margin:3px 0 0">${v==='baum'
           ? 'Die Krone sind deine Ziele, die Wurzeln deine Gewohnheiten. Jede Wurzel steht ganz da und füllt sich mit jedem Tag.'
-          : 'Du in der Mitte, deine Gewohnheiten auf der Umlaufbahn. Jeder Ring hat sieben Abschnitte, einen je Tag.'}</p></div>
+          : 'Du in der Mitte, deine Gewohnheiten auf der Umlaufbahn. Jeder Ring hat sieben Abschnitte, einen je Tag – die letzten 7 Tage.'}</p></div>
       <div class="zseg" role="group" aria-label="Ansicht">
         <button data-gv="figur" class="${v==='figur'?'on':''}">Figur</button>
         <button data-gv="baum" class="${v==='baum'?'on':''}">Lebensbaum</button>
@@ -2948,9 +2948,9 @@ function viewGew(){
   ${wochenCard()}
   <div class="card" style="margin-bottom:20px">
     <div class="h-top"><h3>Diese Woche</h3><div class="h-tools">
-      <button class="h-gear" data-hhelp="0" title="Was bedeuten die Zeichen?" aria-label="Zeichenerklärung">${HELP}</button>
-      ${S.habits.length>1?`<button class="h-gear ${hOrder?'on':''}" id="hGear" aria-pressed="${hOrder}" title="${hOrder?'Reihenfolge fertig':'Reihenfolge ändern'}">${GEAR}</button>`:''}
       ${hOrder?'<button class="btn" id="hOrdDone">Fertig</button>':'<button class="btn" id="hNew">＋ Neue Gewohnheit</button>'}
+      ${S.habits.length>1?`<button class="h-gear ${hOrder?'on':''}" id="hGear" aria-pressed="${hOrder}" title="${hOrder?'Reihenfolge fertig':'Reihenfolge ändern'}">${GEAR}</button>`:''}
+      <button class="h-gear" data-hhelp="0" title="Was bedeuten die Zeichen?" aria-label="Zeichenerklärung">${HELP}</button>
     </div></div>
     ${hOrder?`<p class="hint">Zieh die Gewohnheiten an den drei Strichen in die Reihenfolge, die du willst.</p>
     <div class="ordl" id="ordl">${S.habits.map((h,i)=>`<div class="ordi" data-hid="${h.id}">
@@ -3096,12 +3096,12 @@ function habMonthCard(){
   const mv=S.settings.monatView==='einzeln'?'einzeln':'alle';
   return`<div class="card hmonth" style="margin-bottom:20px">
     <div class="h-top"><h3>Monatsübersicht</h3><div class="h-tools">
-      <button class="h-gear" data-hhelp="1" title="Was bedeuten die Zeichen?" aria-label="Zeichenerklärung">${HELP}</button>
       <div class="zseg" role="group" aria-label="Ansicht">
         <button data-mview="alle" class="${mv==='alle'?'on':''}">Alle</button>
         <button data-mview="einzeln" class="${mv==='einzeln'?'on':''}">Einzeln</button>
       </div>
-      <div class="mnav"><button data-mnav="-1" aria-label="Vorheriger Monat">‹</button><span>${label}</span><button data-mnav="1" aria-label="Nächster Monat" ${isCur?'disabled':''}>›</button></div></div></div>
+      <div class="mnav"><button data-mnav="-1" aria-label="Vorheriger Monat">‹</button><span>${label}</span><button data-mnav="1" aria-label="Nächster Monat" ${isCur?'disabled':''}>›</button></div>
+      <button class="h-gear" data-hhelp="1" title="Was bedeuten die Zeichen?" aria-label="Zeichenerklärung">${HELP}</button></div></div>
     ${mv==='einzeln'?habMonthTiles(ds,t):head+rows}
     <p class="hint" style="margin:14px 0 0">${mv==='einzeln'
       ? 'Der Name über einem Kalender öffnet die Gewohnheit zum Bearbeiten.'
