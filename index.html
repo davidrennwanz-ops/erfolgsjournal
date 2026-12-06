@@ -162,6 +162,9 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .value{display:flex;gap:14px;align-items:flex-start}
 .value .dot{width:40px;height:40px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-family:Faustina,Georgia,serif;font-weight:700;font-size:18px;flex-shrink:0}
 .toast{position:fixed;bottom:18px;right:18px;background:var(--panel);color:var(--ink);font-size:13px;padding:9px 14px;border-radius:10px;opacity:0;transition:.3s;pointer-events:none;max-width:340px;z-index:30}
+.toast.act{pointer-events:auto;display:flex;align-items:center;gap:14px;border:1px solid var(--line);max-width:420px}
+.toast .t-undo{all:unset;cursor:pointer;color:var(--accent);font-weight:600;white-space:nowrap}
+.toast .t-undo:hover{text-decoration:underline}
 .toast.show{opacity:.94}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 label.l{display:block;font-size:13px;font-weight:500;margin-bottom:6px}
@@ -1308,7 +1311,15 @@ function setSync(){const el=document.getElementById('sync');if(el){el.className=
    Helpers
    ========================================================= */
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let toastT;function toast(t,ms=1800){const el=document.getElementById('toast');el.textContent=t;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),ms)}
+let toastT;function toast(t,ms=1800){const el=document.getElementById('toast');el.classList.remove('act');el.textContent=t;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),ms)}
+/* Toast mit Rückgängig – für alles, was Daten entfernt */
+function toastUndo(text,fn,ms=15000){const el=document.getElementById('toast');
+  el.innerHTML=`<span></span><button class="t-undo">Rückgängig</button>`;
+  el.firstElementChild.textContent=text;
+  el.classList.add('show','act');clearTimeout(toastT);
+  const close=()=>{el.classList.remove('show','act');setTimeout(()=>{if(!el.classList.contains('show')){el.textContent=''}},350)};
+  el.querySelector('.t-undo').onclick=()=>{close();fn()};
+  toastT=setTimeout(close,ms);}
 const M=document.getElementById('main');
 
 /* Eingabezeilen wachsen mit: einzeilige Textfelder werden zu Textfeldern, die bei langem Text umbrechen */
@@ -1964,7 +1975,20 @@ function viewZiele(){
   bind('[data-cur]',el=>{const g=goalById(el.dataset.cur);g.current=el.value===''?'':+el.value;markMeta();viewZiele()},'change');
   bind('[data-master]',el=>{S.goals.forEach(g=>g.master=g.id===el.dataset.master);markMeta();toast('Neues Masterziel gesetzt.');viewZiele()},'click');
   bind('[data-scale]',el=>{S.settings.tlScale=el.dataset.scale;markMeta();viewZiele()},'click');
-  bind('[data-del]',el=>{const g=goalById(el.dataset.del);S.goals=S.goals.filter(x=>x!==g);if(g.master&&S.goals[0])S.goals[0].master=true;markMeta();viewZiele()},'click');
+  bind('[data-del]',el=>{const id=el.dataset.del,g=goalById(id);if(!g)return;
+    if(goalDelArm!==id){goalDelArm=id;
+      toast(`„${g.title}“ löschen? Zum Bestätigen nochmal auf das × tippen.`+(g.master?' Dann rückt ein anderes Ziel an die Stelle deines Masterziels.':''),5000);
+      setTimeout(()=>{if(goalDelArm===id)goalDelArm=null},5000);return}
+    goalDelArm=null;
+    const i=S.goals.indexOf(g),snap=JSON.parse(JSON.stringify(g));
+    S.goals=S.goals.filter(x=>x!==g);
+    if(snap.master&&S.goals[0])S.goals[0].master=true;
+    markMeta();viewZiele();
+    toastUndo(`„${snap.title}“ gelöscht.`,()=>{
+      S.goals.splice(Math.min(i,S.goals.length),0,snap);
+      if(snap.master)S.goals.forEach(x=>x.master=(x===snap));
+      markMeta();viewZiele();toast('Ziel wiederhergestellt ✓',2200)});
+  },'click');
 }
 
 /* =========================================================
@@ -3026,7 +3050,7 @@ function uiOpen(k,def){const u=(S.settings&&S.settings.ui)||{};return u[k]!==und
 function setUi(k,v){S.settings.ui=S.settings.ui||{};const t=today();Object.keys(S.settings.ui).forEach(x=>{const m=x.match(/^abschluss:(\d{4}-\d{2}-\d{2})$/);if(m&&m[1]<t)delete S.settings.ui[x]});S.settings.ui[k]=v;markMeta()}
 function fold(k,title,sum,body,def=true,sub=''){const open=uiOpen(k,def);return `<section class="fold ${open?'open':''}"><button class="fold-head" data-fold="${k}"><span class="t">${title}</span><span class="sum">${open?sub:sum}</span><span class="chev">▾</span></button>${open?`<div class="fold-body">${body}</div>`:''}</section>`}
 function bindFolds(fn){M.querySelectorAll('[data-fold]').forEach(b=>b.onclick=()=>{setUi(b.dataset.fold,!b.parentElement.classList.contains('open'));fn()})}
-let secManual={},gratMore=false,tileEdit={};
+let secManual={},gratMore=false,tileEdit={},goalDelArm=null;
 const editing={};
 const editBtn=k=>`<button class="edit-btn ${editing[k]?'on':''}" data-edit="${k}">${editing[k]?'✓ Fertig':'✎ Bearbeiten'}</button>`;
 function bindEdit(k,fn){M.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{editing[k]=!editing[k];fn()})}
