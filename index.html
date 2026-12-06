@@ -7,8 +7,9 @@
 <title>Atlas</title>
 <meta name="theme-color" content="#13222a">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
 <link href="fonts/fonts.css" rel="stylesheet">
@@ -95,6 +96,8 @@ circle[data-grow]{transition:r .7s cubic-bezier(.22,.8,.3,1)}
 .card{background:var(--panel);border-radius:var(--r);padding:22px 24px;border:0}
 .card.full{grid-column:1/-1}
 .card h3{font-size:17px;margin-bottom:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hint{color:var(--muted);font-size:13px;line-height:1.55}
+.hint a{color:var(--thread)}
 .card .hint{color:var(--muted);font-size:13px;margin:0 0 14px;line-height:1.5}
 .tag{font-family:'Hanken Grotesk';font-size:11px;font-weight:600;letter-spacing:.06em;background:var(--veil);color:var(--accent);padding:4px 10px;border-radius:999px}
 input[type=text],input[type=email],input[type=number],textarea,select,input[type=date],input[type=time]{width:100%;font:inherit;font-size:14.5px;border:1px solid #2b4852;background:var(--field);border-radius:11px;padding:11px 13px;color:var(--ink);outline:none;transition:.15s;color-scheme:dark}
@@ -126,6 +129,11 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 
 .meta{color:var(--muted);font-size:12.5px}
 .bar{height:9px;background:var(--line);border-radius:99px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+.pbar{position:relative;height:5px;background:var(--line);border-radius:99px;margin:12px 0 24px}
+.pbar i{position:absolute;top:0;height:100%;border-radius:99px;transition:width .35s,background .25s}
+.pbar .pf{left:0;background:var(--ocker)}
+.pbar .pt{background:var(--thread)}
+.pbar .pseg{position:absolute;top:-2px;height:9px;width:1px;background:var(--panel);opacity:.9}
 input[type=range]{width:100%;accent-color:var(--accent)}
 .week{display:grid;grid-template-columns:minmax(120px,1.4fr) repeat(7,1fr) 64px;gap:6px;align-items:center;font-size:13.5px}
 .week .h{color:var(--muted);font-size:11.5px;text-align:center}
@@ -774,6 +782,7 @@ button.mc{cursor:pointer}button.mc:hover{border-color:var(--accent)}
 .fold-head .sum{flex:1;text-align:right;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .fold-head .chev{color:var(--muted);transition:.2s}
 .fold.open>.fold-head{background:transparent;border-color:transparent;padding-left:0}
+.fold:not(.open)>.fold-head[data-fold="ziele:master"]{border-left:5px solid var(--accent);padding-left:16px}
 .fold.open>.fold-head .chev{transform:rotate(180deg)}
 .fold-body{margin-top:4px}
 body.t-verbindlich .fold-head{border-radius:6px}
@@ -1684,10 +1693,15 @@ function viewTag(){
     ${(()=>{const tl=id=>TL.find(x=>x.id===id);
       const plain=o=>tileHTML(Object.assign({},o,{wide:0}));
       const pen=id=>{const o=tl(id);return o.filled&&!isEd(id)?`<button class="k-pen" data-pen="${id}" title="Bearbeiten">${PEN}</button>`:''};
-      const nTask=Math.max(1,d.tasks.filter(x=>x.t.trim()).length), dTask=filledTasks.filter(x=>x.done).length;
+      const nTask=filledTasks.length||d.tasks.length, dTask=filledTasks.filter(x=>x.done).length;
+      const nAll=1+nTask, dAll=(d.goalDone?1:0)+dTask, fw=100/nAll;
       const planCard=`<div class="card plan-card">
-        <div class="plan-top"><h3>Mein Plan für heute</h3><span class="meta">${dTask} von ${nTask} erledigt</span></div>
-        <div class="bar" style="height:5px;margin:12px 0 24px"><i style="width:${Math.round(dTask/nTask*100)}%;background:var(--thread)"></i></div>
+        <div class="plan-top"><h3>Mein Plan für heute</h3><span class="meta">${dAll} von ${nAll} erledigt</span></div>
+        <div class="pbar" title="Tagesfokus gold, Aufgaben petrol">
+          <i class="pf" style="width:${d.goalDone?fw:0}%"></i>
+          <i class="pt" style="left:${fw}%;width:${dTask/nAll*100}%"></i>
+          <span class="pseg" style="left:${fw}%"></span>
+        </div>
         <div class="kick">TAGESFOKUS${pen('focus')}</div>
         <div class="plan-part" data-tile="focus">${tileBody(tl('focus'))}</div>
         <div class="kick" style="margin-top:24px">DIESE SCHRITTE BRINGEN MICH HEUTE MEINEM ZIEL NÄHER${pen('tasks')}</div>
@@ -2346,6 +2360,10 @@ function viewLz(){
     <label style="display:flex;flex-direction:column;gap:5px" class="meta">Ein Ziel mit Datum
       <input type="date" id="lzZd" value="${c.ziel||''}" style="width:170px"></label>
   </div>
+  <p class="hint" style="margin:-10px 0 22px">Woher nimmst du die Zeitspanne? Das Statistische Bundesamt veröffentlicht die amtlichen Sterbetafeln:
+    <a href="https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Bevoelkerung/Sterbefaelle-Lebenserwartung/kohortensterbetafeln.html" target="_blank" rel="noopener">Lebenserwartung deines Geburtsjahrgangs</a>
+    · <a href="https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Bevoelkerung/Sterbefaelle-Lebenserwartung/sterbetafel.html" target="_blank" rel="noopener">aktuelle Sterbetafel</a>.
+    Ein Durchschnitt, keine Vorhersage – genau das ist der Punkt.</p>
   <div class="card" style="padding:20px 22px;overflow-x:auto">
     <div style="min-width:${26+COLS*11}px">
       <div style="position:relative;height:18px;margin-left:26px;width:${COLS*11}px">
@@ -2932,9 +2950,9 @@ function habMonthCard(){
 }
 function habitModal(h){
   const isNew=!h;const x=h?JSON.parse(JSON.stringify(h)):{id:uid(),name:'',icon:'✨',type:'do',freq:'daily',days:[0,1,2,3,4],target:3,start:today(),cost:0,unit:'€'};
-  x.freq=hFreq(x);if(!x.days||!x.days.length)x.days=[0,1,2,3,4];if(x.freq==='weekly'&&!x.target)x.target=3;if(!x.start)x.start='';x.zone=x.zone&&BZ[x.zone]?x.zone:'';
+  x.freq=hFreq(x);if(!x.days||!x.days.length)x.days=[0,1,2,3,4];if(x.freq==='weekly'&&!x.target)x.target=3;if(!x.start)x.start='';x.bereich=ZB_AREAS.some(a=>a.id===x.bereich)?x.bereich:'';
   const ov=document.createElement('div');ov.className='hm-ov';document.body.appendChild(ov);
-  const draw=()=>{const z=x.zone||guessZone(x.name);
+  const draw=()=>{const z=x.bereich||zbGuess(x.name);
     ov.innerHTML=`<div class="hm" role="dialog" aria-label="Gewohnheit">
       <div class="hm-head"><h3>${isNew?'Neue Gewohnheit':'Gewohnheit bearbeiten'}</h3><button class="hm-x" data-hm="close" aria-label="Schließen">×</button></div>
       <div class="hm-row"><select id="hmI" class="hm-icon">${[...new Set([x.icon,...HICONS])].map(i=>`<option ${i===x.icon?'selected':''}>${i}</option>`).join('')}</select>
@@ -2948,14 +2966,14 @@ function habitModal(h){
       ${x.type==='avoid'?`<label class="hm-l">Was kostet dich ein Ausrutscher? <span>(dann siehst du, was du gewinnst)</span></label>
         <div class="hm-inline"><input id="hmC" type="number" min="0" value="${x.cost||0}" style="width:90px"><select id="hmU" style="width:90px"><option ${x.unit!=='Min.'?'selected':''}>€</option><option ${x.unit==='Min.'?'selected':''}>Min.</option></select></div>`:''}
       <div class="hm-two"><div><label class="hm-l">Startdatum</label><input id="hmS" type="date" value="${x.start}"></div>
-        <div><label class="hm-l">Stelle im Körper</label><select id="hmZ">${Object.entries(BZ).map(([k,v])=>`<option value="${k}" ${z===k?'selected':''}>${v.name}</option>`).join('')}</select></div></div>
+        <div><label class="hm-l">Lebensbereich <span>(Farbe im Zielbild)</span></label><select id="hmZ">${ZB_AREAS.map(a=>`<option value="${a.id}" ${z===a.id?'selected':''}>${a.name}</option>`).join('')}</select></div></div>
       <div class="hm-foot">${isNew?'':'<button class="hm-del" data-hm="del">Löschen</button>'}<span></span><button class="btn ghost" data-hm="close">Abbrechen</button><button class="btn" data-hm="save">Speichern</button></div>
     </div>`;
     const q=s=>ov.querySelector(s);
-    q('#hmN').oninput=e=>{x.name=e.target.value;if(!x.zone){const g=guessZone(x.name);q('#hmZ').value=g}};
+    q('#hmN').oninput=e=>{x.name=e.target.value;if(!x.bereich){q('#hmZ').value=zbGuess(x.name)}};
     q('#hmI').onchange=e=>x.icon=e.target.value;
     q('#hmS').onchange=e=>x.start=e.target.value;
-    q('#hmZ').onchange=e=>x.zone=e.target.value;
+    q('#hmZ').onchange=e=>x.bereich=e.target.value;
     if(q('#hmT'))q('#hmT').onchange=e=>x.target=+e.target.value;
     if(q('#hmC'))q('#hmC').oninput=e=>x.cost=Math.max(0,+e.target.value||0);
     if(q('#hmU'))q('#hmU').onchange=e=>x.unit=e.target.value;
@@ -2967,7 +2985,7 @@ function habitModal(h){
       if(a==='del'){if(!confirmDel())return;S.habits=S.habits.filter(o=>o.id!==x.id);markMeta();ov.remove();viewGew();return}
       if(!x.name.trim()){toast('Gib deiner Gewohnheit einen Namen.',2200);q('#hmN').focus();return}
       if(x.freq==='days'&&!x.days.length){toast('Wähle mindestens einen Tag.',2200);return}
-      const out={id:x.id,name:x.name.trim(),icon:x.icon,type:x.type,freq:x.freq,zone:x.zone||guessZone(x.name),start:x.start||''};
+      const out={id:x.id,name:x.name.trim(),icon:x.icon,type:x.type,freq:x.freq,bereich:x.bereich||zbGuess(x.name),start:x.start||''};
       out.target=x.freq==='weekly'?x.target:x.freq==='days'?x.days.length:7;if(x.freq==='days')out.days=x.days;
       if(x.type==='avoid'){out.cost=x.cost||0;out.unit=x.unit||'€'}
       const i=S.habits.findIndex(o=>o.id===x.id);if(i>=0)S.habits[i]=Object.assign({},S.habits[i],out);else S.habits.push(out);
