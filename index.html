@@ -52,9 +52,17 @@ main{flex:1;min-width:0;padding:26px 34px 60px;max-width:1100px}
 .phase-switch button{all:unset;cursor:pointer;font-size:11.5px;color:var(--ink);padding:5px 10px;border-radius:999px}
 .phase-switch button.on{background:rgba(255,255,255,.16)}
 .h-name{display:flex;align-items:center;gap:6px;min-width:0}
-.h-ord{display:flex;flex-direction:column;gap:1px;flex:none}
-.h-ord button{all:unset;cursor:pointer;font-size:9px;line-height:1;color:var(--faint);padding:1px 3px;border-radius:4px}
-.h-ord button:hover{color:var(--ink);background:#22383f}
+.h-gear{all:unset;cursor:pointer;color:var(--muted);display:inline-flex;padding:8px;border-radius:10px;border:1px solid var(--line)}
+.h-gear:hover{color:var(--ink);background:var(--field)}
+.h-gear.on{color:var(--accent-ink);background:var(--accent);border-color:var(--accent)}
+.h-tools{display:flex;align-items:center;gap:10px}
+.ordl{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.ordi{display:flex;align-items:center;gap:13px;background:var(--panel-2);border:1px solid var(--line);border-radius:11px;padding:12px 14px;user-select:none}
+.ordi.dragging{border-color:var(--accent);box-shadow:0 12px 26px rgba(0,0,0,.4)}
+.ordh{display:inline-flex;color:var(--muted-2);cursor:grab;touch-action:none;flex:none;padding:2px}
+.ordi.dragging .ordh{cursor:grabbing;color:var(--accent)}
+.ordn{font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ordnum{font-size:12px;color:var(--muted-2);margin-left:auto;flex:none}
 .h-nb{all:unset;cursor:pointer;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .h-nb:hover{color:var(--accent)}
 .mname-b{all:unset;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2830,15 +2838,20 @@ function viewGew(){
   <div class="section-head"><div><h1>Gewohnheiten</h1><p>Kleine Dinge, regelmäßig. Nicht perfekt – aber dranbleiben.</p></div></div>
   ${wochenCard()}
   <div class="card" style="margin-bottom:20px">
-    <div class="h-top"><h3>Diese Woche</h3><button class="btn" id="hNew">＋ Neue Gewohnheit</button></div>
-    <p class="hint">Antippen, wenn erledigt. Bei Verzicht: ✓ standhaft → ✗ Ausrutscher → leer. Rückwirkend abhaken geht auch.</p>
+    <div class="h-top"><h3>Diese Woche</h3><div class="h-tools">
+      ${S.habits.length>1?`<button class="h-gear ${hOrder?'on':''}" id="hGear" aria-pressed="${hOrder}" title="${hOrder?'Reihenfolge fertig':'Reihenfolge ändern'}">${GEAR}</button>`:''}
+      ${hOrder?'<button class="btn" id="hOrdDone">Fertig</button>':'<button class="btn" id="hNew">＋ Neue Gewohnheit</button>'}
+    </div></div>
+    ${hOrder?`<p class="hint">Zieh die Gewohnheiten an den drei Strichen in die Reihenfolge, die du willst.</p>
+    <div class="ordl" id="ordl">${S.habits.map((h,i)=>`<div class="ordi" data-hid="${h.id}">
+      <span class="ordh" title="Zum Verschieben ziehen"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span>
+      <span class="ordn">${h.icon} ${esc(h.name)}</span><span class="ordnum">${i+1}</span></div>`).join('')}</div>`
+    :`<p class="hint">Antippen, wenn erledigt. Bei Verzicht: ✓ standhaft → ✗ Ausrutscher → leer. Rückwirkend abhaken geht auch.</p>
     ${S.habits.length?`<div class="week">${head}
-      ${S.habits.map(h=>`<div class="h-name"><span class="h-ord">
-        <button data-hmv="${h.id}|-1" aria-label="Nach oben" title="Nach oben">▲</button>
-        <button data-hmv="${h.id}|1" aria-label="Nach unten" title="Nach unten">▼</button></span>
+      ${S.habits.map(h=>`<div class="h-name">
         <button class="h-nb" data-hedit="${h.id}" title="Bearbeiten">${h.icon} ${esc(h.name)}</button></div>`+wk.map(d=>cell(h,d)).join('')+stat(h)).join('')}
     </div>`:'<p class="empty">Noch keine Gewohnheiten. Leg deine erste an.</p>'}
-    <p class="hint" style="margin:12px 0 0">Tippe auf den Namen einer Gewohnheit, um sie zu bearbeiten.</p>
+    <p class="hint" style="margin:12px 0 0">Tippe auf den Namen einer Gewohnheit, um sie zu bearbeiten.</p>`}
   </div>
   ${habMonthCard()}`;
   bind('[data-hd]',el=>{const [h,d]=el.dataset.hd.split('|');if(el.checked)day(d).habits[h]=true;else delete day(d).habits[h];markDay(d);viewGew()},'change');
@@ -2848,9 +2861,9 @@ function viewGew(){
     if(h.type==='avoid'){ if(v===undefined)x.habits[hid]=true; else if(v===true)x.habits[hid]=false; else delete x.habits[hid]; }
     else { if(v===true)delete x.habits[hid]; else x.habits[hid]=true; }
     markDay(d);viewGew()},'click');
-  bind('[data-hmv]',el=>{const [hid,dir]=el.dataset.hmv.split('|');const i=S.habits.findIndex(h=>h.id===hid);
-    const j=i+(+dir); if(i<0||j<0||j>=S.habits.length)return;
-    const [h]=S.habits.splice(i,1);S.habits.splice(j,0,h);markMeta();viewGew()},'click');
+  bind('#hGear',()=>{hOrder=!hOrder;viewGew()},'click');
+  bind('#hOrdDone',()=>{hOrder=false;viewGew()},'click');
+  bindOrdList();
   bind('[data-hedit]',el=>habitModal(S.habits.find(h=>h.id===el.dataset.hedit)),'click');
   bind('#hNew',()=>habitModal(null),'click');
   M.querySelectorAll('[data-gv]').forEach(b=>b.onclick=()=>{S.settings.gewView=b.dataset.gv;markMeta();viewGew()});
@@ -2864,7 +2877,40 @@ function viewGew(){
   bind('[data-mnav]',el=>{const m=gewMonth||today().slice(0,7),d=new Date(+m.slice(0,4),+m.slice(5,7)-1+(+el.dataset.mnav),1);const nm=iso(d).slice(0,7);gewMonth=nm===today().slice(0,7)?null:nm;viewGew()},'click');
   bind('[data-mday]',el=>{const d=el.dataset.mday;page='tag';location.hash='tag';tagDate=d===realToday()?null:d;render();toTop()},'click');
 }
-let gewMonth=null;
+let gewMonth=null,hOrder=false;
+const GEAR='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 9 19.4a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 9a1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"/></svg>';
+/* Reihenfolge der Gewohnheiten: an den drei Strichen ziehen (Maus und Finger) */
+function bindOrdList(){
+  const list=document.getElementById('ordl'); if(!list)return;
+  list.querySelectorAll('.ordh').forEach(handle=>{
+    handle.addEventListener('pointerdown',ev=>{
+      ev.preventDefault();
+      const it=handle.closest('.ordi'); if(!it)return;
+      it.classList.add('dragging');
+      try{handle.setPointerCapture(ev.pointerId)}catch(e){}
+      const move=e=>{const y=e.clientY;
+        let target=null;
+        for(const o of [...list.children]){ if(o===it)continue;
+          const r=o.getBoundingClientRect(); if(y<r.top+r.height/2){target=o;break} }
+        if(target){ if(it.nextElementSibling!==target) list.insertBefore(it,target) }
+        else if(list.lastElementChild!==it) list.appendChild(it);
+        [...list.children].forEach((o,i)=>{const n=o.querySelector('.ordnum');if(n)n.textContent=i+1});
+      };
+      const up=()=>{
+        document.removeEventListener('pointermove',move);
+        document.removeEventListener('pointerup',up);
+        document.removeEventListener('pointercancel',up);
+        it.classList.remove('dragging');
+        const next=[...list.children].map(x=>S.habits.find(h=>h.id===x.dataset.hid)).filter(Boolean);
+        if(next.length===S.habits.length){S.habits.length=0;next.forEach(h=>S.habits.push(h));markMeta()}
+        viewGew();
+      };
+      document.addEventListener('pointermove',move);
+      document.addEventListener('pointerup',up);
+      document.addEventListener('pointercancel',up);
+    });
+  });
+}
 function habMonthCard(){
   if(!S.habits.length)return'';
   const m=gewMonth||today().slice(0,7),t=today(),y=+m.slice(0,4),mo=+m.slice(5,7),n=new Date(y,mo,0).getDate();
