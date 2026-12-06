@@ -43,11 +43,11 @@ nav.side{width:232px;background:var(--side);color:var(--side-ink);padding:22px 1
 .nav-btn.active{background:#213a43;color:var(--ink);font-weight:500}
 .side-foot{margin-top:auto;font-size:11.5px;color:var(--faint);padding:10px 12px;line-height:1.5}
 main{flex:1;min-width:0;padding:26px 34px 60px;max-width:1100px}
-.hero{position:relative;border-radius:22px;overflow:hidden;height:200px;margin-bottom:20px;box-shadow:0 10px 30px -18px rgba(0,0,0,.35)}
+.hero{position:relative;margin:0 0 26px;padding:0}
 .hero svg.scene{position:absolute;inset:0;width:100%;height:100%}
-.hero-txt{position:absolute;left:28px;bottom:22px;right:28px;color:var(--ink);text-shadow:0 1px 12px rgba(0,0,0,.25)}
-.hero-txt .date{font-size:13px;opacity:.9}
-.hero-txt h1{font-size:34px;margin:4px 0 0}
+.hero-txt{color:var(--ink)}
+.hero .date{font-size:11.5px;font-weight:600;letter-spacing:.14em;color:var(--muted-2)}
+.hero h1{font-size:clamp(28px,4.4vw,42px);margin:9px 0 0;letter-spacing:-.02em}
 .phase-switch{position:absolute;top:14px;right:14px;display:flex;gap:4px;background:rgba(255,255,255,.08);backdrop-filter:blur(6px);padding:4px;border-radius:999px}
 .phase-switch button{all:unset;cursor:pointer;font-size:11.5px;color:var(--ink);padding:5px 10px;border-radius:999px}
 .phase-switch button.on{background:rgba(255,255,255,.16)}
@@ -231,7 +231,7 @@ body.t-dunkel .proud{background:var(--panel)}
   .grid,.two{grid-template-columns:1fr}
   .kpis{grid-template-columns:1fr 1fr}
   .hero{height:160px}
-  .hero-txt h1{font-size:25px}
+  .hero h1{font-size:26px}
   .week{grid-template-columns:minmax(90px,1.3fr) repeat(7,1fr) 44px;font-size:12.5px}
   .hrow{grid-template-columns:110px 1fr 56px}
   .task{grid-template-columns:auto 1fr}
@@ -240,10 +240,10 @@ body.t-dunkel .proud{background:var(--panel)}
 }
 
 /* Hero mit Spruch */
-.hero{height:230px}
-.hero-txt{display:flex;gap:16px;align-items:flex-end}
+.hero{height:auto}
+.hero-txt{display:block}
 .hero-ico{display:none}
-.hq{font-family:Faustina,Georgia,serif;font-style:italic;font-size:16px;line-height:1.45;margin:8px 0 0;opacity:.95;max-width:640px}
+.hq{font-family:Faustina,Georgia,serif;font-style:italic;font-size:17px;line-height:1.5;margin:10px 0 0;color:var(--muted);max-width:62ch}
 .hq span{font-family:'Hanken Grotesk';font-style:normal;font-size:12px;opacity:.8}
 .commit{margin-top:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .commit .signed{font-family:Faustina,Georgia,serif;font-style:italic;font-size:15px}
@@ -315,7 +315,7 @@ body.t-verbindlich .thread>.card{position:relative}
 .zb-row.off .zb-dot{background:transparent!important;box-shadow:inset 0 0 0 1.5px var(--line)}
 body.t-verbindlich .thread>.card::before{content:"";position:absolute;left:-29px;top:22px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--accent)}
 body.t-verbindlich details.more summary{border-radius:4px}
-@media (max-width:860px){.hero{height:210px}.hq{font-size:14px}body.t-verbindlich .hero{height:auto}body.t-verbindlich .thread{padding-left:24px}body.t-verbindlich .thread::before{left:6px}body.t-verbindlich .thread>.card::before{left:-23px}}
+@media (max-width:860px){.hero{height:auto}.hq{font-size:14px}body.t-verbindlich .hero{height:auto}body.t-verbindlich .thread{padding-left:24px}body.t-verbindlich .thread::before{left:6px}body.t-verbindlich .thread>.card::before{left:-23px}}
 
 /* Tagesabschnitte */
 .day-sec{margin-bottom:14px}
@@ -1642,8 +1642,15 @@ function viewTag(){
   const closeOpen=uiOpen(closeKey,isEve&&!eveningDone);
   const closeSum=eveningDone?'✓ Tag abgeschlossen':isEve?'Jetzt dran':`öffnet ab ${eve}:00 Uhr`;
   M.innerHTML=`
-  <section class="hero">${scene(phase)}
-    <div class="hero-txt"><div class="hero-ico">${scene(phase,true)}</div><div class="hero-main"><div class="date-row"><div class="date">${fmtDate(today())}</div><div class="daynav"><button data-dn="-1" title="Vorheriger Tag" aria-label="Vorheriger Tag">‹</button>${tagDate?'<button data-dn="0" class="dn-today">Heute</button>':''}<button data-dn="1" title="Nächster Tag" aria-label="Nächster Tag" ${today()>=addDays(realToday(),1)?'disabled':''}>›</button></div></div><h1>${tagDate?(tagDate<realToday()?'Rückblick':'Vorschau auf morgen'):greet[phase]+(S.name?', '+esc(S.name):'')}${tagDate?'':'.'}</h1><p class="hq">„${esc(q[0])}“ <span>— ${esc(q[1])}</span></p></div></div>
+  <section class="hero">
+    <div class="hero-main">
+      <div class="date-row">
+        <div class="date">${fmtDate(today()).toUpperCase()}</div>
+        <div class="daynav"><button data-dn="-1" title="Vorheriger Tag" aria-label="Vorheriger Tag">‹</button>${tagDate?'<button data-dn="0" class="dn-today">Heute</button>':''}<button data-dn="1" title="Nächster Tag" aria-label="Nächster Tag" ${today()>=addDays(realToday(),1)?'disabled':''}>›</button></div>
+      </div>
+      <h1>${tagDate?(tagDate<realToday()?'Rückblick':'Vorschau auf morgen'):greet[phase]+(S.name?', '+esc(S.name):'')}${tagDate?'':'.'}</h1>
+      <p class="hq">„${esc(q[0])}“ <span>— ${esc(q[1])}</span></p>
+    </div>
   </section>
   ${!CONFIGURED?'<div class="banner">Testmodus: Deine Einträge liegen nur auf diesem Gerät. Für Login und Sync die Datei config.js ausfüllen (siehe Anleitung).</div>':''}
   ${missionCard}
