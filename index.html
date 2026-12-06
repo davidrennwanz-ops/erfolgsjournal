@@ -885,6 +885,19 @@ h1,h2,h3,.brand b,.gtitle,.goal-line,.sec-head .t,.fold-head .t,.lp h1,.lp h2,.l
 .t-verdict.alert{color:#8a5a2b}.t-verdict.good{color:var(--ok)}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .lzgrid{display:grid;gap:3px;align-items:center}
+.lzmk{width:11px;height:11px;border-radius:50%;justify-self:center;border:2px solid currentColor;box-sizing:border-box;cursor:help}
+.lzmk.erlebt{background:currentColor}
+.wrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.wrow:last-child{border-bottom:0}
+.wdot{width:10px;height:10px;border-radius:50%;flex:none}
+.wtext{flex:1;min-width:0;font-size:14.5px}
+.wtext small{display:block;color:var(--muted-2);font-size:11.5px;margin-top:2px}
+.wyear{color:var(--muted);font-size:12.5px;flex:none;font-variant-numeric:tabular-nums}
+.wact{all:unset;cursor:pointer;color:var(--muted-2);font-size:12.5px;white-space:nowrap;padding:4px 8px;border-radius:8px;flex:none}
+.wact:hover{color:var(--ink);background:var(--field)}
+.wact.go{color:var(--thread)}
+.wdone .wtext{color:var(--muted-2)}
+.wform{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px}
 .lz{width:8px;height:8px;border-radius:50%;background:var(--veil);opacity:.85;display:inline-block;justify-self:center}
 .lz.gelebt{background:var(--sage);opacity:.75}
 .lz.frei{background:var(--veil);opacity:.5}
@@ -2414,6 +2427,61 @@ let ZB_RZ;
 addEventListener('resize',()=>{clearTimeout(ZB_RZ);ZB_RZ=setTimeout(()=>{if(document.getElementById('zbSky'))zbBuild()},160)});
 
 const lzDateOk=v=>/^\d{4}-\d{2}-\d{2}$/.test(v)&&+v.slice(0,4)>=1900&&+v.slice(0,4)<=2200;
+/* Lebensziele: eine Liste von Wünschen, ohne Fristen und ohne Prozente */
+function lzWishCard(gebJahr){
+  const ws=lzWishes(), jetzt=new Date().getFullYear();
+  const offen=ws.filter(w=>!w.done).sort((a,b)=>(a.year||9999)-(b.year||9999));
+  const fertig=ws.filter(w=>w.done).sort((a,b)=>(b.doneAt||'').localeCompare(a.doneAt||''));
+  const zeile=w=>{const hue=lzHue(w), g=w.goalId&&S.goals.some(x=>x.id===w.goalId);
+    return `<div class="wrow ${w.done?'wdone':''}">
+      <span class="wdot" style="background:${hue};${w.done?'':'opacity:.85'}"></span>
+      <span class="wtext">${esc(w.text)}${w.done?`<small>erlebt am ${fmtDate(w.doneAt)}</small>`:(g?'<small>als Ziel in Arbeit</small>':'')}</span>
+      <span class="wyear">${w.year?esc(w.year):'irgendwann'}</span>
+      ${w.done?`<button class="wact" data-wundo="${w.id}">zurück</button>`
+        :`<button class="wact" data-wdone="${w.id}">Erlebt</button>
+          ${g?'':`<button class="wact go" data-wgoal="${w.id}">Zu meinen Zielen</button>`}`}
+      <button class="wact" data-wdel="${w.id}" title="Löschen">×</button>
+    </div>`};
+  return `<div class="card" style="margin-top:22px">
+    <h3>Was ich noch erleben will</h3>
+    <p class="hint">Keine Fristen, kein Fortschritt – nur die Liste. Trägst du ein Jahr ein, erscheint der Wunsch rechts im Raster.</p>
+    <div class="wform">
+      <label style="display:flex;flex-direction:column;gap:5px;flex:1 1 260px" class="meta">Was willst du erleben?
+        <input type="text" id="wText" class="no-ag" placeholder="z. B. Polarlichter am Nordkap sehen" maxlength="90"></label>
+      <label style="display:flex;flex-direction:column;gap:5px" class="meta">Ungefähr wann?
+        <input type="number" id="wYear" class="no-ag" min="${jetzt}" max="${gebJahr+110}" placeholder="Jahr" style="width:100px"></label>
+      <label style="display:flex;flex-direction:column;gap:5px" class="meta">Bereich
+        <select id="wArea" style="width:170px">${ZB_AREAS.map(a=>`<option value="${a.id}">${a.name}</option>`).join('')}</select></label>
+      <button class="btn" id="wAdd">Hinzufügen</button>
+    </div>
+    ${offen.length?offen.map(zeile).join(''):'<p class="empty" style="margin-top:14px">Noch nichts eingetragen. Fang mit einer Sache an, die du sicher erleben willst.</p>'}
+    ${fertig.length?`<h4 class="sh" style="margin:26px 0 4px">Erlebt <span>${fertig.length}</span></h4>${fertig.map(zeile).join('')}`:''}
+  </div>`;
+}
+function lzBindWishes(){
+  const ws=lzWishes();
+  const add=()=>{const el=M.querySelector('#wText');if(!el)return;const txt=el.value.trim();if(!txt)return;
+    const y=M.querySelector('#wYear').value, a=M.querySelector('#wArea').value;
+    ws.push({id:uid(),text:txt,year:y?+y:0,bereich:a,done:false,doneAt:''});
+    markMeta();viewLz();const f=M.querySelector('#wText');if(f)f.focus()};
+  bind('#wAdd',add,'click');
+  const inp=M.querySelector('#wText');
+  if(inp)inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();add()}});
+  bind('[data-wdone]',el=>{const w=ws.find(x=>x.id===el.dataset.wdone);if(!w)return;
+    w.done=true;w.doneAt=realToday();markMeta();viewLz();toast('Erlebt. Schön. ✨',2600)},'click');
+  bind('[data-wundo]',el=>{const w=ws.find(x=>x.id===el.dataset.wundo);if(!w)return;
+    w.done=false;w.doneAt='';markMeta();viewLz()},'click');
+  bind('[data-wdel]',el=>{const i=ws.findIndex(x=>x.id===el.dataset.wdel);if(i<0)return;
+    const snap=ws.splice(i,1)[0];markMeta();viewLz();
+    toastUndo(`„${snap.text}“ gelöscht.`,()=>{lzWishes().splice(Math.min(i,lzWishes().length),0,snap);markMeta();viewLz()},20000)},'click');
+  bind('[data-wgoal]',el=>{const w=ws.find(x=>x.id===el.dataset.wgoal);if(!w)return;
+    const g={id:uid(),master:!S.goals.length,title:w.text,why:'',bereich:w.bereich,
+      start:today(),deadline:w.year?w.year+'-12-31':'',progress:0,kind:'binaer',done:false,rhythm:'gesamt',months:{}};
+    S.goals.push(g);w.goalId=g.id;markMeta();viewLz();
+    toast('Steht jetzt bei „Meine Ziele“ – dort kannst du es ausformulieren.',3600)},'click');
+}
+function lzWishes(){const c=lzCfg();if(!Array.isArray(c.wishes))c.wishes=[];return c.wishes}
+const lzHue=w=>ZB_AREAS.find(a=>a.id===w.bereich)?.hue||'var(--ocker)';
 function lzCfg(){const c=S.settings.lz||(S.settings.lz={});
   if(!c.geb)c.geb='';if(!c.spanne)c.spanne=85;if(c.ziel===undefined)c.ziel='';return c}
 function viewLz(){
@@ -2432,12 +2500,17 @@ function viewLz(){
   const gelebt=Math.max(0,Math.floor(dayDiff(c.geb,realToday())/7));
   const gesamt=c.spanne*COLS, vor=Math.max(0,gesamt-gelebt);
   const zw=c.ziel?Math.floor(dayDiff(c.geb,c.ziel)/7):-1;
+  const gebJahr=+c.geb.slice(0,4), wishes=lzWishes(), proJahr={};
+  wishes.forEach(w=>{if(!w.year)return;const ay=+w.year-gebJahr;
+    if(ay>=0&&ay<c.spanne)(proJahr[ay]=proJahr[ay]||[]).push(w)});
   let cells='';
   for(let y=0;y<c.spanne;y++){
     cells+=`<span class="yr">${y%5===0?y:''}</span>`;
     for(let col=0;col<COLS;col++){const i=y*COLS+col;
       let st='frei'; if(i<gelebt)st='gelebt'; else if(i===gelebt)st='jetzt'; else if(i===zw)st='ziel';
       cells+=`<span class="lz ${st}" title="Jahr ${y}, Woche ${col+1}"></span>`}
+    const ws=proJahr[y];
+    cells+=ws?`<span class="lzmk ${ws.every(w=>w.done)?'erlebt':''}" style="color:${lzHue(ws[0])}" title="${esc(gebJahr+y)}: ${esc(ws.map(w=>w.text).join(' · '))}"></span>`:'<span></span>';
   }
   const stat=(v,l,hl)=>`<div class="card" style="flex:1 1 150px;min-width:0;padding:15px 18px;border-radius:14px">
     <div style="font-family:Faustina,Georgia,serif;font-size:27px;font-weight:600;line-height:1.1;${hl?'color:var(--ocker)':''}">${v}</div>
@@ -2462,12 +2535,12 @@ function viewLz(){
     · <a href="https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Bevoelkerung/Sterbefaelle-Lebenserwartung/sterbetafel.html" target="_blank" rel="noopener">aktuelle Sterbetafel</a>.
     Ein Durchschnitt, keine Vorhersage – genau das ist der Punkt.</p>
   <div class="card" style="padding:20px 22px;overflow-x:auto">
-    <div style="min-width:${26+COLS*11}px">
+    <div style="min-width:${46+COLS*11}px">
       <div style="position:relative;height:18px;margin-left:26px;width:${COLS*11}px">
         ${[[0,'Woche 1'],[13,'W 14'],[26,'W 27'],[39,'W 40'],[51,'W 52']].map(([col,l])=>
           `<span style="position:absolute;left:${col*11}px;font-size:10.5px;color:var(--faint);white-space:nowrap">${l}</span>`).join('')}
       </div>
-      <div class="lzgrid" style="grid-template-columns:26px repeat(${COLS},11px)">${cells}</div>
+      <div class="lzgrid" style="grid-template-columns:26px repeat(${COLS},11px) 20px">${cells}</div>
       <div class="meta" style="margin:10px 0 0 26px;font-size:10.5px">Jahre von oben nach unten · eine Zeile ist ein Lebensjahr</div>
     </div>
     <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:16px" class="meta">
@@ -2475,11 +2548,14 @@ function viewLz(){
       <span style="display:flex;align-items:center;gap:7px"><span class="lz jetzt"></span>diese Woche</span>
       ${zw>0?`<span style="display:flex;align-items:center;gap:7px"><span class="lz ziel"></span>Zieldatum</span>`:''}
       <span style="display:flex;align-items:center;gap:7px"><span class="lz frei"></span>vor dir</span>
+      ${wishes.some(w=>w.year)?`<span style="display:flex;align-items:center;gap:7px"><span class="lzmk" style="color:var(--ocker)"></span>Lebensziel</span>`:''}
     </div>
   </div>
   ${zw>gelebt?`<p style="font-family:Faustina,Georgia,serif;font-size:17px;line-height:1.55;color:var(--muted);
     border-left:2px solid var(--thread);padding-left:16px;margin:24px 0 0;max-width:58ch">
-    Zwischen heute und deinem Zieldatum liegen ${zw-gelebt} Punkte. Das ist keine Drohung, sondern ein Maßstab.</p>`:''}`;
+    Zwischen heute und deinem Zieldatum liegen ${zw-gelebt} Punkte. Das ist keine Drohung, sondern ein Maßstab.</p>`:''}
+  ${lzWishCard(gebJahr)}`;
+  lzBindWishes();
   bind('#lzGeb',el=>{if(lzDateOk(el.value)&&el.value<=realToday()){c.geb=el.value;markMeta();viewLz()}},'change');
   bind('#lzSp',el=>{const v=+el.value;if(v>=40&&v<=110){c.spanne=v;markMeta();viewLz()}},'change');
   bind('#lzZd',el=>{if(!el.value){c.ziel='';markMeta();viewLz()}else if(lzDateOk(el.value)){c.ziel=el.value;markMeta();viewLz()}},'change');
