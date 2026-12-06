@@ -981,7 +981,6 @@ function normalize(s){
   }
   s.settings.v=4;
   if(s.settings.layout==='ruhig'||s.settings.layout==='dunkel')s.settings.layout='verbindlich';
-  if(s.goals.length&&!s.goals.some(g=>g.master))s.goals[0].master=true;
   s.idealDay=s.idealDay||seedIdeal();s.idealWhy=s.idealWhy||'';
   s.habits.forEach(h=>{h.type=h.type||'do';if(h.type==='do'&&!h.target)h.target=7;if(h.type==='avoid'){if(h.cost==null)h.cost=0;h.unit=h.unit||'€'}});
   Object.keys(s.days).forEach(k=>{s.days[k]=Object.assign(DAY_DEFAULT(),s.days[k]);s.days[k].tasks.forEach(t=>{if(t.goal==null)t.goal=''})});
@@ -1342,7 +1341,7 @@ const short=d=>d.slice(8)+'.'+d.slice(5,7)+'.';
 function weekDays(ref=today()){const d=new Date(ref+'T12:00');const wd=(d.getDay()+6)%7;return [...Array(7)].map((_,i)=>addDays(ref,i-wd))}
 function minsBetween(a,b){if(!a||!b)return null;const [ah,am]=a.split(':').map(Number),[bh,bm]=b.split(':').map(Number);let m=(bh*60+bm)-(ah*60+am);if(m<0)m+=1440;return m}
 const goalById=id=>S.goals.find(g=>g.id===id);
-const masterGoal=()=>S.goals.find(g=>g.master)||S.goals[0];
+const masterGoal=()=>S.goals.find(g=>g.master)||null;
 const lastN=n=>[...Array(n)].map((_,i)=>addDays(today(),-i)).reverse();
 
 /* Verzicht: verzeihende Statistik statt harter Serie */
@@ -1952,7 +1951,7 @@ function viewZiele(){
   ${editing.ziele?`<p class="info-msg" style="margin:-6px 0 18px">Formuliere jedes Ziel nach <b>SMART</b> (spezifisch, messbar, attraktiv, realistisch, terminiert) – und ergänze ein <b>Hindernis mit Wenn-dann-Plan</b>. Diese Kombination ist wissenschaftlich am besten belegt.</p>`:''}
   ${fold('ziele:zeitplan','Zeitplan',(()=>{const G=S.goals.filter(g=>g.start&&g.deadline);if(!G.length)return 'noch keine Zeiträume';const a=G.map(g=>g.start).sort()[0],b=G.map(g=>g.deadline).sort().slice(-1)[0];return monLabel(a.slice(0,7))+' – '+monLabel(b.slice(0,7))})(),goalTimeline(),true,'Alle Ziele auf einer Achse · die Linie ist heute')}
   ${fold('ziele:master','Mein Masterziel',m?`${esc(m.title)} · ${goalProgress(m)} %`:'noch keins',
-     m?goalCard(m,true).replace('<span class="label" style="display:block">Mein Masterziel</span>',''):'<div class="card">Noch kein Masterziel – leg über „Bearbeiten“ eins an.</div>')}
+     m?goalCard(m,true).replace('<span class="label" style="display:block">Mein Masterziel</span>',''):`<div class="card"><b>Noch kein Masterziel.</b><p class="meta" style="margin:6px 0 0">Wähle unten bei einem deiner Ziele „Zum Masterziel machen“ – oder leg über „Bearbeiten“ ein neues an.</p></div>`)}
   ${fold('ziele:optional',`Optionale Ziele <small>${opt.length}/2</small>`,opt.map(g=>`${esc(g.title)} ${goalProgress(g)} %`).join(' · ')||'keine',
     `${opt.length>2?`<p class="slip-msg" style="margin:0 0 16px">Du hast ${opt.length} optionale Ziele. Jedes weitere Ziel zieht Energie von deinem Masterziel ab – überleg, welches du parken kannst.</p>`:''}
     <div class="grid">${opt.map(g=>goalCard(g,false)).join('')}
@@ -1977,17 +1976,16 @@ function viewZiele(){
   bind('[data-scale]',el=>{S.settings.tlScale=el.dataset.scale;markMeta();viewZiele()},'click');
   bind('[data-del]',el=>{const id=el.dataset.del,g=goalById(id);if(!g)return;
     if(goalDelArm!==id){goalDelArm=id;
-      toast(`„${g.title}“ löschen? Zum Bestätigen nochmal auf das × tippen.`+(g.master?' Dann rückt ein anderes Ziel an die Stelle deines Masterziels.':''),5000);
+      toast(`„${g.title}“ löschen? Zum Bestätigen nochmal auf das × tippen.`+(g.master?' Danach hast du kein Masterziel mehr – es rückt nichts nach.':''),5000);
       setTimeout(()=>{if(goalDelArm===id)goalDelArm=null},5000);return}
     goalDelArm=null;
     const i=S.goals.indexOf(g),snap=JSON.parse(JSON.stringify(g));
     S.goals=S.goals.filter(x=>x!==g);
-    if(snap.master&&S.goals[0])S.goals[0].master=true;
     markMeta();viewZiele();
     toastUndo(`„${snap.title}“ gelöscht.`,()=>{
       S.goals.splice(Math.min(i,S.goals.length),0,snap);
       if(snap.master)S.goals.forEach(x=>x.master=(x===snap));
-      markMeta();viewZiele();toast('Ziel wiederhergestellt ✓',2200)});
+      markMeta();viewZiele();toast('Ziel wiederhergestellt ✓',2200)},20000);
   },'click');
 }
 
