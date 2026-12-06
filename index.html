@@ -813,6 +813,15 @@ h1,h2,h3,.brand b,.gtitle,.goal-line,.sec-head .t,.fold-head .t,.lp h1,.lp h2,.l
 .t-verdict{font-size:14px;line-height:1.5;color:var(--muted);margin:4px 0 14px}
 .t-verdict.alert{color:#8a5a2b}.t-verdict.good{color:var(--ok)}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tday{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.tday>.tcol{display:flex;flex-direction:column;gap:16px;min-width:0}
+.tday>.tcol:first-child{flex:999 1 360px}
+.tday>.tcol-r{flex:1 1 300px}
+.tpair{display:flex;gap:16px;flex-wrap:wrap;margin-top:16px}
+.tpair>.tile{flex:1 1 300px;min-width:0}
+.tsolo{margin-top:16px}
+.tday .tile,.tpair .tile,.tsolo .tile{margin:0}
+@media(max-width:700px){.tday>.tcol:first-child,.tday>.tcol-r{flex:1 1 100%}}
 .tile{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:15px 17px;transition:background .25s,border-color .25s;min-width:0}
 .tile.wide{grid-column:1/-1}
 .tile.half{background:#f4f9f5;border-color:rgba(138,181,159,.28)}
@@ -1636,8 +1645,14 @@ function viewTag(){
   const tilesDone=TL.filter(t=>t.stage===2).length;
   const tilesHTML=`<div class="t-progress"><div class="bar"><i style="width:${Math.round(tilesDone/TL.length*100)}%;background:var(--ok)"></i></div><span>${tilesDone} von ${TL.length} erledigt</span></div>
     <p class="t-verdict ${vcls}">${verdict}</p>
-    <div class="tiles">${(()=>{const ht=TL.find(t=>t.id==='hab');if(!S.habits.length)return TL.map(tileHTML).join('');
-      return TL.filter(t=>t.id!=='hab'&&t.id!=='relax').map(tileHTML).join('')+bodyHabTile(tileHTML(ht))+tileHTML(Object.assign({},TL.find(t=>t.id==='relax'),{wide:1}))})()}</div>`;
+    ${(()=>{const tl=id=>TL.find(x=>x.id===id);
+      const plain=o=>tileHTML(Object.assign({},o,{wide:0}));
+      return `<div class="tday">
+        <div class="tcol">${plain(tl('focus'))}${plain(tl('tasks'))}</div>
+        <div class="tcol tcol-r">${S.habits.length?plain(tl('hab')):''}</div>
+      </div>
+      <div class="tpair">${plain(tl('grat'))}${plain(tl('joy'))}</div>
+      <div class="tsolo">${tileHTML(Object.assign({},tl('relax'),{wide:0}))}</div>`})()}`;
   const closeKey='abschluss:'+today();
   const closeOpen=uiOpen(closeKey,isEve&&!eveningDone);
   const closeSum=eveningDone?'✓ Tag abgeschlossen':isEve?'Jetzt dran':`öffnet ab ${eve}:00 Uhr`;
