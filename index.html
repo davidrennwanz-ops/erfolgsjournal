@@ -140,6 +140,14 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .week .cell{display:grid;place-items:center}
 .week .rate{text-align:right;color:var(--muted);font-size:12.5px}
 .week .rate.hit{color:var(--ok);font-weight:600}
+.hleg{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+.hleg-items{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:13px;color:var(--muted)}
+.hleg-items span{display:flex;align-items:center;gap:8px}
+.lgc{width:22px;height:22px;flex:none;box-sizing:border-box;border-radius:6px;border:2px solid #2b4852;display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--muted);font-style:normal}
+.lgc.ok{background:var(--ok);border-color:var(--ok);color:var(--accent-ink)}
+.lgc.slip{border-color:var(--rose);color:var(--rose)}
+.lgc.na{border-style:dashed;border-color:var(--line)}
+.lgc.nd{border:0;color:var(--faint)}
 .mtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(252px,1fr));gap:14px;margin-top:4px}
 .mtile{min-width:0;margin:0;padding:16px 18px;background:var(--panel-2)}
 .mt-top{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
@@ -2947,12 +2955,11 @@ function viewGew(){
     <div class="ordl" id="ordl">${S.habits.map((h,i)=>`<div class="ordi" data-hid="${h.id}">
       <span class="ordh" title="Zum Verschieben ziehen"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span>
       <span class="ordn">${h.icon} ${esc(h.name)}</span><span class="ordnum">${i+1}</span></div>`).join('')}</div>`
-    :`<p class="hint">Antippen, wenn erledigt. Bei Verzicht: ✓ standhaft → ✗ Ausrutscher → leer. Rückwirkend abhaken geht auch.</p>
-    ${S.habits.length?`<div class="week">${head}
+    :`${S.habits.length?`<div class="week">${head}
       ${S.habits.map(h=>`<div class="h-name">
         <button class="h-nb" data-hedit="${h.id}" title="Bearbeiten">${h.icon} ${esc(h.name)}</button></div>`+wk.map(d=>cell(h,d)).join('')+stat(h)).join('')}
     </div>`:'<p class="empty">Noch keine Gewohnheiten. Leg deine erste an.</p>'}
-    <p class="hint" style="margin:12px 0 0">Tippe auf den Namen einer Gewohnheit, um sie zu bearbeiten.</p>`}
+    ${S.habits.length?habLegend(false)+'<p class="hint" style="margin:8px 0 0">Tippe auf den Namen einer Gewohnheit, um sie zu bearbeiten.</p>':''}`}
   </div>
   ${habMonthCard()}
   ${archCard()}`;
@@ -3026,6 +3033,20 @@ function archCard(){
     ${a.map(h=>`<div class="arch-row"><span>${h.icon||'✨'}</span><b>${esc(h.name)}</b><span class="meta">seit ${fd(h.archived)}</span><button class="arch-back" data-harest="${h.id}">Zurückholen</button></div>`).join('')}
   </div>`;
 }
+/* Legende unter den Tabellen – erklärt leer, Haken und Kreuz */
+function habLegend(na){
+  return `<div class="hleg">
+    <div class="hleg-items">
+      <span><i class="lgc"></i>offen – noch nichts eingetragen</span>
+      <span><i class="lgc ok">✓</i>erledigt · beim Verzicht: standhaft geblieben</span>
+      <span><i class="lgc slip">✗</i>Ausrutscher – nur beim Verzicht</span>
+      <span><i class="lgc ${na?'na':'nd'}">${na?'':'–'}</i>an dem Tag nicht geplant</span>
+    </div>
+    <p class="hint" style="margin:12px 0 0">Jedes Antippen schaltet eine Stufe weiter. Bei einer <b>Machen</b>-Gewohnheit: leer → ✓ → leer.
+    Bei einer <b>Verzicht</b>-Gewohnheit: leer → ✓ → ✗ → leer. Das ✗ trägst du selbst ein, wenn du schwach geworden bist –
+    ein leeres Feld heißt nur, dass du noch nichts eingetragen hast. Rückwirkend geht beides.</p>
+  </div>`;
+}
 /* Monat als Kachel je Gewohnheit – 7 Spalten Wochentage, im Stil der Wochentabelle */
 function habMonthTiles(ds,t){
   const lead=wdIdx(ds[0]);
@@ -3062,11 +3083,11 @@ function habMonthCard(){
         <button data-mview="einzeln" class="${mv==='einzeln'?'on':''}">Einzeln</button>
       </div>
       <div class="mnav"><button data-mnav="-1" aria-label="Vorheriger Monat">‹</button><span>${label}</span><button data-mnav="1" aria-label="Nächster Monat" ${isCur?'disabled':''}>›</button></div></div></div>
-    <div class="mlegend"><span><i class="mc ok"></i>geschafft</span><span><i class="mc slip"></i>Ausrutscher</span><span><i class="mc"></i>offen</span><span><i class="mc na"></i>nicht geplant</span></div>
     ${mv==='einzeln'?habMonthTiles(ds,t):head+rows}
-    <p class="hint" style="margin:14px 0 0">${mv==='einzeln'
-      ? 'Ein Kästchen antippen hakt den Tag ab. Der Name oben öffnet die Gewohnheit zum Bearbeiten.'
-      : 'Tippe in eine Zeile, um den Tag abzuhaken. Oben in der Datumsleiste öffnest du den Tag im Rückblick, links den Namen zum Bearbeiten.'}</p>
+    ${habLegend(true)}
+    <p class="hint" style="margin:8px 0 0">${mv==='einzeln'
+      ? 'Der Name über einem Kalender öffnet die Gewohnheit zum Bearbeiten.'
+      : 'Oben in der Datumsleiste öffnest du den Tag im Rückblick, links den Namen zum Bearbeiten.'}</p>
   </div>`;
 }
 function habitModal(h){
