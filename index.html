@@ -476,7 +476,7 @@ body.t-verbindlich .edit-btn{border-radius:4px}
 /* Zeitstrahl Ziele */
 .gt{overflow:hidden}
 .gt-head,.gt-row{display:grid;grid-template-columns:180px 1fr;gap:12px;align-items:center;min-width:620px}
-.gt-months{display:flex}
+.gt-months{display:flex;position:relative}
 .gt-months span{flex:1;font-size:11.5px;color:var(--muted);border-left:1px solid var(--line);padding-left:5px}
 .gt-row{padding:10px 0;border-top:1px solid var(--line)}
 .gt-label{font-size:13.5px;line-height:1.3}
@@ -488,16 +488,12 @@ body.t-verbindlich .edit-btn{border-radius:4px}
 .gt-bar i.met,.gt-bar i.fill{background:var(--accent)}
 .gt-bar i.miss{background:var(--line)}
 .gt-bar i.open{background:rgba(127,127,127,.12)}
-.gt-today{position:absolute;top:-7px;bottom:-7px;width:2px;background:var(--muted);opacity:.8;z-index:2}
+.gt-today{position:absolute;top:-7px;bottom:-7px;width:0;border-left:1px dashed var(--muted);opacity:.6;z-index:2}
+.gt-now{position:absolute;bottom:-12px;width:0;height:0;margin-left:-5px;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid var(--muted);z-index:3}
 .gt-step{all:unset;box-sizing:border-box;position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--muted);border:2px solid var(--panel);cursor:pointer;z-index:4;transition:transform .12s}
 .gt-step.ok{background:var(--accent);border-color:var(--panel)}
 .gt-step:hover,.gt-step:focus-visible{transform:scale(1.3)}
 .gt-tip{position:fixed;display:none;z-index:400;max-width:280px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13px;line-height:1.35;box-shadow:0 10px 28px rgba(0,0,0,.4);pointer-events:none}
-.gt-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--muted)}
-.gt-legend i{display:inline-block;width:12px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
-.gt-legend i.met{background:var(--accent)}.gt-legend i.miss{background:var(--line)}.gt-legend i.open{background:rgba(127,127,127,.15)}
-.gt-legend i.today{background:var(--muted);width:2px;height:12px}
-.gt-legend i.etp{width:11px;height:11px;border-radius:50%;background:var(--muted);border:none}
 .grat-q{font-size:13.5px;color:var(--muted);margin:0 0 10px;font-style:italic}
 
 .goal-view{display:flex;flex-direction:column;gap:14px}
@@ -510,7 +506,7 @@ body.t-verbindlich .edit-btn{border-radius:4px}
 .goal-view:not(.mission) .gsec{padding-top:12px;border-top:1px solid var(--line)}
 .gsplit .gsec{border-top:1px solid rgba(127,127,127,.18)!important}
 /* kompakter Zeitstrahl */
-.gt-top{display:flex;justify-content:flex-end;margin-bottom:8px}
+.gt-top{display:flex;justify-content:flex-end;margin:-4px 0 6px}
 .tabs.small button{padding:4px 11px;font-size:12px}
 .gt-inner{overflow-x:auto;overflow-y:hidden;padding-top:2px}
 .gt-head,.gt-row{grid-template-columns:150px 1fr 40px!important;gap:10px!important;min-width:560px!important}
@@ -1978,6 +1974,25 @@ function timePct(g){if(!g.start||!g.deadline)return 0;const a=new Date(g.start+'
 const visionLines=g=>(g.vision||'').split('\n').map(x=>x.trim()).filter(Boolean);
 
 function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)}
+function gtHelp(monat){
+  const ov=document.createElement('div');ov.className='hm-ov';document.body.appendChild(ov);
+  ov.innerHTML=`<div class="hm" role="dialog" aria-label="Wie lese ich den Zeitplan?">
+    <div class="hm-head"><h3>Wie lese ich den Zeitplan?</h3><button class="hm-x" data-x aria-label="Schließen">×</button></div>
+    <div class="hm-body" style="font-size:14.5px;line-height:1.55">
+      <p style="margin:0 0 12px"><b>Der Balken</b> läuft vom Start bis zur Frist deines Ziels. Gefüllt ist er so weit, wie du gekommen bist.</p>
+      ${monat?'<p style="margin:0 0 12px"><b>Monatsziele</b> sind in Monatsfelder geteilt: gefüllt heißt im Monat erreicht, grau heißt verfehlt, leer heißt noch offen.</p>':''}
+      <p style="margin:0 0 12px"><b>Die Punkte</b> sind deine Etappenziele mit Datum – ausgefüllt in Gold, wenn erledigt, sonst grau. Drüberfahren oder antippen zeigt den vollen Text.</p>
+      <p style="margin:0 0 12px"><b>Die gestrichelte Linie mit dem Dreieck</b> ist heute.</p>
+      <p style="margin:0;color:var(--muted)">Ziele ohne Start oder Frist tauchen hier nicht auf – trag beides über den Stift am Ziel ein.</p>
+    </div>
+    <div class="hm-foot"><span></span><button class="btn" data-x>Verstanden</button></div>
+  </div>`;
+  const close=()=>{ov.remove();document.removeEventListener('keydown',onKey)};
+  const onKey=e=>{if(e.key==='Escape')close()};
+  ov.querySelectorAll('[data-x]').forEach(b=>b.onclick=close);
+  ov.onclick=e=>{if(e.target===ov)close()};
+  document.addEventListener('keydown',onKey);
+}
 let gtTipT=null;
 function gtTipHide(){const t=document.getElementById('gtTip');if(t)t.style.display='none';clearTimeout(gtTipT)}
 function bindSteps(){
@@ -2018,17 +2033,17 @@ function goalTimeline(){
   const grid=`background-size:${100/cols.length}% 100%`;
   const fdz=x=>new Date(x+'T12:00').toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit'});
   const etp=g=>(g.steps||[]).filter(x=>x.date).sort((x,y)=>x.date<y.date?-1:1);
-  const anyMonat=sorted.some(g=>monthlyGoal(g)), anyEtp=sorted.some(g=>etp(g).length);
+  const anyMonat=sorted.some(g=>monthlyGoal(g));
   return `<div class="card gt">
+    <div class="gt-top"><button class="h-gear" data-gthelp title="Wie lese ich den Zeitplan?" aria-label="Wie lese ich den Zeitplan?">${HELP}</button></div>
     <div class="gt-inner">
-    <div class="gt-head"><div></div><div class="gt-months">${cols.map((c,i)=>`<span>${i%every===0?c.l:''}</span>`).join('')}</div></div>
+    <div class="gt-head"><div></div><div class="gt-months">${cols.map((c,i)=>`<span>${i%every===0?c.l:''}</span>`).join('')}<i class="gt-now" style="left:${pos(today())}%"></i></div></div>
     ${sorted.map(g=>{const l=pos(g.start),r=pos(g.deadline);const segs=monthlyGoal(g)?goalMonths(g):[];
       return `<div class="gt-row ${g.master?'master':''}"><div class="gt-label" title="${esc(g.title)}">${esc(g.title)}</div>
       <div class="gt-track" style="${grid}"><div class="gt-bar" style="left:${l}%;width:${Math.max(1.5,r-l)}%">${segs.length?segs.map(m=>{const v=(g.months||{})[m];const st=v==null||v===''?(m<curMonth()?'miss':'open'):(+v>=+g.target?'met':'miss');return `<i class="${st}" title="${monLabel(m)}: ${v==null||v===''?'–':fmtNum(v)+' '+esc(g.unit||'')}"></i>`}).join(''):`<i class="fill" style="flex:none;width:${goalProgress(g)}%"></i>`}</div>
       ${etp(g).map(x=>`<button class="gt-step ${x.done?'ok':''}" style="left:${pos(x.date)}%" data-gstep="${esc(x.text||'Etappe')} · ${fdz(x.date)}${x.done?' · erledigt':''}" aria-label="Etappe: ${esc(x.text||'')}"></button>`).join('')}
       <div class="gt-today" style="left:${pos(today())}%"></div></div><div class="gt-pct">${goalProgress(g)} %</div></div>`}).join('')}
     </div>
-    <div class="gt-legend">${anyMonat?'<span><i class="met"></i>Monat erreicht</span><span><i class="miss"></i>Monat verfehlt</span><span><i class="open"></i>Monat offen</span>':''}${anyEtp?'<span><i class="etp"></i>Etappe – antippen zum Lesen</span>':''}<span><i class="today"></i>Heute</span></div>
   </div>`;
 }
 function goalCard(g,big){
@@ -2220,6 +2235,7 @@ function viewZiele(){
   bind('[data-cur]',el=>{const g=goalById(el.dataset.cur);g.current=el.value===''?'':+el.value;markMeta();viewZiele()},'change');
   bind('[data-gfold]',el=>{const id=el.dataset.gfold;const g=goalById(id);gToggle(id,!!(g&&g.master))},'click');
   bindSteps();
+  bind('[data-gthelp]',()=>gtHelp(aktiveZiele().some(g=>monthlyGoal(g))),'click');
   bind('[data-gst]',el=>{const [id,st]=el.dataset.gst.split('|');const g=goalById(id);if(g)setStatus(g,st)},'click');
   bind('[data-etp]',el=>{const [id,sid]=el.dataset.etp.split('|');const g=goalById(id);const s=g&&g.steps.find(x=>x.id===sid);
     if(s){s.done=el.checked;markMeta();viewZiele()}},'change');
