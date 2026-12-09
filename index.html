@@ -1075,6 +1075,7 @@ function seed(){return{
 }}
 const dl=()=>S.distractions;
 const DAY_DEFAULT=()=>({committed:'',goal:'',goalDone:false,joy:'',relax:[{t:'',done:false},{t:'',done:false}],grat:['','',''],tasks:[{t:'',done:false,goal:''},{t:'',done:false,goal:''}],habits:{},good:'',learn:'',mood:0,win:'',bed:'',phoneOff:'',distr:[],distrNote:''});
+const okDate=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&+v.slice(0,4)>=1900&&+v.slice(0,4)<=2200;
 function normalize(s){
   s.goals=s.goals||[];s.values=s.values||[];s.habits=s.habits||[];s.days=s.days||{};
   s.habitsArch=Array.isArray(s.habitsArch)?s.habitsArch:[];
@@ -1101,10 +1102,18 @@ function normalize(s){
   s.goals.forEach(g=>{if(g.kind===undefined)g.kind=(g.metric&&+g.target)?'zahl':'';
     if(!['aktiv','spaeter','erreicht'].includes(g.status))g.status=g.master?'aktiv':(g.done?'erreicht':'aktiv');
     if(!Array.isArray(g.steps))g.steps=[];
-    if(g.kind==='binaer'&&g.done===undefined)g.done=false;});
+    if(g.kind==='binaer'&&g.done===undefined)g.done=false;
+    // unbrauchbare Datumswerte (z. B. halb getippte Jahreszahlen) entfernen
+    if(g.start&&!okDate(g.start))g.start='';
+    if(g.deadline&&!okDate(g.deadline))g.deadline='';
+    g.steps.forEach(x=>{if(x.date&&!okDate(x.date))x.date=''});});
   if(s.settings.layout==='ruhig'||s.settings.layout==='dunkel')s.settings.layout='verbindlich';
   s.idealDay=s.idealDay||seedIdeal();s.idealWhy=s.idealWhy||'';
-  s.habits.forEach(h=>{h.type=h.type||'do';if(h.type==='do'&&!h.target)h.target=7;if(h.type==='avoid'){if(h.cost==null)h.cost=0;h.unit=h.unit||'€'}});
+  s.habits.forEach(h=>{h.type=h.type||'do';if(h.type==='do'&&!h.target)h.target=7;if(h.type==='avoid'){if(h.cost==null)h.cost=0;h.unit=h.unit||'€'}
+    if(h.start&&!okDate(h.start))h.start=today()});
+  if(s.settings.lz){if(s.settings.lz.geb&&!okDate(s.settings.lz.geb))s.settings.lz.geb='';
+    if(s.settings.lz.ziel&&!okDate(s.settings.lz.ziel))s.settings.lz.ziel='';
+    if(Array.isArray(s.settings.lz.wishes))s.settings.lz.wishes.forEach(w=>{const y=+w.year;w.year=(y>=1900&&y<=2200)?y:0});}
   Object.keys(s.days).forEach(k=>{s.days[k]=Object.assign(DAY_DEFAULT(),s.days[k]);s.days[k].tasks.forEach(t=>{if(t.goal==null)t.goal=''})});
   return s;
 }
@@ -1937,8 +1946,8 @@ function goalSteps(gid,n=30){return lastN(n).flatMap(d=>(S.days[d]?.tasks||[]).f
 const MON=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
 const fmtNum=n=>Number(n||0).toLocaleString('de-DE');
 function goalMonths(g){if(!g.start||!g.deadline)return[];const out=[];let d=new Date(g.start.slice(0,7)+'-01T12:00');const end=new Date(g.deadline.slice(0,7)+'-01T12:00');let guard=0;
-  while(d<=end&&guard++<60){out.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'));d.setMonth(d.getMonth()+1)}return out}
-const monLabel=k=>MON[+k.slice(5)-1]+' '+k.slice(2,4);
+  while(d<=end&&guard++<60){out.push(String(d.getFullYear()).padStart(4,'0')+'-'+String(d.getMonth()+1).padStart(2,'0'));d.setMonth(d.getMonth()+1)}return out}
+const monLabel=k=>(MON[+k.slice(5)-1]||'')+' '+k.slice(2,4);
 const curMonth=()=>today().slice(0,7);
 /* Zielarten: zahl = hochzählen, unter = unterbieten (kleiner ist besser), binaer = geschafft/nicht, '' = Schieberegler */
 const num=v=>(v===''||v==null||isNaN(+v))?null:+v;
@@ -2017,10 +2026,14 @@ window.addEventListener('scroll',gtTipHide,true);
 function goalTimeline(){
   const ALL=aktiveZiele();
   if(!ALL.length)return `<div class="card"><p class="empty">Sobald du ein Ziel aktiv verfolgst, erscheint es hier im Zeitplan.</p></div>`;
-  const G=ALL.filter(g=>g.start&&g.deadline), ohne=ALL.filter(g=>!(g.start&&g.deadline));
+  const hatZeit=g=>okDate(g.start)&&okDate(g.deadline)&&g.start<=g.deadline;
+  const G=ALL.filter(hatZeit), ohne=ALL.filter(g=>!hatZeit(g));
   const scale='monat';
   let a=G.length?G.map(g=>g.start).concat(today()).sort()[0]:today();
   let b=G.length?G.map(g=>g.deadline).sort().slice(-1)[0]:addMonths(today(),6);
+  // Spannweite begrenzen, damit ein verrutschtes Datum den Plan nicht sprengt
+  const minA=addMonths(today(),-36),maxB=addMonths(today(),120);
+  if(a<minA)a=minA; if(b>maxB)b=maxB; if(b<a)b=addMonths(a,6);
   // Spalten bauen
   let cols=[],A,B;
   if(scale==='kw'){
