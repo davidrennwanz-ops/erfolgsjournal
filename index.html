@@ -490,6 +490,8 @@ body.t-verbindlich .edit-btn{border-radius:4px}
 .gt-bar i.open{background:rgba(127,127,127,.12)}
 .gt-today{position:absolute;top:-7px;bottom:-7px;width:0;border-left:1px dashed var(--muted);opacity:.6;z-index:2}
 .gt-now{position:absolute;bottom:-12px;width:0;height:0;margin-left:-5px;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid var(--muted);z-index:3}
+.gt-row.ohne .gt-label{opacity:.65}
+.gt-nodate{position:absolute;left:2px;top:50%;transform:translateY(-50%);font-size:11.5px;color:var(--muted-2);white-space:nowrap;font-style:italic}
 .gt-step{all:unset;box-sizing:border-box;position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--muted);border:2px solid var(--panel);cursor:pointer;z-index:4;transition:transform .12s}
 .gt-step.ok{background:var(--accent);border-color:var(--panel)}
 .gt-step:hover,.gt-step:focus-visible{transform:scale(1.3)}
@@ -1983,7 +1985,7 @@ function gtHelp(monat){
       ${monat?'<p style="margin:0 0 12px"><b>Monatsziele</b> sind in Monatsfelder geteilt: gefüllt heißt im Monat erreicht, grau heißt verfehlt, leer heißt noch offen.</p>':''}
       <p style="margin:0 0 12px"><b>Die Punkte</b> sind deine Etappenziele mit Datum – ausgefüllt in Gold, wenn erledigt, sonst grau. Drüberfahren oder antippen zeigt den vollen Text.</p>
       <p style="margin:0 0 12px"><b>Die gestrichelte Linie mit dem Dreieck</b> ist heute.</p>
-      <p style="margin:0;color:var(--muted)">Ziele ohne Start oder Frist tauchen hier nicht auf – trag beides über den Stift am Ziel ein.</p>
+      <p style="margin:0;color:var(--muted)">Ziele ohne Start oder Frist stehen mit dem Hinweis „Zeitraum fehlt“ da – trag beides über den Stift am Ziel ein, dann bekommen sie einen Balken.</p>
     </div>
     <div class="hm-foot"><span></span><button class="btn" data-x>Verstanden</button></div>
   </div>`;
@@ -2013,10 +2015,12 @@ function bindSteps(){
 }
 window.addEventListener('scroll',gtTipHide,true);
 function goalTimeline(){
-  const G=aktiveZiele().filter(g=>g.start&&g.deadline);
-  if(!G.length)return `<div class="card"><p class="empty">Gib deinen Zielen über den Stift am Ziel einen Start und ein Ende – dann erscheinen sie hier.</p></div>`;
+  const ALL=aktiveZiele();
+  if(!ALL.length)return `<div class="card"><p class="empty">Sobald du ein Ziel aktiv verfolgst, erscheint es hier im Zeitplan.</p></div>`;
+  const G=ALL.filter(g=>g.start&&g.deadline), ohne=ALL.filter(g=>!(g.start&&g.deadline));
   const scale='monat';
-  let a=G.map(g=>g.start).concat(today()).sort()[0],b=G.map(g=>g.deadline).sort().slice(-1)[0];
+  let a=G.length?G.map(g=>g.start).concat(today()).sort()[0]:today();
+  let b=G.length?G.map(g=>g.deadline).sort().slice(-1)[0]:addMonths(today(),6);
   // Spalten bauen
   let cols=[],A,B;
   if(scale==='kw'){
@@ -2043,6 +2047,11 @@ function goalTimeline(){
       <div class="gt-track" style="${grid}"><div class="gt-bar" style="left:${l}%;width:${Math.max(1.5,r-l)}%">${segs.length?segs.map(m=>{const v=(g.months||{})[m];const st=v==null||v===''?(m<curMonth()?'miss':'open'):(+v>=+g.target?'met':'miss');return `<i class="${st}" title="${monLabel(m)}: ${v==null||v===''?'–':fmtNum(v)+' '+esc(g.unit||'')}"></i>`}).join(''):`<i class="fill" style="flex:none;width:${goalProgress(g)}%"></i>`}</div>
       ${etp(g).map(x=>`<button class="gt-step ${x.done?'ok':''}" style="left:${pos(x.date)}%" data-gtip="${esc(x.text||'Etappe')}\n${fdz(x.date)}${x.done?' · erledigt':' · offen'}" aria-label="Etappe: ${esc(x.text||'')}"></button>`).join('')}
       <div class="gt-today" style="left:${pos(today())}%"></div></div><div class="gt-pct">${goalProgress(g)} %</div></div>`}).join('')}
+    ${ohne.map(g=>{const fehlt=!g.start&&!g.deadline?'Zeitraum fehlt':!g.start?'Start fehlt':'Frist fehlt';
+      return `<div class="gt-row ohne ${g.master?'master':''}">
+      <div class="gt-label" data-gtip="${esc(g.title)}\n${fehlt} – trag über den Stift am Ziel Start und Frist ein" tabindex="0">${esc(g.title)}</div>
+      <div class="gt-track" style="${grid}"><span class="gt-nodate">${fehlt}</span>
+      <div class="gt-today" style="left:${pos(today())}%"></div></div><div class="gt-pct">–</div></div>`}).join('')}
     </div>
   </div>`;
 }
@@ -2228,7 +2237,10 @@ function viewZiele(){
     const el=M.querySelector(`[data-gready="${g.id}"]`);if(el)el.closest('.card').scrollIntoView({behavior:'smooth',block:'center'})},'click');
   bind('[data-gedit]',el=>{const id=el.dataset.gedit;gEd[id]=true;(S.settings.gopen||(S.settings.gopen={}))[id]=true;markMeta();viewZiele()},'click');
   bind('[data-gready]',el=>{delete gEd[el.dataset.gready];viewZiele()},'click');
-  bind('[data-f]',el=>{const [id,k]=el.dataset.f.split('|');const g=goalById(id);g[k]=el.type==='number'?(el.value===''?'':+el.value):el.value;markMeta();if(el.tagName==='SELECT'||el.type==='date'||k==='target'||k==='metric'||k==='startval')viewZiele()},'change');
+  bind('[data-f]',el=>{const [id,k]=el.dataset.f.split('|');const g=goalById(id);
+    if(el.type==='date'){if(el.value&&!lzDateOk(el.value))return;g[k]=el.value;markMeta();return}
+    g[k]=el.type==='number'?(el.value===''?'':+el.value):el.value;markMeta();
+    if(el.tagName==='SELECT'||k==='target'||k==='metric'||k==='startval')viewZiele()},'change');
   bind('input[data-f],textarea[data-f]',el=>{const [id,k]=el.dataset.f.split('|');if(el.type==='date'||el.type==='number')return;goalById(id)[k]=el.value;markMeta()});
   bind('[data-g]',el=>{const g=goalById(el.dataset.g);g.progress=+el.value;const p=M.querySelector('#p-'+g.id);if(p)p.textContent=g.progress+' %';markMeta()});
   bind('[data-mv]',el=>{const [id,mo]=el.dataset.mv.split('|');const g=goalById(id);g.months=g.months||{};if(el.value==='')delete g.months[mo];else g.months[mo]=+el.value;markMeta();viewZiele()},'change');
@@ -2242,14 +2254,15 @@ function viewZiele(){
   bind('[data-etpt]',el=>{const [id,sid]=el.dataset.etpt.split('|');const g=goalById(id);const s=g&&g.steps.find(x=>x.id===sid);
     if(s){s.text=el.value;markMeta()}},'input');
   bind('[data-etpd]',el=>{const [id,sid]=el.dataset.etpd.split('|');const g=goalById(id);const s=g&&g.steps.find(x=>x.id===sid);
-    if(s){s.date=el.value;markMeta();viewZiele()}},'change');
+    if(s){if(el.value&&!lzDateOk(el.value))return;s.date=el.value;markMeta()}},'change');
   bind('[data-etpx]',el=>{const [id,sid]=el.dataset.etpx.split('|');const g=goalById(id);if(!g)return;
     const i=g.steps.findIndex(x=>x.id===sid);if(i<0)return;const snap=g.steps.splice(i,1)[0];markMeta();viewZiele();
     toastUndo(`Etappe „${snap.text}“ entfernt.`,()=>{g.steps.splice(i,0,snap);markMeta();viewZiele()},15000)},'click');
   bind('[data-etpadd]',el=>{const g=goalById(el.dataset.etpadd);if(!g)return;
     const ti=M.querySelector(`[data-etpn="${g.id}"]`),di=M.querySelector(`[data-etpnd="${g.id}"]`);
     const txt=(ti?.value||'').trim();if(!txt)return;
-    g.steps.push({id:uid(),text:txt,date:di?.value||'',done:false});markMeta();viewZiele()},'click');
+    const dv=di?.value||'';
+    g.steps.push({id:uid(),text:txt,date:dv&&lzDateOk(dv)?dv:'',done:false});markMeta();viewZiele()},'click');
   bind('[data-gdone]',el=>{const g=goalById(el.dataset.gdone);g.done=el.checked;markMeta();viewZiele();if(el.checked)toast('Ziel erreicht – stark! 🎯',2600)},'change');
   bind('[data-master]',el=>{S.goals.forEach(g=>g.master=g.id===el.dataset.master);markMeta();toast('Neues Masterziel gesetzt.');viewZiele()},'click');
   bind('[data-scale]',el=>{S.settings.tlScale=el.dataset.scale;markMeta();viewZiele()},'click');
