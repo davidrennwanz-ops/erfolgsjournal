@@ -108,6 +108,11 @@ circle[data-grow]{transition:r .9s cubic-bezier(.22,.9,.3,1)}
 .m-fold svg{transition:transform .25s}
 .mission .m-body{border-top:1px solid var(--line);margin-top:18px;padding-top:18px;animation:mfold .28s ease}
 @keyframes mfold{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.mantra-card{border-left:3px solid var(--ocker);margin-bottom:20px}
+.mt-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.mt-head .l{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.mt-text{font-family:Faustina,Georgia,serif;font-size:20px;line-height:1.5;margin:0;color:var(--ink)}
+@media(max-width:620px){.mt-text{font-size:18px}}
 .quote{background:var(--panel);border-radius:var(--r);padding:20px 24px;margin-bottom:20px;border-left:3px solid var(--ocker);display:flex;gap:16px;align-items:flex-start}
 .quote p{font-family:Faustina,Georgia,serif;font-size:19px;margin:0 0 6px;line-height:1.4}
 .quote span{color:var(--muted);font-size:13px}
@@ -1550,8 +1555,10 @@ const TILE_OPT=[['mission','Masterziel ganz oben','Dein wichtigstes Ziel über a
   ['grat','Dafür bin ich dankbar','Drei Zeilen, die den Blick drehen.'],
   ['joy','Darauf freue ich mich heute','Eine Sache, groß oder klein.'],
   ['relax','Bewusst entspannen','Geplante Erholung statt Handy aus Langeweile.'],
-  ['review','Tagesreview','Am Abend in ein paar Sätzen festhalten, wie der Tag war.']];
-const TILE_DEF={mission:true,quote:true,grat:true,joy:true,relax:false,review:true};
+  ['review','Tagesreview','Am Abend in ein paar Sätzen festhalten, wie der Tag war.'],
+  ['mantra','Mein Mantra','Dein eigener Satz, den du dir morgens sagst.']];
+const TILE_DEF={mission:true,quote:true,grat:true,joy:true,relax:false,review:true,mantra:true};
+let mtEdit=false;
 const tileOn=k=>{const o=S.settings.tiles||{};return o[k]===undefined?TILE_DEF[k]:o[k]!==false};
 const pages=[['tag','Mein Tag'],['ziele','Meine Ziele'],['gew','Gewohnheiten'],['ideal','Mein Tagesrhythmus'],['lz','Lebenszeit'],['report','Reports'],['weg','Dein Weg'],['settings','Einstellungen']];
 let page='tag';try{const h=location.hash.slice(1),nav=(performance.getEntriesByType('navigation')[0]||{}).type;if(h&&pages.some(x=>x[0]===h)&&(nav==='reload'||nav==='back_forward'))page=h;else if(location.hash&&location.hash!=='#tag')history.replaceState(null,'',location.pathname+location.search+'#tag')}catch(e){}
@@ -1783,6 +1790,19 @@ function viewTag(){
   /* ---------- Kacheln „Mein Plan für heute“ ---------- */
   const PEN='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
   const tk=id=>today()+':'+id, isEd=id=>!!tileEdit[tk(id)];
+  const mtTxt=(S.settings.mantra||'').trim();
+  const mantraCard=!tileOn('mantra')?'':(mtEdit?`<div class="card mantra-card">
+      <div class="mt-head"><span class="l">Mein Mantra</span></div>
+      <p class="hint" style="margin:0 0 10px">Schreib, <b>wie du dich verhältst</b>, nicht was du dir wünschst. Gegenwart, eigene Worte, kurz genug zum Aufsagen.</p>
+      <textarea id="mtIn" class="no-ag" placeholder="Ich bin ein Trader, der sich an seinen Plan hält. Ich warte geduldig auf mein Setup und lasse mich nicht von Emotionen treiben." style="min-height:96px;margin-bottom:12px">${esc(mtTxt)}</textarea>
+      <div class="row"><button class="btn" id="mtSave">Speichern</button><button class="btn ghost small" id="mtCancel">Abbrechen</button></div>
+    </div>`
+    :`<div class="card mantra-card">
+      <div class="mt-head"><span class="l">Mein Mantra</span>
+        <button class="k-pen" id="mtPen" title="Mantra bearbeiten" aria-label="Mantra bearbeiten">${PEN}</button></div>
+      ${mtTxt?`<p class="mt-text">${esc(mtTxt).replace(/\n/g,'<br>')}</p>`
+        :`<p class="hint" style="margin:0">Noch keiner. Ein Satz darüber, <b>wie du dich verhältst</b> – zum Beispiel: „Ich bin ein Trader, der geduldig auf sein Setup wartet.“</p>`}
+    </div>`);
   const filledTasks=d.tasks.map((t,i)=>({...t,i})).filter(t=>t.t.trim());
   const gratFilled=d.grat.filter(g=>g.trim());
   const relaxFilled=d.relax.map((r,i)=>({...r,i})).filter(r=>r.t.trim());
@@ -1875,6 +1895,7 @@ function viewTag(){
   </section>
   ${!CONFIGURED?'<div class="banner">Testmodus: Deine Einträge liegen nur auf diesem Gerät. Für Login und Sync die Datei config.js ausfüllen (siehe Anleitung).</div>':''}
   ${tileOn('mission')?missionCard:''}
+  ${mantraCard}
   ${(()=>{const m=mcDue();if(!m||(S.monthly[m]&&S.monthly[m].done))return '';return `<div class="banner mc-banner">🗓️ <b>Zeit für deinen Monats-Check</b> – 5 Minuten für Erfolge, Selbsteinschätzung und deine wichtigste Erkenntnis. <button class="btn small" id="goMc">Jetzt starten</button></div>`})()}
   <section class="day-sec open plan bare">
     <div class="sec-body">${tilesHTML}</div>
@@ -1911,6 +1932,9 @@ function viewTag(){
     markDay();viewTag()});
   bind('#mFold',()=>{S.settings.missionOpen=!(S.settings.missionOpen===true);markMeta();viewTag()},'click');
   bind('#joy',el=>{d.joy=el.value;markDay()});
+  bind('#mtPen',()=>{mtEdit=true;viewTag();setTimeout(()=>{const i=M.querySelector('#mtIn');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},40)},'click');
+  bind('#mtCancel',()=>{mtEdit=false;viewTag()},'click');
+  bind('#mtSave',()=>{const i=M.querySelector('#mtIn');S.settings.mantra=(i?i.value:'').trim();mtEdit=false;markMeta();viewTag();toast('Mantra gespeichert ✓',1600)},'click');
   bind('#goMc',()=>{range='monat';mcMonth=mcDue();page='report';location.hash='report';render();setTimeout(()=>{const e=document.getElementById('monthcheck');if(e)e.scrollIntoView({behavior:'smooth'})},50)},'click');
   bind('.relax-t',el=>{d.relax[+el.dataset.i].t=el.value;markDay()});
   bind('.relax-c',el=>{d.relax[+el.dataset.i].done=el.checked;markDay();if(el.checked)toast('Gut für dich gesorgt 🌿')},'change');
