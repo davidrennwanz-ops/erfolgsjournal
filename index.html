@@ -338,6 +338,14 @@ body.t-dunkel .proud{background:var(--panel)}
   .hero{height:160px}
   .hero h1{font-size:26px}
   .week{grid-template-columns:minmax(90px,1.3fr) repeat(7,1fr) 44px;font-size:12.5px}
+  @media(max-width:620px){
+    .week{grid-template-columns:repeat(7,1fr) 42px;gap:4px 3px;margin-top:16px}
+    .week .hsp{display:none}
+    .week .h-name{grid-column:1/-1;margin:14px 0 2px;padding-top:12px;border-top:1px solid var(--line);font-size:13.5px}
+    .week .h-name:first-of-type{margin-top:4px;padding-top:0;border-top:0}
+    .week .h{font-size:11px}
+    .week .rate{font-size:12px}
+  }
   .hrow{grid-template-columns:110px 1fr 56px}
   .task{grid-template-columns:auto 1fr}
   .task select{grid-column:2}
@@ -673,8 +681,7 @@ body.t-verbindlich .logout-side{border-radius:4px}
 @media(max-width:760px){.b-habtile{grid-template-columns:1fr}.b-habtile .b-hf .b-svg{max-height:240px}}
 /* Gewohnheiten: Liste + Fenster */
 .h-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.h-name{all:unset;cursor:pointer;line-height:1.3}.h-name:hover{color:var(--accent)}
-.h-name small{display:block;font-size:11.5px;color:var(--muted)}.h-av{color:var(--ocker)}
+.h-av{color:var(--ocker)}
 .week .nd{color:#cfc6b4}
 .hm-ov{position:fixed;inset:0;background:rgba(9,17,21,.62);backdrop-filter:blur(2px);display:grid;place-items:center;z-index:200;padding:16px}
 .hm{background:var(--panel);border-radius:12px;width:100%;max-width:480px;max-height:92vh;overflow:auto;padding:20px 22px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
@@ -3311,7 +3318,7 @@ function wochenCard(){
 
 function viewGew(){
   const wk=weekDays(),t=today();
-  const head=`<div></div>${wk.map(d=>`<div class="h" style="${d===t?'color:var(--accent);font-weight:600':''}">${new Date(d+'T12:00').toLocaleDateString('de-DE',{weekday:'short'})}<br>${+d.slice(8)}.</div>`).join('')}<div class="h">Woche</div>`;
+  const head=`<div class="hsp"></div>${wk.map(d=>`<div class="h" style="${d===t?'color:var(--accent);font-weight:600':''}">${new Date(d+'T12:00').toLocaleDateString('de-DE',{weekday:'short'})}<br>${+d.slice(8)}.</div>`).join('')}<div class="h">Woche</div>`;
   const cell=(h,d)=>{if(!hStarted(h,d)||(hFreq(h)==='days'&&!isDue(h,d)))return `<div class="cell"><span class="nd">–</span></div>`;
     const v=S.days[d]?.habits?.[h.id];
     if(h.type==='avoid')return `<div class="cell"><button class="tri ${v===true?'ok':v===false?'no':''}" data-ad="${h.id}|${d}" ${d>t?'disabled':''}>${v===true?'✓':v===false?'✗':''}</button></div>`;
