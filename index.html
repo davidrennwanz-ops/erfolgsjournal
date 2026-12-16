@@ -200,7 +200,8 @@ body.t-verbindlich .g-del{border-radius:4px}
 /* Zielkarten */
 .zsum{display:flex;gap:24px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:0 0 15px}
 .zsum b{display:block;font-size:19px;color:var(--ink);font-weight:600;font-family:Faustina,Georgia,serif;line-height:1.2}
-.zcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:13px}
+.zcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:13px;margin-bottom:30px;align-items:stretch}
+.zcards+.fold,.zcards~.fold:first-of-type{margin-top:0}
 .zc{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;flex-direction:column;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px 16px 0;overflow:hidden;transition:border-color .15s,transform .15s}
 .zc:hover{border-color:var(--muted-2);transform:translateY(-1px)}
 .zc:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -226,14 +227,15 @@ body.t-verbindlich .g-del{border-radius:4px}
 .zc-rail{height:5px;background:rgba(166,189,187,.13);border-radius:3px;position:relative;margin:2px 0 0}
 .zc-rail i{position:absolute;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:2px;transform:rotate(45deg);background:var(--panel);border:1.5px solid var(--muted-2)}
 .zc-rail i.ok{background:var(--ocker);border-color:var(--ocker)}
-.zc-next{display:flex;align-items:center;gap:10px;margin:10px -16px 0;padding:11px 16px;border-top:1px solid var(--line);background:rgba(19,34,42,.4)}
+.zc-next{display:flex;align-items:center;gap:10px;margin:auto -16px 0;padding:11px 16px;border-top:1px solid var(--line);background:rgba(19,34,42,.4)}
 .zc-next .bx{flex:none;width:18px;height:18px;border-radius:5px;border:1.5px solid var(--muted-2);cursor:pointer;transition:background .12s}
 .zc-next .bx:hover{border-color:var(--ink)}
 .zc-next .bx.ok{background:var(--ocker);border-color:var(--ocker)}
 .zc-next .tx{font-size:13px;line-height:1.35;min-width:0}
 .zc-next .tx small{display:block;font-size:10px;color:var(--muted-2);letter-spacing:.08em;text-transform:uppercase;font-weight:700}
 .zc-next.leer .tx{color:var(--muted-2)}
-.zc-add{display:grid;place-items:center;border-style:dashed;color:var(--muted);min-height:160px;font-size:14px;padding:15px 16px}
+.zc-add{display:grid;place-items:center;align-self:start;border-style:dashed;color:var(--muted);min-height:148px;font-size:14px;padding:15px 16px}
+.zc-add:hover{transform:none;border-color:var(--muted-2)}
 .zc-add::before{display:none}
 /* Schublade */
 .gdv{position:fixed;inset:0;background:rgba(9,17,21,.62);backdrop-filter:blur(2px);z-index:120}
@@ -955,7 +957,9 @@ button.mc{cursor:pointer}button.mc:hover{border-color:var(--thread)}
   .m-gt-h,.m-gt{grid-template-columns:86px 1fr}.m-gt-h{grid-template-columns:86px repeat(6,1fr)}
 }
 
-.fold{margin-bottom:14px}
+.fold{margin-bottom:16px}
+.fold+.fold{margin-top:4px}
+.fold.open+.fold:not(.open),.fold:not(.open)+.fold.open{margin-top:10px}
 .fold-head{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:12px;padding:14px 18px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
 .fold-head .t{font-family:Faustina,Georgia,serif;font-size:19px;font-weight:600;white-space:nowrap}
 .fold-head .t small{font-family:'Hanken Grotesk';font-size:12px;color:var(--muted);font-weight:500;margin-left:4px}
@@ -2396,7 +2400,7 @@ function viewZiele(){
       <div class="zc zc-add" id="gNewCard" role="button" tabindex="0">＋ Neues Ziel</div></div>
     ${!m?'<p class="hint" style="margin:12px 0 0">Noch kein Masterziel – öffne ein Ziel und wähle „Zum Masterziel machen“.</p>':''}`})()}
   ${(()=>{const spa=S.goals.filter(g=>g!==m&&gStatus(g)==='spaeter'),err=S.goals.filter(g=>g!==m&&gStatus(g)==='erreicht');
-    const kurz=L=>L.map(g=>`${esc(g.title)} ${goalProgress(g)} %`).join(' · ')||'keine';
+    const kurz=L=>L.map(g=>`${esc(g.title)} (${goalProgress(g)} %)`).join(' · ')||'keine';
     const fd=x=>x?new Date(x+'T12:00').toLocaleDateString('de-DE'):'';
     return `
   ${spa.length?fold('ziele:spaeter',`Später <small>${spa.length}</small>`,kurz(spa),
