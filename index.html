@@ -28,10 +28,6 @@
   --scrim-solid:rgba(9,17,21,.74); --scrim-ink:#edf4f2; --track:rgba(166,189,187,.15);
   --cardshadow:0 12px 30px -24px rgba(0,0,0,.4);
 }
-/* Die Tageszeit färbt nur den Akzent, nicht mehr den ganzen Hintergrund */
-body.p-tag{--accent:#6fa79c}
-body.p-abend{--accent:#c98f87}
-body.p-nacht{--accent:#a593b6}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%}
 body{font-family:'Hanken Grotesk',system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
@@ -51,7 +47,6 @@ nav.side{width:232px;background:var(--side);color:var(--side-ink);padding:22px 1
 .side-foot{margin-top:auto;font-size:11.5px;color:var(--side-faint);padding:10px 12px;line-height:1.5}
 main{flex:1;min-width:0;padding:26px 34px 60px;max-width:1100px}
 .hero{position:relative;margin:0 0 26px;padding:0}
-.hero svg.scene{position:absolute;inset:0;width:100%;height:100%}
 .hero-txt{color:var(--ink)}
 .hero .date{font-size:11.5px;font-weight:600;letter-spacing:.14em;color:var(--muted-2)}
 .hero h1{font-size:clamp(28px,4.4vw,42px);margin:9px 0 0;letter-spacing:-.02em}
@@ -386,7 +381,6 @@ details.more[open] summary{margin-bottom:20px}
 .sheet{width:100%;max-width:620px;margin-bottom:auto;margin-top:auto}
 /* Layouts */
 body.t-ruhig .hero{height:110px}
-body.t-ruhig .hero svg.scene{opacity:.35}
 body.t-ruhig .hero-txt{color:var(--ink);text-shadow:none}
 body.t-ruhig .quote{border-left-color:var(--muted)}
 body.t-ruhig .proud{background:var(--panel)}
@@ -430,7 +424,6 @@ body.t-dunkel .proud{background:var(--panel)}
 /* Hero mit Spruch */
 .hero{height:auto}
 .hero-txt{display:block}
-.hero-ico{display:none}
 .hq{font-family:Faustina,Georgia,serif;font-style:italic;font-size:17px;line-height:1.5;margin:10px 0 0;color:var(--muted);max-width:62ch}
 .hq span{font-family:'Hanken Grotesk';font-style:normal;font-size:12px;opacity:.8}
 .commit{margin-top:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -470,8 +463,6 @@ body.t-papier .gt-step{border-color:var(--muted-2)}
 body.t-papier .zb-stage{background:#1b2a30}
 body.t-papier .gt-tip{background:var(--panel);color:var(--ink)}
 /* Die Tageszeit färbt im hellen Layout nichts um */
-body.t-papier.p-tag,body.t-papier.p-abend,body.t-papier.p-nacht{--accent:#2f6b56}
-body.t-werkstatt.p-tag,body.t-werkstatt.p-abend,body.t-werkstatt.p-nacht{--accent:#c09a55}
 
 body.t-verbindlich[class]{--accent:var(--ocker);--accent-soft:rgba(201,168,104,.16);--r:8px}
 body.t-verbindlich .card,body.t-verbindlich .kpi{border-radius:6px;box-shadow:none}
@@ -482,10 +473,7 @@ body.t-verbindlich .proud{background:var(--panel)}
 body.t-verbindlich .tag{border-radius:3px;background:transparent;border:1px solid var(--accent);text-transform:uppercase;letter-spacing:.06em;font-size:10px}
 body.t-verbindlich .card h3{font-size:18px}
 body.t-verbindlich .hero{height:auto;background:transparent;box-shadow:none;border-radius:0;overflow:visible;padding:4px 0 20px;border-bottom:1px solid var(--line)}
-body.t-verbindlich .hero>svg.scene{display:none}
 body.t-verbindlich .hero-txt{position:static;color:var(--ink);text-shadow:none;align-items:center}
-body.t-verbindlich .hero-ico{display:block;width:54px;height:54px;border-radius:50%;overflow:hidden;position:relative;flex-shrink:0;border:2px solid var(--accent)}
-body.t-verbindlich .hero-ico svg{position:absolute;inset:0;width:100%;height:100%}
 body.t-verbindlich .hero-txt .date{text-transform:uppercase;letter-spacing:.12em;font-size:11.5px;color:var(--muted)}
 body.t-verbindlich .hq{color:var(--ink)}
 body.t-verbindlich .hq span{color:var(--muted)}
@@ -1245,7 +1233,7 @@ function normalize(s){
     if(g.start&&!okDate(g.start))g.start='';
     if(g.deadline&&!okDate(g.deadline))g.deadline='';
     g.steps.forEach(x=>{if(x.date&&!okDate(x.date))x.date=''});});
-  if(!['verbindlich','tageszeit','werkstatt','papier'].includes(s.settings.layout))s.settings.layout='verbindlich';
+  if(!['verbindlich','werkstatt','papier'].includes(s.settings.layout))s.settings.layout='verbindlich';
   s.idealDay=s.idealDay||seedIdeal();s.idealWhy=s.idealWhy||'';
   s.habits.forEach(h=>{h.type=h.type||'do';if(h.type==='do'&&!h.target)h.target=7;if(h.type==='avoid'){if(h.cost==null)h.cost=0;h.unit=h.unit||'€'}
     if(h.start&&!okDate(h.start))h.start=today()});
@@ -1627,24 +1615,12 @@ function weekCount(h,ref=today()){return weekDays(ref).filter(d=>S.days[d]?.habi
 function fmtSaved(v,unit){if(unit==='Min.'){return v>=60?(Math.round(v/6)/10)+' Std.':v+' Min.'}return v+' '+unit}
 
 /* =========================================================
-   Szene & Tageszeit
+   Tageszeit (Begrüßung)
    ========================================================= */
 function autoPhase(){const h=new Date().getHours();return h>=5&&h<11?'morgen':h>=11&&h<17?'tag':h>=17&&h<21?'abend':'nacht'}
 let phase=autoPhase(),phaseManual=false;
 const greet={morgen:'Guten Morgen',tag:'Schönen Tag',abend:'Guten Abend',nacht:'Gute Nacht'};
-function scene(p,small){
-  const C={
-    morgen:{sky:['#f6a07a','#fcc89b','#fde6cf'],sun:'#ffd27a',sx:24,sy:70,h1:'#e9a07f',h2:'#c97b6a',h3:'#8f5a5a',glow:'#fff1c9'},
-    tag:{sky:['#4aa6e8','#8ccaf3','#d4ecfb'],sun:'#fff3b0',sx:72,sy:24,h1:'#8cc7a0',h2:'#5fa57d',h3:'#3f7d5e',glow:'#ffffff'},
-    abend:{sky:['#45286b','#b44d77','#f6a26b'],sun:'#ff8a5c',sx:78,sy:74,h1:'#9a4f6e',h2:'#6c3459',h3:'#3d2142',glow:'#ffc48a'},
-    nacht:{sky:['#0b1030','#1f2a5c','#3a4a85'],sun:'#f3f1e6',sx:78,sy:26,h1:'#2d3a6b',h2:'#1f2950',h3:'#141b38',glow:'#c9d3ff'}
-  }[p];
-  const id='g'+p+(small?'s':'');let stars='';
-  if(p==='nacht')for(let i=0;i<40;i++)stars+=`<circle cx="${(i*37)%100}" cy="${(i*53)%45}" r="${i%3?0.18:0.3}" fill="#fff" opacity="${0.4+(i%5)/10}"/>`;
-  const moon=p==='nacht'?`<circle cx="${C.sx+2.2}" cy="${C.sy-1.4}" r="5" fill="url(#${id}sky)"/>`:'';
-  return `<svg class="scene" viewBox="0 0 100 60" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="${id}sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.sky[0]}"/><stop offset=".55" stop-color="${C.sky[1]}"/><stop offset="1" stop-color="${C.sky[2]}"/></linearGradient><radialGradient id="${id}glow"><stop offset="0" stop-color="${C.glow}" stop-opacity=".9"/><stop offset="1" stop-color="${C.glow}" stop-opacity="0"/></radialGradient></defs><rect width="100" height="60" fill="url(#${id}sky)"/>${stars}<circle cx="${C.sx}" cy="${C.sy}" r="18" fill="url(#${id}glow)"/><circle cx="${C.sx}" cy="${C.sy}" r="5.5" fill="${C.sun}"/>${moon}<path d="M0 44 Q18 34 36 41 T70 38 T100 40 V60 H0Z" fill="${C.h1}"/><path d="M0 50 Q22 42 44 48 T84 45 T100 47 V60 H0Z" fill="${C.h2}"/><path d="M0 55 Q30 49 58 54 T100 52 V60 H0Z" fill="${C.h3}"/></svg>`;
-}
-function applyPhase(){document.body.className='p-'+phase+' t-'+(S.settings?.layout||'tageszeit')}
+function applyPhase(){document.body.className='p-'+phase+' t-'+(S.settings?.layout||'verbindlich')}
 
 const quotes=[
  ['Disziplin ist die Brücke zwischen Zielen und Erfolg.','Jim Rohn'],
@@ -4001,7 +3977,6 @@ function notifCfg(){const d={email:window.USER_MAIL||'',morning:{on:false,time:'
 function viewSettings(){
   const L=[
     ['verbindlich','Verbindlich','Klar und ernst, ohne Spielerei. Ein goldener Faden führt durch deinen Tag.'],
-    ['tageszeit','Tageszeit','Szene und Farben wechseln mit Sonnenaufgang, Tag, Abend und Nacht.'],
     ['werkstatt','Werkstatt','Mittlere Helligkeit, warmes Graphit. Weder hell noch tief dunkel – gut für lange Sitzungen.'],
     ['papier','Papier','Hell wie ein Notizbuch. Am besten bei Tageslicht und am Schreibtisch.']
   ];
@@ -4018,7 +3993,7 @@ function viewSettings(){
       ${L.map(l=>`<div class="layout-opt ${S.settings.layout===l[0]?'on':''}" data-l="${l[0]}">
         <div class="sw" style="${l[0]==='verbindlich'?'background:linear-gradient(90deg,#f3f0e8 0 40%,#b08d3c 40% 44%,#1c2230 44%)'
           :l[0]==='werkstatt'?'background:linear-gradient(90deg,#2f353c 0 56%,#c09a55 56% 62%,#3a424a 62%)'
-          :l[0]==='papier'?'background:linear-gradient(90deg,#f7f6f2 0 56%,#2f6b56 56% 62%,#e7e4dc 62%)':''}">${l[0]==='tageszeit'?scene(phase,true):''}</div>
+          :l[0]==='papier'?'background:linear-gradient(90deg,#f7f6f2 0 56%,#2f6b56 56% 62%,#e7e4dc 62%)':''}"></div>
         <div><b>${l[1]}</b><div class="meta" style="margin-top:3px;line-height:1.4">${l[2]}</div></div></div>`).join('')}
     </div>
     <div class="card"><h3>Mobilansicht</h3><p class="hint">Was soll unten in der Leiste auf dem Handy stehen? „Mein Tag“ und „Menü“ sind immer da – im Menü findest du alle Seiten. Du kannst bis zu 3 weitere wählen.</p>
