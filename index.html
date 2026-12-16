@@ -2309,7 +2309,7 @@ function gPick(gid){
 }
 
 /* Schublade */
-let gSheet={id:null,mode:'view'};
+let gSheet={id:null,mode:'view',sec:null};
 const FORMSEK=[
  ['Das Ziel',g=>!!(g.title||'').trim(),['sTitel','sKurz','sBereich']],
  ['Messung',g=>!!g.kind||g.progress>0,['sMess']],
@@ -2329,9 +2329,10 @@ function goalSheetHTML(){
     roh.replace(/<!--(s[A-Za-zÄÖÜäöü]+)-->([\s\S]*?)<!--\/\1-->/g,(m,k,v)=>{teile[k]=(teile[k]||'')+v;return ''});
     const rest=roh.replace(/<!--s[A-Za-zÄÖÜäöü]+-->[\s\S]*?<!--\/s[A-Za-zÄÖÜäöü]+-->/g,'');
     const erste=FORMSEK.findIndex(x=>!x[1](g));
+    const offen=gSheet.sec!=null?gSheet.sec:(erste<0?0:erste);
     return kopf+`<p class="hint" style="margin:10px 0 14px">Ein Abschnitt nach dem anderen. Grün heißt: steht.</p>`
-      +FORMSEK.map((x,i)=>`<div class="acc ${x[1](g)?'done':''} ${i===(erste<0?0:erste)?'open':''}">
-        <button data-acc><span class="num">${x[1](g)?'✓':i+1}</span>${x[0]}<span class="st">${x[1](g)?'steht':'offen'}</span></button>
+      +FORMSEK.map((x,i)=>`<div class="acc ${x[1](g)?'done':''} ${i===offen?'open':''}">
+        <button data-acc="${i}"><span class="num">${x[1](g)?'✓':i+1}</span>${x[0]}<span class="st">${x[1](g)?'steht':'offen'}</span></button>
         <div class="bd">${x[2].map(k=>teile[k]||'').join('')}</div></div>`).join('')
       +rest
       +`<div class="row" style="margin-top:16px"><button class="btn" data-zview="${g.id}">✓ Fertig</button></div>`;
@@ -2425,17 +2426,17 @@ function viewZiele(){
   }
   bindFolds(viewZiele);
   const neuesZiel=()=>{const g={id:uid(),master:!S.goals.length,title:'',why:'',start:today(),deadline:'',progress:0,kind:'',rhythm:'gesamt',months:{},steps:[],status:'aktiv'};
-    S.goals.push(g);gSheet={id:g.id,mode:'edit'};markMeta();viewZiele();
+    S.goals.push(g);gSheet={id:g.id,mode:'edit',sec:null};markMeta();viewZiele();
     const i=M.querySelector('.gdsheet input[type=text]');if(i)i.focus()};
   bind('#gNew',neuesZiel,'click'); bind('#gNewCard',neuesZiel,'click');
-  bind('[data-zopen]',el=>{gSheet={id:el.dataset.zopen,mode:'view'};viewZiele()},'click');
-  bind('[data-zedit]',el=>{gSheet={id:el.dataset.zedit,mode:'edit'};viewZiele()},'click');
-  bind('[data-zview]',el=>{gSheet={id:el.dataset.zview,mode:'view'};viewZiele()},'click');
-  bind('[data-zclose]',()=>{gSheet={id:null,mode:'view'};viewZiele()},'click');
-  bind('#gdv',(el,e)=>{if(e.target===el){gSheet={id:null,mode:'view'};viewZiele()}},'click');
+  bind('[data-zopen]',el=>{gSheet={id:el.dataset.zopen,mode:'view',sec:null};viewZiele()},'click');
+  bind('[data-zedit]',el=>{gSheet={id:el.dataset.zedit,mode:'edit',sec:null};viewZiele()},'click');
+  bind('[data-zview]',el=>{gSheet={id:el.dataset.zview,mode:'view',sec:null};viewZiele()},'click');
+  bind('[data-zclose]',()=>{gSheet={id:null,mode:'view',sec:null};viewZiele()},'click');
+  bind('#gdv',(el,e)=>{if(e.target===el){gSheet={id:null,mode:'view',sec:null};viewZiele()}},'click');
   bind('[data-acc]',el=>{const box=el.closest('.acc'),auf=box.classList.contains('open');
     box.parentElement.querySelectorAll('.acc').forEach(x=>x.classList.remove('open'));
-    if(!auf)box.classList.add('open')},'click');
+    if(auf){gSheet.sec=-1}else{box.classList.add('open');gSheet.sec=+el.dataset.acc}},'click');
   bind('[data-ntick]',(el,e)=>{e.stopPropagation();const [id,sid]=el.dataset.ntick.split('|');
     const g=goalById(id);const st=g&&g.steps.find(x=>x.id===sid);
     if(st){st.done=!st.done;markMeta();toast(st.done?'Etappe erledigt ✓':'Etappe wieder offen',1500);viewZiele()}},'click');
