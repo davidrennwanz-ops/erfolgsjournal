@@ -1013,7 +1013,8 @@ h1,h2,h3,.brand b,.gtitle,.goal-line,.sec-head .t,.fold-head .t,.lp h1,.lp h2,.l
 .t-verdict.alert{color:#8a5a2b}.t-verdict.good{color:var(--ok)}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .lzgrid{display:grid;gap:3px;align-items:center}
-.lzmk{width:11px;height:11px;border-radius:50%;justify-self:center;border:2px solid currentColor;box-sizing:border-box;cursor:help}
+.lzmk{width:11px;height:11px;border-radius:50%;justify-self:center;border:2px solid currentColor;box-sizing:border-box;cursor:pointer;transition:transform .12s}
+.lzmk:hover,.lzmk:focus-visible{transform:scale(1.35);outline:none}
 .lzmk.erlebt{background:currentColor}
 .wrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .wrow:last-child{border-bottom:0}
@@ -2957,7 +2958,9 @@ function viewLz(){
       let st='frei'; if(i<gelebt)st='gelebt'; else if(i===gelebt)st='jetzt'; else if(i===zw)st='ziel';
       cells+=`<span class="lz ${st}" title="Jahr ${y}, Woche ${col+1}"></span>`}
     const ws=proJahr[y];
-    cells+=ws?`<span class="lzmk ${ws.every(w=>w.done)?'erlebt':''}" style="color:${lzHue(ws[0])}" title="${esc(gebJahr+y)}: ${esc(ws.map(w=>w.text).join(' · '))}"></span>`:'<span></span>';
+    cells+=ws?`<span class="lzmk ${ws.every(w=>w.done)?'erlebt':''}" style="color:${lzHue(ws[0])}" tabindex="0" role="button"
+      data-gtip="${esc(gebJahr+y)} · Alter ${y}\n${esc(ws.map(w=>'· '+w.text+(w.done?'  ✓':'')).join('\n'))}"
+      aria-label="${esc(ws.map(w=>w.text).join(', '))}"></span>`:'<span></span>';
   }
   const stat=(v,l,hl)=>`<div class="card" style="flex:1 1 150px;min-width:0;padding:15px 18px;border-radius:14px">
     <div style="font-family:Faustina,Georgia,serif;font-size:27px;font-weight:600;line-height:1.1;${hl?'color:var(--ocker)':''}">${v}</div>
@@ -3003,6 +3006,7 @@ function viewLz(){
     Zwischen heute und deinem Zieldatum liegen ${zw-gelebt} Punkte. Das ist keine Drohung, sondern ein Maßstab.</p>`:''}
   ${lzWishCard(gebJahr)}`;
   lzBindWishes();
+  bindSteps();
   bind('#lzGeb',el=>{if(lzDateOk(el.value)&&el.value<=realToday()){c.geb=el.value;markMeta();viewLz()}},'change');
   bind('#lzSp',el=>{const v=+el.value;if(v>=40&&v<=110){c.spanne=v;markMeta();viewLz()}},'change');
   bind('#lzZd',el=>{if(!el.value){c.ziel='';markMeta();viewLz()}else if(lzDateOk(el.value)){c.ziel=el.value;markMeta();viewLz()}},'change');
