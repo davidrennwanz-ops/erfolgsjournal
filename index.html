@@ -541,6 +541,18 @@ body.t-verbindlich .edit-btn{border-radius:4px}
 .vision{margin-top:2px}
 .vision span{font-size:12px;text-transform:uppercase;letter-spacing:.08em;opacity:.7}
 .vision ul{margin:6px 0 0;padding-left:18px;font-size:15px;line-height:1.55}
+.mtrack{position:relative;margin:14px 0 6px}
+.mtrack .tbar{margin:0}
+.mtrack .gt-step{top:2.5px}
+.mnow{position:absolute;top:-7px;bottom:-7px;width:0;border-left:1px dashed var(--muted);opacity:.6;z-index:2}
+.m-next{display:flex;align-items:center;gap:11px;margin:16px -24px -22px;padding:13px 24px;border-top:1px solid var(--line);background:rgba(19,34,42,.4);border-radius:0 0 19px 19px}
+.m-next .bx{flex:none;width:19px;height:19px;border-radius:5px;border:1.5px solid var(--muted-2);cursor:pointer;transition:background .12s}
+.m-next .bx:hover{border-color:var(--ink)}
+.m-next .bx.ok{background:var(--ocker);border-color:var(--ocker)}
+.m-next .tx{font-size:14px;line-height:1.35;min-width:0}
+.m-next .tx small{display:block;font-size:10px;color:var(--muted-2);letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+.m-next.leer .tx{color:var(--muted-2)}
+body.t-verbindlich .m-next{border-radius:0}
 .tbar{height:5px;background:rgba(127,127,127,.25);border-radius:9px;overflow:hidden;margin:10px 0 6px}
 .tbar i{display:block;height:100%;background:var(--accent)}
 .mission .tstat{font-size:13px;opacity:.75}
@@ -1839,11 +1851,24 @@ function viewTag(){
         <div style="flex:1;min-width:0">
           <span class="label">Mein Masterziel</span>
           <div class="goal-line">${esc(main.title)}</div>
-          ${main.start&&main.deadline?`<div class="tbar"><i style="width:${timePct(main)}%"></i></div><div class="tstat">${timeStatus(main)}</div>`:''}
+          ${main.start&&main.deadline?(()=>{
+            const a=+new Date(main.start+'T12:00'),b=+new Date(main.deadline+'T12:00');
+            const po=ds=>Math.max(0,Math.min(100,(+new Date(ds+'T12:00')-a)/((b-a)||1)*100));
+            const et=(main.steps||[]).filter(x=>x.date).sort(etpSort);
+            return `<div class="mtrack">
+              <div class="tbar"><i style="width:${timePct(main)}%"></i></div>
+              ${et.map(x=>`<button class="gt-step ${x.done?'ok':''}" style="left:${po(x.date)}%"
+                data-gtip="${esc(x.text)}\n${fdz(x.date)}${x.done?' · erledigt':' · offen'}" aria-label="Etappe: ${esc(x.text)}"></button>`).join('')}
+              <span class="mnow" style="left:${po(today())}%"></span>
+            </div><div class="tstat">${timeStatus(main)}</div>`})():''}
         </div>
         ${mHasMore?`<button class="m-fold" id="mFold" aria-expanded="${mOpen}" title="${mOpen?'Zuklappen':'Mein Warum anzeigen'}">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></button>`:''}
       </div>
+      ${(()=>{const n=(main.steps||[]).slice().sort(etpSort).find(x=>!x.done);
+        if(!n)return (main.steps||[]).length?'<div class="m-next leer"><span class="tx"><small>Nächster Schritt</small>alle Etappen erledigt</span></div>':'';
+        return `<div class="m-next"><span class="bx" data-ntick="${main.id}|${n.id}" role="checkbox" aria-checked="false" tabindex="0"></span>
+          <span class="tx"><small>Nächster Schritt</small>${esc(n.text)}${n.date?' – bis '+fdz(n.date):''}</span></div>`})()}
       ${mOpen&&mHasMore?`<div class="m-body">
         ${main.why?`<div class="m-hl"><small>Mein Warum</small><div>„${esc(main.why.trim().replace(/^[„"“]+|[“"”]+$/g,''))}“</div></div>`:''}
         ${visionLines(main).length?`<div class="m-hl"><small>Das gewinne ich, wenn ich dranbleibe</small><ul>${visionLines(main).map(v=>`<li>${esc(v)}</li>`).join('')}</ul></div>`:''}
@@ -1994,6 +2019,10 @@ function viewTag(){
   bind('.relax-c',el=>{d.relax[+el.dataset.i].done=el.checked;markDay();if(el.checked)toast('Gut für dich gesorgt 🌿')},'change');
   bind('#goal',el=>{const c=M.querySelector('#goalDone');if(c){c.disabled=!el.value.trim();c.style.opacity=el.value.trim()?'':'.35'}});
   bind('#goalDone',el=>{d.goalDone=el.checked;markDay();if(el.checked)toast('Tagesfokus erreicht – stark! 💪',2500);viewTag()},'change');
+  bind('[data-ntick]',el=>{const [id,sid]=el.dataset.ntick.split('|');const g=goalById(id);
+    const st=g&&(g.steps||[]).find(x=>x.id===sid);
+    if(st){st.done=!st.done;markMeta();toast(st.done?'Etappe erledigt ✓':'Etappe wieder offen',1600);viewTag()}},'click');
+  bindSteps();
   bind('.grat',el=>{d.grat[+el.dataset.i]=el.value;markDay()});
   bind('#gratMore',()=>{gratMore=true;viewTag()},'click');
   bind('.task-t',el=>{d.tasks[+el.dataset.i].t=el.value;markDay()});
