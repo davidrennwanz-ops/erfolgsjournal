@@ -571,7 +571,7 @@ body.t-verbindlich .edit-btn{border-radius:4px}
 .mtrack{position:relative;margin:22px 0 8px}
 .mtrack .tbar{margin:0}
 .mtrack .gt-step{top:2.5px}
-.mnow{position:absolute;top:0;width:3px;height:15px;margin-left:-1.5px;background:var(--accent);border-radius:0 0 2px 2px;z-index:2}
+.mnow{position:absolute;top:-6px;width:3px;height:17px;margin-left:-1.5px;background:var(--accent);border-radius:2px;z-index:2}
 .m-next{display:flex;align-items:center;gap:11px;margin:16px -24px -22px;padding:13px 24px;border-top:1px solid var(--line);background:var(--sunken);border-radius:0 0 19px 19px}
 .m-next .bx{flex:none;width:19px;height:19px;border-radius:5px;border:1.5px solid var(--muted-2);cursor:pointer;transition:background .12s}
 .m-next .bx:hover{border-color:var(--ink)}
@@ -582,7 +582,7 @@ body.t-verbindlich .edit-btn{border-radius:4px}
 body.t-verbindlich .m-next{border-radius:0}
 .tbar{height:5px;background:var(--track);border-radius:9px;overflow:hidden;margin:10px 0 6px}
 .tbar i{display:block;height:100%;background:var(--accent)}
-.mission .tstat{font-size:13px;opacity:.75;margin-top:10px}
+.mission .tstat{font-size:13px;opacity:.75;margin-top:15px}
 .woop{font-size:13.5px;line-height:1.5;padding:10px 12px;border-radius:8px;background:rgba(127,127,127,.1);display:flex;flex-direction:column;gap:4px}
 .woop-edit{padding:12px;border:1px dashed var(--line);border-radius:8px}
 
@@ -2075,13 +2075,23 @@ function viewTag(){
 function goalSteps(gid,n=30){return lastN(n).flatMap(d=>(S.days[d]?.tasks||[]).filter(t=>t.goal===gid&&t.t).map(t=>({d,...t})))}
 /* ---------- Ziele: SMART + WOOP, Fortschritt, Zeitstrahl ---------- */
 const MON=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
-const fmtNum=n=>Number(n||0).toLocaleString('de-DE');
+const fmtNum=n=>Number(n||0).toLocaleString('de-DE',{maximumFractionDigits:2});
 function goalMonths(g){if(!g.start||!g.deadline)return[];const out=[];let d=new Date(g.start.slice(0,7)+'-01T12:00');const end=new Date(g.deadline.slice(0,7)+'-01T12:00');let guard=0;
   while(d<=end&&guard++<60){out.push(String(d.getFullYear()).padStart(4,'0')+'-'+String(d.getMonth()+1).padStart(2,'0'));d.setMonth(d.getMonth()+1)}return out}
 const monLabel=k=>(MON[+k.slice(5)-1]||'')+' '+k.slice(2,4);
 const curMonth=()=>today().slice(0,7);
 /* Zielarten: zahl = hochzählen, unter = unterbieten (kleiner ist besser), binaer = geschafft/nicht, '' = Schieberegler */
-const num=v=>(v===''||v==null||isNaN(+v))?null:+v;
+const num=v=>{
+  if(v==null)return null;
+  if(typeof v==='number')return isNaN(v)?null:v;
+  let t=String(v).trim().replace(/\s/g,''); if(!t)return null;
+  const m=t.match(/^(\d+):([0-5]?\d)$/);            // 58:30 -> 58,5 Minuten
+  if(m)return +m[1]+(+m[2])/60;
+  if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');   // 1.234,5 -> 1234.5
+  else if(/^-?\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,''); // 10.000 -> 10000
+  return isNaN(+t)?null:+t;
+};
+const rnd2=v=>Math.round(v*100)/100;
 function measurable(g){
   if(g.kind==='zahl')return !!(g.metric&&+g.target);
   if(g.kind==='unter')return !!(g.metric&&num(g.target)!==null);
@@ -2263,10 +2273,10 @@ function goalBody(g,big){
       ${sec('Das gewinne ich, wenn ich dranbleibe',visionLines(g).length?`<ul>${visionLines(g).map(v=>`<li>${esc(v)}</li>`).join('')}</ul>`:'')}
       ${sec('Zielerreichung',`<div class="bar" style="margin:4px 0 6px"><i style="width:${p}%"></i></div>
         <div style="font-size:13.5px;opacity:.8">${p} % erreicht · ${done.length} Aufgaben in den letzten 30 Tagen erledigt</div>
-        ${monthly&&ms.length?`<div class="months" style="margin-top:10px">${ms.map(m=>{const v=(g.months||{})[m];const fut=m>curMonth();return `<label class="mcell ${v!=null&&v!==''?(+v>=+g.target?'met':'miss'):''}"><span>${monLabel(m)}</span><input type="number" inputmode="decimal" data-mv="${g.id}|${m}" value="${v??''}" placeholder="${fut?'–':'?'}" ${fut?'disabled':''}></label>`}).join('')}</div><div style="font-size:12.5px;opacity:.6;margin-top:6px">Am Monatsende Ergebnis eintragen (${esc(g.unit||'')}).</div>`:''}
+        ${monthly&&ms.length?`<div class="months" style="margin-top:10px">${ms.map(m=>{const v=(g.months||{})[m];const fut=m>curMonth();return `<label class="mcell ${v!=null&&v!==''?(+v>=+g.target?'met':'miss'):''}"><span>${monLabel(m)}</span><input type="text" inputmode="decimal" data-mv="${g.id}|${m}" value="${v===''||v==null?'':fmtNum(v)}" placeholder="${fut?'–':'?'}" ${fut?'disabled':''}></label>`}).join('')}</div><div style="font-size:12.5px;opacity:.6;margin-top:6px">Am Monatsende Ergebnis eintragen (${esc(g.unit||'')}).</div>`:''}
         ${g.kind==='binaer'?`<label class="row gdone" style="margin:8px 0 0"><input type="checkbox" class="chk" data-gdone="${g.id}" ${g.done?'checked':''}><span>${g.done?'Geschafft ✓':'Noch offen – anhaken, wenn es so weit ist'}</span></label>`:''}
-        ${g.kind==='unter'&&measurable(g)?`<div class="row" style="margin:8px 0 0"><span style="font-size:13px;opacity:.8">Mein aktueller Wert</span><input type="number" data-cur="${g.id}" value="${g.current??''}" style="width:120px"><span style="font-size:13px;opacity:.8">${esc(g.unit||'')} · Ziel: höchstens ${fmtNum(g.target)}</span></div>`:''}
-        ${g.kind==='zahl'&&measurable(g)&&!monthly?`<div class="row" style="margin:8px 0 0"><span style="font-size:13px;opacity:.8">Aktueller Stand</span><input type="number" data-cur="${g.id}" value="${g.current??''}" style="width:120px"><span style="font-size:13px;opacity:.8">/ ${fmtNum(g.target)} ${esc(g.unit||'')}</span></div>`:''}`)}
+        ${g.kind==='unter'&&measurable(g)?`<div class="row" style="margin:8px 0 0"><span style="font-size:13px;opacity:.8">Mein aktueller Wert</span><input type="text" inputmode="decimal" data-cur="${g.id}" value="${g.current===''||g.current==null?'':fmtNum(g.current)}" style="width:120px"><span style="font-size:13px;opacity:.8">${esc(g.unit||'')} · Ziel: höchstens ${fmtNum(g.target)}</span></div>`:''}
+        ${g.kind==='zahl'&&measurable(g)&&!monthly?`<div class="row" style="margin:8px 0 0"><span style="font-size:13px;opacity:.8">Aktueller Stand</span><input type="text" inputmode="decimal" data-cur="${g.id}" value="${g.current===''||g.current==null?'':fmtNum(g.current)}" style="width:120px"><span style="font-size:13px;opacity:.8">/ ${fmtNum(g.target)} ${esc(g.unit||'')}</span></div>`:''}`)}
       ${sec('Etappen'+(g.steps.length?` <span class="meta">${g.steps.filter(s=>s.done).length}/${g.steps.length}</span>`:''),
         g.steps.length?`<div class="etp">${g.steps.slice().sort(etpSort).map(s=>`<div class="etp-row">
           <input type="checkbox" class="chk" data-etp="${g.id}|${s.id}" ${s.done?'checked':''}>
@@ -2293,16 +2303,16 @@ function goalForm(g,big){
         ${[['zahl','Zahl erreichen – hochzählen bis zum Zielwert'],['unter','Zahl unterbieten – kleiner ist besser'],['binaer','Geschafft oder nicht – ohne Zahlen'],['','Lässt sich nicht messen – Fortschritt per Hand']]
           .map(([k,l])=>`<option value="${k}" ${(g.kind||'')===k?'selected':''}>${l}</option>`).join('')}</select>
       <p class="meta" style="margin:7px 0 0">${g.kind==='zahl'?'z. B. Gelesene Bücher · 12 · Bücher · insgesamt. Oder Provision · 5000 · € · pro Monat.'
-        :g.kind==='unter'?'z. B. Zeit über 10,35 km · Start 54 · Ziel 50 · Minuten. Der Startwert sagt der App, wie weit du schon gekommen bist.'
+        :g.kind==='unter'?'z. B. Zeit über 10 km · Start 58:30 · Ziel 50 · Minuten. Zeiten kannst du als 58:30 eintragen, Kommazahlen als 58,5. Der Startwert sagt der App, wie weit du schon gekommen bist.'
         :g.kind==='binaer'?'Für alles, was man nur ganz oder gar nicht schafft: Silvesterlauf finishen, Führerschein, Vertrag unterschrieben.'
         :'Du schiebst den Fortschritt selbst, wenn sich nichts sinnvoll zählen lässt.'}</p>
       ${g.kind==='zahl'?`<div class="row" style="flex-wrap:wrap;margin:10px 0 0">${f('metric','Woran? z. B. Gelesene Bücher','style="flex:2;min-width:160px"')}
-        <input type="number" data-f="${g.id}|target" value="${esc(g.target??'')}" placeholder="Zielwert" style="width:110px">
+        <input type="text" inputmode="decimal" data-n="1" data-f="${g.id}|target" value="${g.target===''||g.target==null?'':fmtNum(g.target)}" placeholder="Zielwert" style="width:110px">
         ${f('unit','€ / kg / km','style="width:90px"')}
         <select data-f="${g.id}|rhythm" style="width:130px"><option value="monat" ${g.rhythm==='monat'?'selected':''}>pro Monat</option><option value="gesamt" ${g.rhythm!=='monat'?'selected':''}>insgesamt</option></select></div>`:''}
       ${g.kind==='unter'?`<div class="row" style="flex-wrap:wrap;margin:10px 0 0">${f('metric','Woran? z. B. Zeit über 10,35 km','style="flex:2;min-width:160px"')}
-        <label class="nlab">Startwert<input type="number" data-f="${g.id}|startval" value="${esc(g.startval??'')}" placeholder="z. B. 54" style="width:110px"></label>
-        <label class="nlab">Zielwert<input type="number" data-f="${g.id}|target" value="${esc(g.target??'')}" placeholder="z. B. 50" style="width:110px"></label>
+        <label class="nlab">Startwert<input type="text" inputmode="decimal" data-n="1" data-f="${g.id}|startval" value="${g.startval===''||g.startval==null?'':fmtNum(g.startval)}" placeholder="z. B. 58:30" style="width:110px"></label>
+        <label class="nlab">Zielwert<input type="text" inputmode="decimal" data-n="1" data-f="${g.id}|target" value="${g.target===''||g.target==null?'':fmtNum(g.target)}" placeholder="z. B. 50" style="width:110px"></label>
         ${f('unit','Minuten / kg','style="width:110px"')}</div>`:''}
       ${(g.kind||'')===''?`<div class="row" style="margin:10px 0 0"><input type="range" min="0" max="100" step="5" value="${g.progress||0}" data-g="${g.id}" style="flex:1"><span class="meta" id="p-${g.id}">${g.progress||0} %</span></div>`:''}</div><!--/sMess-->
     <!--sKurz--><div><label class="l">Kurzname fürs Zielbild <span class="meta">(leer lassen nimmt den Titel – im Bild passen rund 45 Zeichen auf drei Zeilen)</span></label>
@@ -2495,12 +2505,13 @@ function viewZiele(){
   bind('[data-gpicdel]',el=>{const c=zbCfg();if(c.a[el.dataset.gpicdel])c.a[el.dataset.gpicdel].img=null;markMeta();viewZiele()},'click');
   bind('[data-f]',el=>{const [id,k]=el.dataset.f.split('|');const g=goalById(id);
     if(el.type==='date'){if(el.value&&!lzDateOk(el.value))return;g[k]=el.value;markMeta();return}
-    g[k]=el.type==='number'?(el.value===''?'':+el.value):el.value;markMeta();
+    if(el.dataset.n){const v=num(el.value);g[k]=el.value.trim()===''?'':(v===null?g[k]:rnd2(v));markMeta();viewZiele();return}
+    g[k]=el.value;markMeta();
     if(el.tagName==='SELECT'||k==='target'||k==='metric'||k==='startval')viewZiele()},'change');
-  bind('input[data-f],textarea[data-f]',el=>{const [id,k]=el.dataset.f.split('|');if(el.type==='date'||el.type==='number')return;goalById(id)[k]=el.value;markMeta()});
+  bind('input[data-f],textarea[data-f]',el=>{const [id,k]=el.dataset.f.split('|');if(el.type==='date'||el.dataset.n)return;goalById(id)[k]=el.value;markMeta()});
   bind('[data-g]',el=>{const g=goalById(el.dataset.g);g.progress=+el.value;const p=M.querySelector('#p-'+g.id);if(p)p.textContent=g.progress+' %';markMeta()});
-  bind('[data-mv]',el=>{const [id,mo]=el.dataset.mv.split('|');const g=goalById(id);g.months=g.months||{};if(el.value==='')delete g.months[mo];else g.months[mo]=+el.value;markMeta();viewZiele()},'change');
-  bind('[data-cur]',el=>{const g=goalById(el.dataset.cur);g.current=el.value===''?'':+el.value;markMeta();viewZiele()},'change');
+  bind('[data-mv]',el=>{const [id,mo]=el.dataset.mv.split('|');const g=goalById(id);g.months=g.months||{};const v=num(el.value);if(el.value.trim()==='')delete g.months[mo];else if(v!==null)g.months[mo]=rnd2(v);markMeta();viewZiele()},'change');
+  bind('[data-cur]',el=>{const g=goalById(el.dataset.cur);const v=num(el.value);g.current=el.value.trim()===''?'':(v===null?g.current:rnd2(v));markMeta();viewZiele()},'change');
   bindSteps();
   bind('[data-gthelp]',()=>gtHelp(aktiveZiele().some(g=>monthlyGoal(g))),'click');
   bind('[data-gst]',el=>{const [id,st]=el.dataset.gst.split('|');const g=goalById(id);if(g)setStatus(g,st)},'click');
