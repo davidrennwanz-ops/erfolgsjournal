@@ -780,24 +780,8 @@ body.t-verbindlich .logout-side{border-radius:4px}
 .lp-end-sub{opacity:.75;font-size:17px;margin:-10px 0 26px}
 @media(max-width:900px){.lp-steps{grid-template-columns:1fr 1fr}.lp-why h2{font-size:32px}}
 @media(max-width:560px){.lp-steps{grid-template-columns:1fr;gap:22px}.lp-why{padding:56px 0}.lp-why h2{font-size:28px}.lp-why blockquote{font-size:21px}}
-/* Körper-Ansicht */
-.b-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap}
-.b-score{color:var(--muted);font-size:14px}.b-score b{font-family:Faustina,Georgia,serif;font-weight:500;font-size:30px;color:var(--ink);margin-right:4px}
-.b-legend{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
-.b-legend i{display:block;width:120px;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--ink),rgba(138,181,159,.16),var(--sage),#5ea67a,var(--sage));border:1px solid var(--line)}
 .b-svg{width:100%;height:auto;display:block}
-.b-big .b-svg{max-height:600px}
-.b-zone{transition:fill .35s ease;stroke:var(--panel);stroke-width:1.2;cursor:pointer}
-.b-zone.off{fill:none!important;stroke:var(--muted-2);stroke-dasharray:3 3;cursor:default}
-.b-zone.sel{stroke:var(--ocker);stroke-width:3}
 .b-out{fill:none;stroke:var(--thread);stroke-opacity:.6;stroke-width:1.7;stroke-linejoin:round;pointer-events:none}
-.b-geo{fill:none;stroke:var(--ocker);stroke-width:1.3;opacity:.75}
-.b-geo2{stroke:var(--ocker);stroke-width:.8;opacity:.35;stroke-dasharray:4 5}
-.b-habtile{display:grid;grid-template-columns:170px 1fr;gap:22px;align-items:center}
-.b-habtile .b-hf{text-align:center}.b-habtile .b-hf .b-svg{max-height:300px;margin:0 auto}.b-hcap{font-size:13px;color:var(--muted);margin-top:6px}.b-hcap b{color:var(--ink);font-weight:600}
-.b-habtile .b-hc{display:grid;gap:12px}.b-habtile .b-hc .tile{border:0;padding:0;background:none;box-shadow:none}
-.b-habtile .b-hc .tile+.tile{border-top:1px solid var(--line);padding-top:14px}
-@media(max-width:760px){.b-habtile{grid-template-columns:1fr}.b-habtile .b-hf .b-svg{max-height:240px}}
 /* Gewohnheiten: Liste + Fenster */
 .h-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .h-av{color:var(--ocker)}
@@ -847,7 +831,6 @@ button.mc{cursor:pointer}button.mc:hover{border-color:var(--thread)}
 @media(max-width:760px){.mrow{flex-wrap:wrap;gap:4px 8px}.mname{width:100%}.mhead .mname{display:none}.mcells{gap:2px}.mq{width:44px}.mc,.mh{border-width:1.5px;border-radius:4px;font-size:0}}
 .b-lvl{transition:y .7s cubic-bezier(.3,.7,.3,1)}
 .b-out.gold{stroke:var(--ocker);stroke-width:2.2}
-.b-won{color:var(--ocker);font-family:Faustina,Georgia,serif;font-size:17px;font-weight:600}
 .wk-row{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}.wk-lab{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:8px}
 .pill.warn{border-color:#c9a03e;background:rgba(201,168,104,.14);color:#7a5c17}
 .b-pct{font-family:Faustina,Georgia,serif;font-size:34px;font-weight:600;fill:var(--ocker)}.b-pbg{fill:var(--panel);stroke:var(--ocker);stroke-width:1.5}
@@ -924,38 +907,16 @@ button.mc{cursor:pointer}button.mc:hover{border-color:var(--thread)}
 .b-line{fill:none;stroke:var(--ocker);stroke-width:1.3;stroke-linejoin:round}.b-line.on{stroke-width:2.6}
 .b-dot{fill:var(--ocker);stroke:var(--ink);stroke-width:1.5}
 .b-lbl{cursor:pointer}.b-lbl.on .b-ln{fill:var(--ocker);font-weight:600}
-.b-pin{width:9px;height:9px;border-radius:50%;background:var(--ocker);flex:none}
-.b-item.on{background:var(--panel)}
-.b-lz{font-size:13px;letter-spacing:.12em;text-transform:uppercase;fill:var(--ocker);font-weight:600}
 .b-ln{font-size:15.5px;fill:var(--panel)}.b-lv{font-size:14px;fill:var(--faint)}.b-lbl{cursor:pointer}
-.b-list{display:none;margin-top:8px}
-.b-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
-.b-item i{width:16px;height:16px;border-radius:50%;border:1px solid var(--panel);flex:none}
-.b-in{flex:1}.b-in small{display:block;color:var(--muted);font-size:12px}
 .b-tr{font-size:12.5px;color:var(--muted);white-space:nowrap}.b-tr.up{color:var(--sage)}
 .b-kick{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ocker);font-weight:600}
-.b-detail{border-left:3px solid var(--ocker);background:var(--panel);border-radius:6px;padding:14px 16px;margin-top:12px}
-.b-dh{font-family:Faustina,Georgia,serif;font-size:20px;margin:2px 0 6px}
-.b-x{float:right;background:none;border:0;font-size:20px;color:var(--muted);cursor:pointer}
-.b-drow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}
-.b-dn{flex:1;min-width:170px}.b-dn small{display:block;color:var(--muted);font-size:12px}
-.b-dots{display:flex;gap:4px}
-.b-dots button{width:30px;height:28px;border-radius:4px;border:1px solid var(--line);font:inherit;font-size:10.5px;color:var(--muted);background:var(--field);cursor:pointer;padding:0}
-.b-dots button.on{background:var(--sage);border-color:#7fb393;color:var(--ink)}
-.b-dots button.no{background:#f1ece2;color:#9c9584;text-decoration:line-through}
-.b-gain{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:14px;line-height:1.55}
-.b-disc{font-size:12.5px;color:var(--muted);margin:10px 0 0}
-.b-mini{display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:center}
-.b-mt{font-family:Faustina,Georgia,serif;font-size:21px;margin:2px 0 6px}.b-ml{font-size:14.5px;padding:3px 0}
-.b-link{background:none;border:0;padding:0;margin-top:8px;color:var(--ocker);font:inherit;font-weight:600;cursor:pointer}
 .b-cmp{margin:14px 0 18px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .b-cgrid{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:16px;align-items:start;margin-top:8px}
 .b-cf{text-align:center}.b-cf b{display:block;font-family:Faustina,Georgia,serif;font-weight:500;font-size:18px}.b-cf span{color:var(--muted);font-size:13px}
 .b-ctab table{width:100%;border-collapse:collapse;font-size:14px}.b-ctab td{padding:7px 4px;border-top:1px solid var(--line)}
 .b-ctab td:nth-child(n+2){text-align:right;white-space:nowrap}.b-ctab tr:first-child td{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ocker);border-top:0}
 .b-verdict{margin-top:10px;font-family:Faustina,Georgia,serif;font-style:italic;font-size:17px;line-height:1.4}
-@media(max-width:760px){.card:has(> .week){overflow-x:auto}.b-lbls{display:none}.b-dot{r:8px}.b-list{display:block}.b-big .b-svg{max-width:220px;margin:0 auto}
-  .b-mini{grid-template-columns:84px 1fr;gap:12px}.b-mini .b-mt{font-size:18px}.b-mini .b-ml{font-size:13.5px}.b-cgrid{grid-template-columns:1fr 1fr}.b-ctab{grid-column:1/-1}}
+@media(max-width:760px){.card:has(> .week){overflow-x:auto}.b-lbls{display:none}.b-dot{r:8px}.b-cgrid{grid-template-columns:1fr 1fr}.b-ctab{grid-column:1/-1}}
 .lp-beta{display:inline-block;margin-top:12px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--gold);border:1px solid var(--gold);border-radius:4px;padding:5px 10px}
 .lp-three{background:var(--panel-2);color:var(--ink);padding:64px 0}
 .lp-three .lp-wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:36px}
@@ -2012,7 +1973,6 @@ function viewTag(){
   requestAnimationFrame(()=>requestAnimationFrame(()=>M.querySelectorAll('.b-lvl').forEach(r=>r.setAttribute('y',r.dataset.to))));
   bind('[data-dn]',el=>{const n=+el.dataset.dn;const nd=n===0?null:addDays(today(),n);tagDate=nd&&nd!==realToday()?nd:null;render();toTop()},'click');
   bind('[data-sec]',el=>{const open=el.parentElement.classList.contains('open');setUi(closeKey,!open);viewTag()},'click');
-  bind('#goBody',()=>{page='gew';location.hash='gew';render();toTop()},'click');
 
   const cb=M.querySelector('#commit');if(cb)cb.onclick=()=>{
     if(!d.tasks.some(t=>t.t.trim())){toast('Leg zuerst deine 2 Aufgaben fest – dann sagst du zu.',3000);const f=M.querySelector('.task-t');if(f){const det=f.closest('details');if(det)det.open=true;f.focus()}return}
@@ -3142,8 +3102,6 @@ const BZ={
   arme:{name:'Arme',ax:BCX-82,ay:236,side:'l'},
   beine:{name:'Beine',ax:BCX+40,ay:430,side:'r'}
 };
-const B_GAIN={kopf:'Klarer Kopf, besserer Schlaf, mehr Fokus für dein Masterziel.',koerper:'Mehr Energie und ein Körper, der mitzieht.',
-  arme:'Kraft, gute Haltung, weniger Rückenschmerzen.',beine:'Mehr Bewegung, mehr Ausdauer, Abstand vom Bildschirm.'};
 function guessZone(name){const n=(name||'').toLowerCase();
   if(/lauf|jogg|spazier|schritt|rad|wander|gehen|walk/.test(n))return'beine';
   if(/gym|fitness|studio|kraft|hantel|liegestütz|klimmzug|pump/.test(n))return'arme';
@@ -3155,7 +3113,6 @@ const WD=['Mo','Di','Mi','Do','Fr','Sa','So'];
 function hFreq(h){return h.freq||(h.type==='do'&&(h.target||7)<7?'weekly':'daily')}
 const hStarted=(h,d)=>!h.start||d>=h.start;
 function isDue(h,d){if(!hStarted(h,d))return false;return hFreq(h)!=='days'||(h.days||[]).includes(wdIdx(d))}
-function freqLabel(h){const f=hFreq(h);return f==='weekly'?`${h.target}× pro Woche`:f==='days'?(h.days||[]).slice().sort().map(i=>WD[i]).join(', '):'täglich'}
 const bodyDays=(end,n=7)=>[...Array(n)].map((_,i)=>addDays(end,i-n+1));
 function habitRate(h,days){const ds=days.filter(d=>hStarted(h,d)),dn=d=>S.days[d]?.habits?.[h.id]===true;let ok,goal;
   if(hFreq(h)==='weekly'){ok=ds.filter(dn).length;goal=ds.length?Math.max(1,Math.round((h.target||1)*ds.length/7)):0}
@@ -3174,7 +3131,7 @@ const B_PTS=(()=>{const ai=B_L.findIndex(q=>q[0]===62&&q[1]===200),hi=B_L.findIn
 const B_BODY=(()=>{const p=B_PTS;
   let d=`M${p[0][0]},${p[0][1]}`;for(let i=0;i<p.length-1;i++){const p0=p[i-1]||p[i],p1=p[i],p2=p[i+1],p3=p[i+2]||p2;
   d+=` C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)},${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)},${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0]},${p2[1]}`}return d})();
-let bodySel=null,bodyLvN=0,bodyLastLvl=null;
+let bodyLvN=0;
 /* Figur: rate = Gesamtwert (0–1) für die Färbung; items = [{h, ok, goal, r, prev}] für Beschriftungen */
 function bodyFigure(rate,{items=null,mini=false,sel=null,pct=false,level=false,from=null}={}){
   const C=BCX,fill=bodyCol(rate);
@@ -3221,55 +3178,6 @@ function bodyFigure(rate,{items=null,mini=false,sel=null,pct=false,level=false,f
   const narrow=matchMedia('(max-width:760px)').matches;
   return`<svg class="b-svg" viewBox="${mini||narrow?`${C-125} 28 250 632`:`${C-470} 20 940 660`}" role="img" aria-label="Körperfigur">${s}</svg>`;
 }
-function bodyItems(cur,prv){return S.habits.map(h=>{const x=habitRate(h,cur);return{h,ok:x.ok,goal:x.goal,r:x.r,na:x.na,prev:habitRate(h,prv).r}}).filter(i=>!i.na)}
-function bodyCard(){
-  if(!S.habits.length)return'';
-  const t=today(),cur=bodyDays(t),prv=bodyDays(addDays(t,-7));
-  const items=bodyItems(cur,prv),tot=bodyTotal(cur),ptot=bodyTotal(prv);
-  const fd2=d=>new Date(d+'T12:00').toLocaleDateString('de-DE',{day:'numeric',month:'long'});
-  const it=items.find(i=>i.h.id===bodySel);
-  let det='';
-  if(it){const h=it.h,z=zoneOf(h);
-    det=`<div class="b-detail" id="bDetail"><button class="b-x" data-bclose aria-label="Schließen">×</button><div class="b-kick">${BZ[z].name} · letzte 7 Tage</div>
-      <div class="b-dh">${h.icon} ${esc(h.name)} <span class="b-tr ${it.r-it.prev>=.05?'up':''}">${bTrend(it.r,it.prev)} zur Vorwoche</span></div>
-      <div class="b-drow"><div class="b-dn">${it.ok} von ${it.goal} ${h.type==='avoid'?'Tagen verzichtet':'erledigt'}<small>${freqLabel(h)}${h.type==='avoid'?' · Verzicht':''}</small></div>
-        <div class="b-dots">${cur.map(d=>{const v=S.days[d]?.habits?.[h.id];return`<button class="${v===true?'on':v===false?'no':''}" data-bd="${h.id}|${d}" title="${fd2(d)}">${new Date(d+'T12:00').toLocaleDateString('de-DE',{weekday:'short'}).slice(0,2)}</button>`}).join('')}</div></div>
-      <div class="b-gain"><b>Das gewinnst du:</b> ${B_GAIN[z]}${h.type==='avoid'&&h.cost?` Diese Woche ${it.ok*h.cost} ${h.unit==='Min.'?'Min. gewonnen':'€ gespart'} – möglich wären ${7*h.cost} ${h.unit==='Min.'?'Min.':'€'}.`:''}</div>
-    </div>`}
-  return`<div class="card b-card" style="margin-bottom:20px">
-    <div class="b-head"><div><h3>🧍 Dein Körper · letzte 7 Tage</h3><div class="b-score"><b>${Math.round(tot*100)} %</b> eingehalten · ${fd2(cur[0])} – ${fd2(t)} <span class="b-tr ${tot-ptot>=.05?'up':''}">${bTrend(tot,ptot)} zur Vorwoche</span></div></div><div class="b-legend">noch offen<i></i>eingehalten</div></div>
-    <div class="b-big">${bodyFigure(tot,{items,sel:bodySel})}</div>
-    <div class="b-list">${items.map(i=>`<div class="b-item ${bodySel===i.h.id?'on':''}" data-bh="${i.h.id}"><span class="b-pin"></span><div class="b-in">${i.h.icon} ${esc(i.h.name)}<small>${BZ[zoneOf(i.h)].name}</small></div><b>${i.ok}/${i.goal}</b><span class="b-tr ${i.r-i.prev>=.05?'up':''}">${bTrend(i.r,i.prev)}</span></div>`).join('')}</div>
-    ${det}
-    <p class="b-disc">Die Figur färbt sich mit allen Gewohnheiten zusammen. Tippe auf eine Gewohnheit für Details. Keine medizinische Aussage über deinen Körper.</p>
-  </div>`;
-}
-function bindBody(rerender){
-  M.querySelectorAll('[data-bh]').forEach(e=>e.onclick=()=>{bodySel=bodySel===e.dataset.bh?null:e.dataset.bh;rerender();if(bodySel)setTimeout(()=>{const d=document.getElementById('bDetail');if(d)d.scrollIntoView({behavior:'smooth',block:'nearest'})},60)});
-  M.querySelectorAll('[data-bclose]').forEach(e=>e.onclick=()=>{bodySel=null;rerender()});
-  M.querySelectorAll('[data-bd]').forEach(e=>e.onclick=()=>{const [hid,d]=e.dataset.bd.split('|');const h=S.habits.find(x=>x.id===hid);const x=day(d),v=x.habits[hid];
-    if(h.type==='do'){if(v===true)delete x.habits[hid];else x.habits[hid]=true}else{if(v===undefined)x.habits[hid]=true;else if(v===true)x.habits[hid]=false;else delete x.habits[hid]}
-    markDay(d);rerender()});
-}
-function bodyMiniCard(){
-  if(!S.habits.length)return'';
-  const cur=bodyDays(today()),items=bodyItems(cur,bodyDays(addDays(today(),-7))).sort((a,b)=>b.r-a.r),tot=bodyTotal(cur);
-  const best=items[0],low=items[items.length-1];
-  return`<div class="card b-mini" style="margin-top:18px"><div class="b-mfig">${bodyFigure(tot,{mini:true})}</div><div>
-    <div class="b-kick">Dein Körper · letzte 7 Tage</div><div class="b-mt">${Math.round(tot*100)} % eingehalten</div>
-    <div class="b-ml">Läuft: <b>${best.h.icon} ${esc(best.h.name)}</b> · ${best.ok}/${best.goal}</div>
-    ${items.length>1&&low.r<best.r?`<div class="b-ml">Noch offen: <b>${low.h.icon} ${esc(low.h.name)}</b> · ${low.ok}/${low.goal}</div>`:''}
-    <button class="b-link" id="goBody">Zur Körper-Ansicht →</button></div></div>`;
-}
-
-/* Tagesergebnis für Mein Tag: Wochenziele zählen nur, wenn heute erledigt oder Wochenziel schon erreicht */
-function bodyToday(){const t=today(),wk=weekDays(t);const items=[];S.habits.forEach(h=>{if(!isDue(h,t)||hFreq(h)==='weekly')return;const v=S.days[t]?.habits?.[h.id];
-    if(hFreq(h)!=='weekly')items.push({h,r:v===true?1:0,done:v===true});
-    else{const c=wk.filter(d=>d<t&&S.days[d]?.habits?.[h.id]===true).length;if(v===true||c>=h.target)items.push({h,r:1,done:true})}});
-  return{items,rate:items.length?items.reduce((a,i)=>a+i.r,0)/items.length:0}}
-function bodyHabTile(inner){const {items,rate}=bodyToday();const n=items.filter(i=>i.done).length,full=items.length&&n===items.length;
-  const from=bodyLastLvl&&bodyLastLvl.d===today()?bodyLastLvl.r:rate;bodyLastLvl={d:today(),r:rate};
-  return`<div class="tile wide b-habtile ${full?'won':''}"><div class="b-hf">${bodyFigure(rate,{mini:true,level:true,from})}<div class="b-hcap">${full?'<b class="b-won">Tag gewonnen.</b>':''}</div><button class="b-link" id="goBody">Wochenansicht →</button></div><div class="b-hc">${inner}</div></div>`}
 function monthDaysUpTo(m){const t=today(),last=new Date(+m.slice(0,4),+m.slice(5,7),0).getDate();const out=[];for(let i=1;i<=last;i++){const d=m+'-'+String(i).padStart(2,'0');if(d<=t)out.push(d)}return out}
 function bodyCompareHTML(m){
   if(!S.habits.length)return'';
@@ -3630,7 +3538,6 @@ function viewGew(){
     setTimeout(()=>{const e=document.querySelector(`[data-gid="${id}"]`);
       if(e){e.scrollIntoView({behavior:'smooth',block:'center'});e.classList.add('gflash');setTimeout(()=>e.classList.remove('gflash'),1600)}},220)},'click');
   lbWachsen();
-  bindBody(viewGew);
   bind('[data-mnav]',el=>{const m=gewMonth||today().slice(0,7),d=new Date(+m.slice(0,4),+m.slice(5,7)-1+(+el.dataset.mnav),1);const nm=iso(d).slice(0,7);gewMonth=nm===today().slice(0,7)?null:nm;viewGew()},'click');
   bind('[data-mday]',el=>{const d=el.dataset.mday;page='tag';location.hash='tag';tagDate=d===realToday()?null:d;render();toTop()},'click');
 }
