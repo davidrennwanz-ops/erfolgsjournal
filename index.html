@@ -103,7 +103,11 @@ circle[data-grow]{transition:r .9s cubic-bezier(.22,.9,.3,1)}
 .mission .m-top{display:flex;align-items:flex-start;gap:16px}
 .m-fold{all:unset;cursor:pointer;flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--cellline);
   display:grid;place-items:center;color:var(--muted);transition:.2s}
-.m-fold:hover{background:#22383f;color:var(--ink)}
+.m-fold:hover,.w-fold:hover{background:#22383f;color:var(--ink)}
+.w-fold{all:unset;cursor:pointer;flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--cellline);
+  display:flex;align-items:center;justify-content:center;color:var(--muted-2)}
+.w-fold svg{transition:transform .25s;transform:rotate(-90deg)}
+.w-fold.open svg{transform:rotate(0deg)}
 .mission.open .m-fold svg{transform:rotate(180deg)}
 .m-fold svg{transition:transform .25s}
 .mission .m-body{border-top:1px solid var(--line);margin-top:18px;padding-top:18px;animation:mfold .28s ease}
@@ -3548,21 +3552,27 @@ function lbWachsen(){
     requestAnimationFrame(()=>requestAnimationFrame(()=>{c.setAttribute('r',to);LB_GROW[id]=+to}));
   });
 }
+const gewBildAn=()=>S.settings.gewBild!==false;
 function wochenCard(){
-  if(!S.habits.length) return '';
+  if(!S.habits.length||!gewBildAn()) return '';
+  const auf=uiOpen('gewbild',true);
   const v=S.settings.gewView==='baum'?'baum':'figur';
   return `<div class="card" style="padding:16px 18px;margin-bottom:20px">
-    <div class="section-head" style="margin:0 0 10px">
+    <div class="section-head" style="margin:0${auf?' 0 10px':''}">
       <div><h3 style="font-size:19px">Deine Woche</h3>
-        <p class="hint" style="margin:3px 0 0">${v==='baum'
+        ${auf?`<p class="hint" style="margin:3px 0 0">${v==='baum'
           ? 'Die Krone sind deine Ziele, die Wurzeln deine Gewohnheiten. Jede Wurzel steht ganz da und füllt sich mit jedem Tag.'
-          : 'Du in der Mitte, deine Gewohnheiten auf der Umlaufbahn. Jeder Ring hat sieben Abschnitte, einen je Tag – die letzten 7 Tage.'}</p></div>
-      <div class="zseg" role="group" aria-label="Ansicht">
-        <button data-gv="figur" class="${v==='figur'?'on':''}">Figur</button>
-        <button data-gv="baum" class="${v==='baum'?'on':''}">Lebensbaum</button>
+          : 'Du in der Mitte, deine Gewohnheiten auf der Umlaufbahn. Jeder Ring hat sieben Abschnitte, einen je Tag – die letzten 7 Tage.'}</p>`:''}</div>
+      <div style="display:flex;align-items:center;gap:9px;flex:none">
+        ${auf?`<div class="zseg" role="group" aria-label="Ansicht">
+          <button data-gv="figur" class="${v==='figur'?'on':''}">Figur</button>
+          <button data-gv="baum" class="${v==='baum'?'on':''}">Lebensbaum</button>
+        </div>`:''}
+        <button class="w-fold ${auf?'open':''}" id="wFold" aria-expanded="${auf}" title="${auf?'Bild zuklappen':'Bild zeigen'}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></button>
       </div>
     </div>
-    <div class="ob-stage">${v==='baum'?lebensbaum():orbitSvg()}</div>
+    ${auf?`<div class="ob-stage">${v==='baum'?lebensbaum():orbitSvg()}</div>`:''}
   </div>`;
 }
 
@@ -3603,6 +3613,7 @@ function viewGew(){
     if(h.type==='avoid'){ if(v===undefined)x.habits[hid]=true; else if(v===true)x.habits[hid]=false; else delete x.habits[hid]; }
     else { if(v===true)delete x.habits[hid]; else x.habits[hid]=true; }
     markDay(d);viewGew()},'click');
+  bind('#wFold',()=>{setUi('gewbild',!uiOpen('gewbild',true));viewGew()},'click');
   bind('#hGear',()=>{hOrder=!hOrder;viewGew()},'click');
   bind('#hOrdDone',()=>{hOrder=false;viewGew()},'click');
   bindOrdList();
@@ -4009,7 +4020,10 @@ function viewSettings(){
         <div><b>${l[1]}</b><div class="meta" style="margin-top:3px;line-height:1.4">${l[2]}</div></div></div>`).join('')}
     </div>
     <div class="card"><h3>Mobilansicht</h3><p class="hint">Was soll unten in der Leiste auf dem Handy stehen? „Mein Tag“ und „Menü“ sind immer da – im Menü findest du alle Seiten. Du kannst bis zu 3 weitere wählen.</p>
-        ${MOB_OPT.map(([k,l])=>{const on=mobSet().includes(k),full=mobSet().length>=4&&!on;return`<label class="mob-opt ${full?'dis':''}"><input type="checkbox" data-mob="${k}" ${on?'checked':''} ${full?'disabled':''}> ${icons[k]}<span>${l}</span></label>`}).join('')}</div>`,
+        ${MOB_OPT.map(([k,l])=>{const on=mobSet().includes(k),full=mobSet().length>=4&&!on;return`<label class="mob-opt ${full?'dis':''}"><input type="checkbox" data-mob="${k}" ${on?'checked':''} ${full?'disabled':''}> ${icons[k]}<span>${l}</span></label>`}).join('')}</div>
+    <div class="card"><h3>Bild auf der Gewohnheiten-Seite</h3>
+      <p class="hint">Die Karte „Deine Woche“ mit Figur und Lebensbaum. Aus heißt: ganz weg. An heißt: da, und du kannst sie auf der Seite selbst auf- und zuklappen.</p>
+      <label class="sw-row"><input type="checkbox" id="sGewBild" ${gewBildAn()?'checked':''}><span class="sw-tog"></span><span>${gewBildAn()?'Wird gezeigt':'Ausgeblendet'}</span></label></div>`,
   tag:`<div class="card"><h3>Kacheln auf „Mein Tag“</h3>
         <p class="hint">Was auf deiner Tagesseite erscheinen soll. Plan, Aufgaben und Gewohnheiten bleiben immer da.</p>
         ${TILE_OPT.map(([k,l,h])=>`<label class="sw-row" style="padding:9px 0">
@@ -4061,6 +4075,7 @@ function viewSettings(){
   bind('[data-tileon]',el=>{const o=S.settings.tiles||(S.settings.tiles={});
     o[el.dataset.tileon]=el.checked;markMeta();toast(el.checked?'Kachel eingeblendet.':'Kachel ausgeblendet.',1600)},'change');
   bind('#sVoice',el=>{S.settings.voice=el.checked;markMeta();renderSheet();viewSettings();toast(el.checked?'Spracheingabe aktiviert':'Spracheingabe deaktiviert',1600)},'change');
+  bind('#sGewBild',el=>{S.settings.gewBild=el.checked;markMeta();viewSettings();toast(el.checked?'Bild wird wieder gezeigt':'Bild ausgeblendet',1600)},'change');
   bind('[data-mob]',el=>{const cur=mobSet().slice(1);const k=el.dataset.mob;S.settings.mobNav=el.checked?[...cur,k].slice(0,3):cur.filter(x=>x!==k);markMeta();renderNav();viewSettings()},'change');
   bind('#tourAgain',startTour,'click');
   const NS=()=>{S.settings.notify=N;markMeta()};
