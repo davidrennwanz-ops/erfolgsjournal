@@ -1004,9 +1004,9 @@ h1,h2,h3,.brand b,.gtitle,.goal-line,.sec-head .t,.fold-head .t,.lp h1,.lp h2,.l
 .m-close span{font-family:'Hanken Grotesk';font-size:11.5px;color:var(--faint)}
 @media (max-width:900px){.mock-app{grid-template-columns:1fr}.m-side{display:none}.m-grid{grid-template-columns:1fr}}
 
-.mc .mc-group{margin-top:14px}
-.mc .mc-gh{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:6px;display:flex;gap:10px;align-items:baseline}
-.mc .mc-gh b{color:var(--accent);font-size:13px;letter-spacing:0;text-transform:none}
+.mcheck .mc-group{margin-top:14px}
+.mcheck .mc-gh{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:6px;display:flex;gap:10px;align-items:baseline}
+.mcheck .mc-gh b{color:var(--accent);font-size:13px;letter-spacing:0;text-transform:none}
 .mc-row{display:grid;grid-template-columns:190px 1fr 26px;gap:10px;align-items:center;padding:4px 0;font-size:14px}
 .mc-row em{font-style:normal;font-size:11.5px;color:var(--muted);text-align:center}
 .mc-scale{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
@@ -3815,7 +3815,7 @@ function monthCheckCard(){
   const label=new Date(m+'-15T12:00').toLocaleDateString('de-DE',{month:'long',year:'numeric'});
   const months=Object.keys(S.monthly||{}).filter(k=>S.monthly[k].done).sort();
   const prevKey=months.filter(k=>k<m).slice(-1)[0],prev=prevKey?S.monthly[prevKey]:null;
-  return `<div class="card mc" id="monthcheck">
+  return `<div class="card mcheck" id="monthcheck">
     <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><h3>🗓️ Monats-Check · ${label}</h3>
       <select id="mcSel" style="width:auto">${[...new Set([m,...Object.keys(S.monthly||{}),today().slice(0,7)])].sort().reverse().map(k=>`<option value="${k}" ${k===m?'selected':''}>${new Date(k+'-15T12:00').toLocaleDateString('de-DE',{month:'long',year:'numeric'})}</option>`).join('')}</select></div>
     <p class="hint">5 Minuten am Monatsende: Was hast du erreicht, wie ging es dir – und was nimmst du mit?</p>
