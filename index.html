@@ -160,6 +160,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 
 .pbar .pt{background:var(--thread)}
 .pbar .pseg{position:absolute;top:-2px;height:9px;width:1px;background:var(--panel);opacity:.9}
 input[type=range]{width:100%;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
 .week{display:grid;grid-template-columns:minmax(120px,1.4fr) repeat(7,1fr) 64px;gap:6px;align-items:center;font-size:13.5px;margin-top:22px}
 .week .h{color:var(--muted);font-size:11.5px;text-align:center}
 .week .cell{display:grid;place-items:center}
@@ -465,8 +466,50 @@ body.t-papier[class]{
 }
 body.t-papier .card,body.t-papier .kpi,body.t-papier .mission,body.t-papier .zc{box-shadow:0 1px 2px rgba(31,42,46,.05)}
 body.t-papier .gt-step{border-color:var(--muted-2)}
-body.t-papier .zb-stage{background:#1b2a30}
+body.t-papier{--zbstage:#1b2a30}
 body.t-papier .gt-tip{background:var(--panel);color:var(--ink)}
+/* Dossier – tiefdunkel, Gold, Laborschrift für Kleinstbeschriftungen */
+body.t-dossier[class]{
+  --bg:#0c0d0e; --panel:#17181a; --panel-2:#111214; --ink:#f2f0ea; --muted:#9d9a92;
+  --muted-2:#767269; --faint:#56534e; --line:#26282b; --veil:#26282b; --field:#0f1011;
+  --thread:#8d8880; --accent:#d9bd72; --accent-soft:rgba(217,189,114,.12); --accent-ink:#14120c;
+  --ok:#8fb79b; --slip:#cf8f84;
+  --sage:#8fb79b; --ocker:#d9bd72; --rose:#cf8f84; --schiefer:#8ba0bc; --flieder:#ab9bc0; --aprikose:#dcae7e;
+  --side:#08090a; --side-ink:#f2f0ea; --r:14px;
+  --side-muted:#9d9a92; --side-faint:#5c5954; --side-hover:#141517; --side-active:#1f2124;
+  --cellline:#33363a; --sunken:rgba(0,0,0,.3); --scrim:rgba(5,6,7,.7);
+  --scrim-solid:rgba(5,6,7,.9); --scrim-ink:#f2f0ea; --track:rgba(242,240,234,.08);
+  --cardshadow:0 22px 50px -34px rgba(0,0,0,.9);
+  --mono:ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;
+}
+/* Haarlinien statt Flächen */
+body.t-dossier .card,body.t-dossier .zc,body.t-dossier .kpi{border:1px solid var(--line)}
+body.t-dossier .card{box-shadow:var(--cardshadow)}
+/* Kleinstbeschriftungen im Laborstil */
+body.t-dossier .hero-txt .date,body.t-dossier .mission .label,body.t-dossier .kpi small,
+body.t-dossier .sh span,body.t-dossier .l,body.t-dossier .zc-lab,body.t-dossier .gt-head,
+body.t-dossier .mc-gh,body.t-dossier .acc .st{
+  font-family:var(--mono);text-transform:uppercase;letter-spacing:.13em;font-size:10.5px;color:var(--muted-2)}
+body.t-dossier .tag{font-family:var(--mono);text-transform:uppercase;letter-spacing:.11em;
+  font-size:10px;background:transparent;border:1px solid var(--accent);border-radius:3px}
+/* Das Masterziel bekommt den Goldrahmen wie die hervorgehobene Kachel in der Vorlage */
+body.t-dossier .mission{border:1px solid rgba(217,189,114,.42);border-radius:var(--r);
+  box-shadow:0 0 22px -6px rgba(217,189,114,.18),var(--cardshadow)}
+body.t-dossier{--zbstage:#101113}
+body.t-dossier .mission .label{display:block;color:var(--accent)}
+/* Banner als Goldumriss, nicht als Leuchtfläche */
+body.t-dossier .banner{background:rgba(217,189,114,.055);border-color:rgba(217,189,114,.38)}
+body.t-dossier .banner .btn{background:transparent;color:var(--accent);border:1px solid rgba(217,189,114,.55)}
+body.t-dossier .banner .btn:hover{background:var(--accent-soft)}
+/* Eingabefelder müssen auf fast schwarzem Grund sichtbar bleiben */
+body.t-dossier input,body.t-dossier textarea,body.t-dossier select{border-color:var(--cellline)}
+body.t-dossier input:focus,body.t-dossier textarea:focus{border-color:var(--accent)}
+/* Balken als Pillen, Zahlen in Gold */
+body.t-dossier .bar,body.t-dossier .tbar,body.t-dossier .gt-bar{border-radius:999px}
+body.t-dossier .kpi b{color:var(--accent)}
+body.t-dossier .btn{border-radius:5px}
+body.t-dossier .nav-btn{border-radius:6px}
+
 /* Die Tageszeit färbt im hellen Layout nichts um */
 
 body.t-verbindlich[class]{--accent:var(--ocker);--accent-soft:rgba(201,168,104,.16);--r:8px}
@@ -500,7 +543,7 @@ body.t-verbindlich .thread{grid-template-columns:1fr;position:relative;padding-l
 body.t-verbindlich .thread::before{content:"";position:absolute;left:10px;top:28px;bottom:24px;width:2px;background:var(--accent)}
 body.t-verbindlich .thread>.card{position:relative}
 /* ---- Zielbild ---- */
-.zb-stage{background:#15242b;border-radius:var(--r);position:relative;overflow:hidden;
+.zb-stage{background:var(--zbstage,#15242b);border-radius:var(--r);position:relative;overflow:hidden;
   height:min(62vh,540px);touch-action:none}
 .zb-stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .zb-hit{cursor:grab}
@@ -1199,7 +1242,7 @@ function normalize(s){
     if(g.start&&!okDate(g.start))g.start='';
     if(g.deadline&&!okDate(g.deadline))g.deadline='';
     g.steps.forEach(x=>{if(x.date&&!okDate(x.date))x.date=''});});
-  if(!['verbindlich','werkstatt','papier'].includes(s.settings.layout))s.settings.layout='verbindlich';
+  if(!['verbindlich','werkstatt','papier','dossier'].includes(s.settings.layout))s.settings.layout='verbindlich';
   s.idealDay=s.idealDay||seedIdeal();s.idealWhy=s.idealWhy||'';
   s.habits.forEach(h=>{h.type=h.type||'do';if(h.type==='do'&&!h.target)h.target=7;if(h.type==='avoid'){if(h.cost==null)h.cost=0;h.unit=h.unit||'€'}
     if(h.start&&!okDate(h.start))h.start=today()});
@@ -2652,8 +2695,9 @@ function zbBuild(){
 
   const defs=zbMk('defs');
   const gg=zbMk('radialGradient',{id:'zbg'});
-  gg.append(zbMk('stop',{offset:'0%','stop-color':'#6fa79c','stop-opacity':'.24'}),
-            zbMk('stop',{offset:'100%','stop-color':'#6fa79c','stop-opacity':'0'}));
+  const glow=(getComputedStyle(document.body).getPropertyValue('--thread')||'#6fa79c').trim();
+  gg.append(zbMk('stop',{offset:'0%','stop-color':glow,'stop-opacity':'.24'}),
+            zbMk('stop',{offset:'100%','stop-color':glow,'stop-opacity':'0'}));
   defs.append(gg);
   const cpc=zbMk('clipPath',{id:'zbcp-core'});cpc.append(zbMk('circle',{id:'zbc-core',r:1,cx:0,cy:0}));
   defs.append(cpc);
@@ -3908,7 +3952,8 @@ function viewSettings(){
   const L=[
     ['verbindlich','Verbindlich','Klar und ernst, ohne Spielerei. Ein goldener Faden führt durch deinen Tag.'],
     ['werkstatt','Werkstatt','Mittlere Helligkeit, warmes Graphit. Weder hell noch tief dunkel – gut für lange Sitzungen.'],
-    ['papier','Papier','Hell wie ein Notizbuch. Am besten bei Tageslicht und am Schreibtisch.']
+    ['papier','Papier','Hell wie ein Notizbuch. Am besten bei Tageslicht und am Schreibtisch.'],
+    ['dossier','Dossier','Fast schwarz mit Gold, Kleinstbeschriftungen in Laborschrift. Abends und am Handy am stärksten.']
   ];
   const SECS=[['allg','Allgemein','⚙️'],['look','Darstellung','🎨'],['tag','Mein Tag','☀️'],['notif','Benachrichtigungen','🔔'],['data','Daten & Hilfe','💾']];
   const N=notifCfg();
@@ -3923,7 +3968,8 @@ function viewSettings(){
       ${L.map(l=>`<div class="layout-opt ${S.settings.layout===l[0]?'on':''}" data-l="${l[0]}">
         <div class="sw" style="${l[0]==='verbindlich'?'background:linear-gradient(90deg,#f3f0e8 0 40%,#b08d3c 40% 44%,#1c2230 44%)'
           :l[0]==='werkstatt'?'background:linear-gradient(90deg,#2f353c 0 56%,#c09a55 56% 62%,#3a424a 62%)'
-          :l[0]==='papier'?'background:linear-gradient(90deg,#f7f6f2 0 56%,#2f6b56 56% 62%,#e7e4dc 62%)':''}"></div>
+          :l[0]==='papier'?'background:linear-gradient(90deg,#f7f6f2 0 56%,#2f6b56 56% 62%,#e7e4dc 62%)'
+          :l[0]==='dossier'?'background:linear-gradient(90deg,#17181a 0 56%,#d9bd72 56% 62%,#0c0d0e 62%)':''}"></div>
         <div><b>${l[1]}</b><div class="meta" style="margin-top:3px;line-height:1.4">${l[2]}</div></div></div>`).join('')}
     </div>
     <div class="card"><h3>Mobilansicht</h3><p class="hint">Was soll unten in der Leiste auf dem Handy stehen? „Mein Tag“ und „Menü“ sind immer da – im Menü findest du alle Seiten. Du kannst bis zu 3 weitere wählen.</p>
