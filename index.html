@@ -329,7 +329,7 @@ body.t-verbindlich .g-del{border-radius:4px}
 .toast.show{opacity:.94}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 label.l{display:block;font-size:13px;font-weight:500;margin-bottom:6px}
-.proud{background:linear-gradient(135deg,var(--accent-soft),var(--ink) 70%)}
+.proud{background:linear-gradient(135deg,var(--accent-soft),transparent 58%),var(--panel);border:1px solid var(--line)}
 .wins{display:flex;flex-wrap:wrap;gap:8px}
 .win-chip{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px}
 .warn{border-color:var(--accent);background:var(--accent-soft)}
@@ -386,15 +386,6 @@ details.more[open] summary{margin-bottom:20px}
 .sheet-bg{position:fixed;inset:0;background:rgba(20,16,12,.45);z-index:40;display:flex;align-items:flex-end;justify-content:center;padding:16px}
 .sheet{width:100%;max-width:620px;margin-bottom:auto;margin-top:auto}
 /* Layouts */
-body.t-ruhig .hero{height:110px}
-body.t-ruhig .hero-txt{color:var(--ink);text-shadow:none}
-body.t-ruhig .quote{border-left-color:var(--muted)}
-body.t-ruhig .proud{background:var(--panel)}
-body.t-dunkel{--bg:#101c22!important;--panel:#182a31!important;--panel-2:#142129!important;--line:#223a42!important;--side:#0c161b}
-body.t-dunkel input,body.t-dunkel textarea,body.t-dunkel select{background:var(--panel-2)!important;color:var(--muted)}
-body.t-dunkel .pill,body.t-dunkel .tri,body.t-dunkel .chk,body.t-dunkel .win-chip{background:var(--panel-2)}
-body.t-dunkel .stat{background:var(--panel-2)}
-body.t-dunkel .proud{background:var(--panel)}
 .layout-opt{display:flex;gap:14px;align-items:center;padding:12px;border:1.5px solid var(--line);border-radius:14px;cursor:pointer;margin-bottom:10px}
 .layout-opt.on{border-color:var(--accent);background:var(--accent-soft)}
 .layout-opt .sw{width:64px;height:42px;border-radius:9px;flex-shrink:0;overflow:hidden;position:relative}
@@ -522,7 +513,6 @@ body.t-verbindlich .card,body.t-verbindlich .kpi{border-radius:6px;box-shadow:no
 body.t-verbindlich .btn{border-radius:4px;letter-spacing:.01em}
 body.t-verbindlich .pill{border-radius:4px}
 body.t-verbindlich .nav-btn{border-radius:4px}
-body.t-verbindlich .proud{background:var(--panel)}
 body.t-verbindlich .tag{border-radius:3px;background:transparent;border:1px solid var(--accent);text-transform:uppercase;letter-spacing:.06em;font-size:10px}
 body.t-verbindlich .card h3{font-size:18px}
 body.t-verbindlich .hero{height:auto;background:transparent;box-shadow:none;border-radius:0;overflow:visible;padding:4px 0 20px;border-bottom:1px solid var(--line)}
