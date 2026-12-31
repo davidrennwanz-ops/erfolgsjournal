@@ -476,10 +476,9 @@ body.t-dossier[class]{
 /* Haarlinien statt Flächen */
 body.t-dossier .card,body.t-dossier .zc,body.t-dossier .kpi{border:1px solid var(--line)}
 body.t-dossier .card{box-shadow:var(--cardshadow)}
-/* Kleinstbeschriftungen im Laborstil */
-body.t-dossier .hero-txt .date,body.t-dossier .mission .label,body.t-dossier .kpi small,
-body.t-dossier .sh span,body.t-dossier .l,body.t-dossier .zc-lab,body.t-dossier .gt-head,
-body.t-dossier .mc-gh,body.t-dossier .acc .st{
+/* Laborschrift nur fuer echte Kurzbeschriftungen, nie fuer ganze Saetze */
+body.t-dossier .hero-txt .date,body.t-dossier .mission .label,
+body.t-dossier .gt-head,body.t-dossier .mc-gh,body.t-dossier .acc .st{
   font-family:var(--mono);text-transform:uppercase;letter-spacing:.13em;font-size:10.5px;color:var(--muted-2)}
 body.t-dossier .tag{font-family:var(--mono);text-transform:uppercase;letter-spacing:.11em;
   font-size:10px;background:transparent;border:1px solid var(--accent);border-radius:3px}
