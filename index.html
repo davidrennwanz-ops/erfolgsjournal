@@ -1161,10 +1161,6 @@ h1,h2,h3,.brand b,.gtitle,.goal-line,.sec-head .t,.fold-head .t,.lp h1,.lp h2,.l
 .ci-band .tx b{display:block;font-size:16.5px;font-weight:700}
 .ci-band .tx span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
 .ci-band .pf{flex:none;color:var(--accent)}
-.ci-band.voll{background:none;border-color:var(--line);padding:12px 18px}
-.ci-band.voll .ring{width:28px;height:28px;background:transparent;border:1.5px solid var(--ok);color:var(--ok)}
-.ci-band.voll .tx b{font-size:14.5px;font-weight:600;color:var(--muted)}
-.ci-band.voll .tx span{font-size:12.5px;color:var(--muted-2)}
 
 #ciWrap{position:fixed;inset:0;background:var(--scrim-solid);display:flex;align-items:center;justify-content:center;
   padding:18px;z-index:60;animation:ciAuf .26s ease both}
@@ -1875,14 +1871,12 @@ function ciStand(d){
   return {a,g,r,h,due,n:teile.filter(Boolean).length,von:6};
 }
 function ciBand(){
-  const d=day(), z=ciStand(d), voll=z.n===z.von;
-  const ico=voll
-    ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>'
-    : '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>';
-  const titel=voll?'Check-in erledigt':(z.n?'Check-in fortsetzen':'Tages-Check-in');
-  const unter=voll?'Alles eingetragen · nochmal durchgehen':(z.n?z.n+' von '+z.von+' beantwortet':'Eine Frage nach der anderen – dein Tag steht danach');
-  return `<button class="ci-band ${voll?'voll':''}" id="ciStart">
-    <span class="ring">${ico}</span>
+  const d=day(), z=ciStand(d);
+  if(z.n===z.von) return '';          // alles beantwortet – Band verschwindet
+  const titel=z.n?'Check-in fortsetzen':'Tages-Check-in';
+  const unter=z.n?z.n+' von '+z.von+' beantwortet':'Eine Frage nach der anderen – dein Tag steht danach';
+  return `<button class="ci-band" id="ciStart">
+    <span class="ring"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span>
     <span class="tx"><b>${titel}</b><span>${unter}</span></span>
     <span class="pf"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
   </button>`;
@@ -2258,8 +2252,8 @@ function viewTag(){
     </div>
   </section>
   ${!CONFIGURED?'<div class="banner">Testmodus: Deine Einträge liegen nur auf diesem Gerät. Für Login und Sync die Datei config.js ausfüllen (siehe Anleitung).</div>':''}
-  ${tileOn('mission')?missionCard:''}
   ${tagDate?'':ciBand()}
+  ${tileOn('mission')?missionCard:''}
   ${(()=>{const m=mcDue();if(!m||(S.monthly[m]&&S.monthly[m].done))return '';return `<div class="banner mc-banner">🗓️ <b>Zeit für deinen Monats-Check</b> – 5 Minuten für Erfolge, Selbsteinschätzung und deine wichtigste Erkenntnis. <button class="btn small" id="goMc">Jetzt starten</button></div>`})()}
   <section class="day-sec open plan bare">
     <div class="sec-body">${tilesHTML}</div>
