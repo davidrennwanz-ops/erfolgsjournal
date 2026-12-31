@@ -470,15 +470,15 @@ body.t-papier{--zbstage:#1b2a30}
 body.t-papier .gt-tip{background:var(--panel);color:var(--ink)}
 /* Dossier – tiefdunkel, Gold, Laborschrift für Kleinstbeschriftungen */
 body.t-dossier[class]{
-  --bg:#0c0d0e; --panel:#17181a; --panel-2:#111214; --ink:#f2f0ea; --muted:#9d9a92;
-  --muted-2:#767269; --faint:#56534e; --line:#26282b; --veil:#26282b; --field:#0f1011;
+  --bg:#1f1f1f; --panel:#1b1b1b; --panel-2:#171717; --ink:#f1f1ef; --muted:#9c9c99;
+  --muted-2:#807f7c; --faint:#5d5d5b; --line:#2f2f2f; --veil:#2f2f2f; --field:#161616;
   --thread:#8d8880; --accent:#d9bd72; --accent-soft:rgba(217,189,114,.12); --accent-ink:#14120c;
   --ok:#8fb79b; --slip:#cf8f84;
   --sage:#8fb79b; --ocker:#d9bd72; --rose:#cf8f84; --schiefer:#8ba0bc; --flieder:#ab9bc0; --aprikose:#dcae7e;
-  --side:#08090a; --side-ink:#f2f0ea; --r:14px;
-  --side-muted:#9d9a92; --side-faint:#5c5954; --side-hover:#141517; --side-active:#1f2124;
-  --cellline:#33363a; --sunken:rgba(0,0,0,.3); --scrim:rgba(5,6,7,.7);
-  --scrim-solid:rgba(5,6,7,.9); --scrim-ink:#f2f0ea; --track:rgba(242,240,234,.08);
+  --side:#141414; --side-ink:#f1f1ef; --r:14px;
+  --side-muted:#9c9c99; --side-faint:#5d5d5b; --side-hover:#1a1a1a; --side-active:#242424;
+  --cellline:#3a3a3a; --sunken:rgba(0,0,0,.26); --scrim:rgba(10,10,10,.7);
+  --scrim-solid:rgba(10,10,10,.9); --scrim-ink:#f1f1ef; --track:rgba(241,241,239,.08);
   --cardshadow:0 22px 50px -34px rgba(0,0,0,.9);
   --mono:ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;
 }
@@ -495,7 +495,12 @@ body.t-dossier .tag{font-family:var(--mono);text-transform:uppercase;letter-spac
 /* Das Masterziel bekommt den Goldrahmen wie die hervorgehobene Kachel in der Vorlage */
 body.t-dossier .mission{border:1px solid rgba(217,189,114,.42);border-radius:var(--r);
   box-shadow:0 0 22px -6px rgba(217,189,114,.18),var(--cardshadow)}
-body.t-dossier{--zbstage:#101113}
+body.t-dossier{--zbstage:#1a1a1a}
+/* Leicht graue Flaeche mit Verlauf: oben heller, nach unten dunkler.
+   Liegt fest hinter allem, damit der Verlauf beim Scrollen stehen bleibt. */
+body.t-dossier::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,#262626 0%,#1f1f1f 40%,#171717 100%)}
+body.t-dossier nav.side{background:linear-gradient(180deg,#191919 0%,#111111 100%)}
 body.t-dossier .mission .label{display:block;color:var(--accent)}
 /* Banner als Goldumriss, nicht als Leuchtfläche */
 body.t-dossier .banner{background:rgba(217,189,114,.055);border-color:rgba(217,189,114,.38)}
