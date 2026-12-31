@@ -2254,7 +2254,7 @@ function viewTag(){
   ${!CONFIGURED?'<div class="banner">Testmodus: Deine Einträge liegen nur auf diesem Gerät. Für Login und Sync die Datei config.js ausfüllen (siehe Anleitung).</div>':''}
   ${tagDate?'':ciBand()}
   ${tileOn('mission')?missionCard:''}
-  ${(()=>{const m=mcDue();if(!m||(S.monthly[m]&&S.monthly[m].done))return '';return `<div class="banner mc-banner">🗓️ <b>Zeit für deinen Monats-Check</b> – 5 Minuten für Erfolge, Selbsteinschätzung und deine wichtigste Erkenntnis. <button class="btn small" id="goMc">Jetzt starten</button></div>`})()}
+  ${(()=>{const m=mcDue();if(!m||(S.monthly[m]&&S.monthly[m].done))return '';return `<div class="banner mc-banner">🗓️ <b>Zeit für deinen Monats-Check</b> – ${mcSkalen()?'5 Minuten für Erfolge, Selbsteinschätzung und deine wichtigste Erkenntnis.':'Erfolge des Monats und deine wichtigste Erkenntnis.'} <button class="btn small" id="goMc">Jetzt starten</button></div>`})()}
   <section class="day-sec open plan bare">
     <div class="sec-body">${tilesHTML}</div>
   </section>
@@ -4106,6 +4106,7 @@ const MC_GROUPS=[
 let mcMonth=null;
 function mcDue(){const t=new Date(),d=t.getDate();if(d>=25)return today().slice(0,7);if(d<=5){const p=new Date(t.getFullYear(),t.getMonth()-1,1);return iso(p).slice(0,7)}return null}
 function mcGet(m){S.monthly=S.monthly||{};if(!S.monthly[m])S.monthly[m]={wins:['','',''],r:{},lesson:'',done:false};return S.monthly[m]}
+const mcSkalen=()=>S.settings.mcScales!==false;
 const mcAvg=(x,keys)=>{const v=keys.map(k=>x.r[k]).filter(Boolean);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10:null};
 function monthCheckCard(){
   const m=mcMonth||mcDue()||today().slice(0,7);const x=mcGet(m);
@@ -4115,15 +4116,15 @@ function monthCheckCard(){
   return `<div class="card mcheck" id="monthcheck">
     <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><h3>🗓️ Monats-Check · ${label}</h3>
       <select id="mcSel" style="width:auto">${[...new Set([m,...Object.keys(S.monthly||{}),today().slice(0,7)])].sort().reverse().map(k=>`<option value="${k}" ${k===m?'selected':''}>${new Date(k+'-15T12:00').toLocaleDateString('de-DE',{month:'long',year:'numeric'})}</option>`).join('')}</select></div>
-    <p class="hint">5 Minuten am Monatsende: Was hast du erreicht, wie ging es dir – und was nimmst du mit?</p>
+    <p class="hint">${mcSkalen()?'5 Minuten am Monatsende: Was hast du erreicht, wie ging es dir – und was nimmst du mit?':'Kurz am Monatsende: Was hast du erreicht – und was nimmst du mit?'}</p>
     ${bodyCompareHTML(m)}
     <label class="l">Erfolge des Monats – auf diese Meilensteine bin ich stolz:</label>
     ${x.wins.map((w,i)=>`<div class="row"><span class="num">${i+1}</span><input type="text" class="mc-win" data-i="${i}" value="${esc(w)}" placeholder="Meilenstein ${i+1}"></div>`).join('')}
-    ${MC_GROUPS.map(([g,items])=>{const a=mcAvg(x,items.map(i=>i[0]));return `<div class="mc-group"><div class="mc-gh">${g}${g!=='Lebensbereiche'&&a?` <b>Ø ${String(a).replace('.',',')}</b>`:''}</div>
+    ${!mcSkalen()?'':MC_GROUPS.map(([g,items])=>{const a=mcAvg(x,items.map(i=>i[0]));return `<div class="mc-group"><div class="mc-gh">${g}${g!=='Lebensbereiche'&&a?` <b>Ø ${String(a).replace('.',',')}</b>`:''}</div>
       ${items.map(([k,l])=>`<div class="mc-row"><span>${l}</span><div class="mc-scale">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="${x.r[k]===n?'on':''}" data-mc="${k}|${n}">${n}</button>`).join('')}</div>${prev&&prev.r[k]?`<em title="Vormonat">${prev.r[k]}</em>`:'<em></em>'}</div>`).join('')}</div>`}).join('')}
     <label class="l" style="margin-top:14px">Fortschritt – diese Erkenntnis nehme ich mit in den nächsten Monat:</label>
     <textarea id="mcLesson" placeholder="z. B. Wenn ich abends das Handy weglege, läuft der nächste Morgen deutlich besser.">${esc(x.lesson)}</textarea>
-    <div class="row" style="margin-top:12px;justify-content:space-between;flex-wrap:wrap"><span class="meta">${prev?'Kleine Zahl rechts = dein Wert im Vormonat':''}</span><button class="btn" id="mcDone">${x.done?'✓ Abgeschlossen':'Monats-Check abschließen'}</button></div>
+    <div class="row" style="margin-top:12px;justify-content:space-between;flex-wrap:wrap"><span class="meta">${prev&&mcSkalen()?'Kleine Zahl rechts = dein Wert im Vormonat':''}</span><button class="btn" id="mcDone">${x.done?'✓ Abgeschlossen':'Monats-Check abschließen'}</button></div>
   </div>`;
 }
 function bindMonthCheck(rerender){
@@ -4227,6 +4228,9 @@ function viewSettings(){
     </div>
     <div class="card"><h3>Mobilansicht</h3><p class="hint">Was soll unten in der Leiste auf dem Handy stehen? „Mein Tag“ und „Menü“ sind immer da – im Menü findest du alle Seiten. Du kannst bis zu 3 weitere wählen.</p>
         ${MOB_OPT.map(([k,l])=>{const on=mobSet().includes(k),full=mobSet().length>=4&&!on;return`<label class="mob-opt ${full?'dis':''}"><input type="checkbox" data-mob="${k}" ${on?'checked':''} ${full?'disabled':''}> ${icons[k]}<span>${l}</span></label>`}).join('')}</div>
+    <div class="card"><h3>Selbsteinschätzung im Monats-Check</h3>
+      <p class="hint">Die zwölf Skalen von 1 bis 10 – Fokus, Dankbarkeit, Finanzen und so weiter. Aus heißt: Der Monats-Check besteht nur noch aus Körpervergleich, drei Meilensteinen und deiner Erkenntnis. Schon eingetragene Werte bleiben erhalten.</p>
+      <label class="sw-row"><input type="checkbox" id="sMcScales" ${mcSkalen()?'checked':''}><span class="sw-tog"></span><span>${mcSkalen()?'Wird gezeigt':'Ausgeblendet'}</span></label></div>
     <div class="card"><h3>Bild auf der Gewohnheiten-Seite</h3>
       <p class="hint">Die Karte „Deine Woche“ mit Figur und Lebensbaum. Aus heißt: ganz weg. An heißt: da, und du kannst sie auf der Seite selbst auf- und zuklappen.</p>
       <label class="sw-row"><input type="checkbox" id="sGewBild" ${gewBildAn()?'checked':''}><span class="sw-tog"></span><span>${gewBildAn()?'Wird gezeigt':'Ausgeblendet'}</span></label></div>`,
@@ -4281,6 +4285,7 @@ function viewSettings(){
   bind('[data-tileon]',el=>{const o=S.settings.tiles||(S.settings.tiles={});
     o[el.dataset.tileon]=el.checked;markMeta();toast(el.checked?'Kachel eingeblendet.':'Kachel ausgeblendet.',1600)},'change');
   bind('#sVoice',el=>{S.settings.voice=el.checked;markMeta();renderSheet();viewSettings();toast(el.checked?'Spracheingabe aktiviert':'Spracheingabe deaktiviert',1600)},'change');
+  bind('#sMcScales',el=>{S.settings.mcScales=el.checked;markMeta();viewSettings();toast(el.checked?'Selbsteinschätzung wird wieder gezeigt':'Selbsteinschätzung ausgeblendet',1800)},'change');
   bind('#sGewBild',el=>{S.settings.gewBild=el.checked;markMeta();viewSettings();toast(el.checked?'Bild wird wieder gezeigt':'Bild ausgeblendet',1600)},'change');
   bind('[data-mob]',el=>{const cur=mobSet().slice(1);const k=el.dataset.mob;S.settings.mobNav=el.checked?[...cur,k].slice(0,3):cur.filter(x=>x!==k);markMeta();renderNav();viewSettings()},'change');
   bind('#tourAgain',startTour,'click');
