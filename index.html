@@ -272,14 +272,25 @@ body.t-verbindlich .g-del-ja,body.t-verbindlich .g-del-ab{border-radius:4px}
 .vb-brett{position:absolute;top:0;left:0;width:1240px;height:980px;transform-origin:0 0;touch-action:none}
 .vb-brett.wand{background:linear-gradient(168deg,#33332f 0%,#272724 52%,#1e1e1c 100%);
   box-shadow:inset 0 0 140px rgba(0,0,0,.5)}
-.vb-brett.kork{background:
-  radial-gradient(circle at 18% 22%,rgba(0,0,0,.14) 0 2px,transparent 3px),
-  radial-gradient(circle at 63% 47%,rgba(0,0,0,.12) 0 2px,transparent 3px),
-  radial-gradient(circle at 37% 78%,rgba(0,0,0,.13) 0 2px,transparent 3px),
-  radial-gradient(circle at 8% 61%,rgba(255,255,255,.05) 0 2px,transparent 3px),
-  linear-gradient(142deg,#7a6149 0%,#6b5640 38%,#5c4836 100%);
-  background-size:57px 57px,83px 83px,71px 71px,63px 63px,100% 100%;
-  box-shadow:inset 0 0 90px rgba(0,0,0,.42)}
+/* Kork: ein Foto einer echten Platte, nahtlos gemacht (um die halbe
+   Kante versetzt, das Kreuz in der Mitte mit weicher Maske uebermalt).
+   Darueber ein grossflaechiger Verlauf – er bricht den Eindruck, dass
+   sich dieselbe Kachel wiederholt. */
+.vb-brett.kork{
+  background:
+    radial-gradient(120% 90% at 26% 18%,rgba(255,238,210,.15),transparent 62%),
+    radial-gradient(130% 100% at 82% 86%,rgba(74,44,18,.2),transparent 58%),
+    url(img/kork.webp) 37px 91px/557px 557px repeat,
+    url(img/kork.webp) 0 0/384px 384px repeat;
+  /* Dieselbe Kachel ein zweites Mal in anderem Mass darueber, nur mit
+     ihrer Helligkeit (luminosity): die beiden Raster decken sich nie,
+     damit ist die Wiederholung gemessen nicht mehr nachweisbar, und
+     der Farbton bleibt der der Platte. */
+  background-blend-mode:normal,normal,luminosity,normal;
+  box-shadow:inset 0 0 80px rgba(74,44,18,.26)}
+/* Auf hellem Grund braucht die Grossschrift dunkle Tinte */
+.vb-brett.kork .vb-hand{color:#3b2a1a;text-shadow:0 4px 14px rgba(90,60,30,.28)}
+.vb-brett.kork .vb-schild{background:#241b12}
 .vb-brett.papierweiss{background:linear-gradient(168deg,#efece4 0%,#e6e2d8 56%,#dcd7cb 100%);
   box-shadow:inset 0 0 90px rgba(0,0,0,.09)}
 .vb-brett.papierweiss .vb-schild{background:#23231f}
