@@ -279,7 +279,9 @@ body.t-verbindlich .g-del-ja,body.t-verbindlich .g-del-ab{border-radius:4px}
 .zc-mask{position:absolute;inset:0;pointer-events:none;
   background:rgba(0,0,0,.52);-webkit-mask:radial-gradient(circle at 50% 50%,transparent 0 49.5%,#000 50%);
   mask:radial-gradient(circle at 50% 50%,transparent 0 49.5%,#000 50%)}
+.zc-stage.eckig .zc-mask{-webkit-mask:none;mask:none;background:none}
 .zc-ring{position:absolute;inset:0;pointer-events:none;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5)}
+.zc-stage.eckig .zc-ring{border-radius:26%}
 .zc-zoom{display:flex;align-items:center;gap:11px;margin:14px 0 4px}
 .zc-zoom span{font-size:12px;color:var(--muted-2);width:14px;text-align:center}
 .zc-zoom input{flex:1;accent-color:var(--accent);height:20px}
@@ -2690,7 +2692,7 @@ function cropOpen(src,cr,fertig){
   bg.innerHTML=`<div class="zc-box">
       <h3>Ausschnitt wählen</h3>
       <p class="hint">Bild verschieben, Regler für die Größe. Was im Kreis liegt, siehst du im Zielbild – kleiner als der Kreis bleibt außen schwarz.</p>
-      <div class="zc-stage" id="zcStage"><img id="zcImg" alt=""><div class="zc-mask"></div><div class="zc-ring"></div></div>
+      <div class="zc-stage${zbForm()==='rechteck'?' eckig':''}" id="zcStage"><img id="zcImg" alt=""><div class="zc-mask"></div><div class="zc-ring"></div></div>
       <div class="zc-zoom"><span>–</span><input type="range" id="zcZoom" min="${CROP_MIN*100}" max="${CROP_MAX*100}" step="1" value="${Math.round(c.z*100)}"><span>+</span></div>
       <div class="row" style="margin-top:12px;justify-content:flex-end">
         <button class="btn ghost small" id="zcAb">Abbrechen</button>
@@ -2844,7 +2846,9 @@ function viewZiele(){
       <div class="zb-seg" role="group" aria-label="Fortschritt zeigen als">
         <button data-zbm="ring">Ring</button><button data-zbm="wasser">Wasserstand</button><button data-zbm="puls">Puls</button>
       </div>
-
+      <div class="zb-seg" role="group" aria-label="Form der Blasen">
+        <button data-zbf="kreis">Kreis</button><button data-zbf="rechteck">Rechteck</button>
+      </div>
     </div>
   </div>`:''}
   ${gSheet.id&&goalById(gSheet.id)?`<div class="gdv" id="gdv"><div class="gdsheet">${goalSheetHTML()}</div></div>`:''}
@@ -2879,6 +2883,8 @@ function viewZiele(){
   bindZView();
   if(zbAn()){
     const zc=zbCfg();
+    M.querySelectorAll('[data-zbf]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.zbf===zc.form));
+      b.onclick=()=>{zc.form=b.dataset.zbf;markMeta();viewZiele()}});
     M.querySelectorAll('[data-zbm]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.zbm===zc.mode));
       b.onclick=()=>{zc.mode=b.dataset.zbm;markMeta();viewZiele()}});
     if(zbLive().length)zbBuild();
@@ -2972,10 +2978,25 @@ const ZB_AREAS=[
   {id:'freizeit', name:'Freizeit & Spaß',  hue:'#d6a97c'}
 ];
 const zbArea=id=>ZB_AREAS.find(a=>a.id===id)||ZB_AREAS[0];
+/* Form der Blasen. Ein Rechteck mit rx = halber Kante IST ein Kreis –
+   darum zeichnet alles als <rect> und nur rx entscheidet ueber die Form. */
+const zbForm=()=>zbCfg().form==='rechteck'?'rechteck':'kreis';
+const zbRx=r=>zbForm()==='rechteck'?Math.max(4,r*.26):r;
+/* Quadrat der Halbkante r um (cx,cy) auf ein <rect> schreiben */
+function zbBox(el,cx,cy,r){
+  el.setAttribute('x',cx-r);el.setAttribute('y',cy-r);
+  el.setAttribute('width',r*2);el.setAttribute('height',r*2);el.setAttribute('rx',zbRx(r));
+}
+/* Umfang der Form – fuer den Fortschrittsring */
+function zbUmfang(el,r){
+  try{const l=el.getTotalLength&&el.getTotalLength(); if(l>0)return l}catch(e){}
+  const rx=zbRx(r); return 4*(2*r-2*rx)+2*Math.PI*rx;
+}
 function zbCfg(){
   const c=S.settings.zb||(S.settings.zb={});
   if(!c.a)c.a={};
   if(!c.mode)c.mode='ring';
+  if(c.form!=='rechteck')c.form='kreis';
   const L=zbList();
   L.forEach(g=>{ if(!c.a[g.id])c.a[g.id]={on:true,ang:null,rad:1,size:1,img:null}; });
   if(c.v!==2){c.v=2;L.forEach(g=>{c.a[g.id].ang=null;c.a[g.id].rad=1;c.a[g.id].moved=false})}
@@ -3020,6 +3041,8 @@ const zbLive=()=>zbList().map(zbItem);
 let ZB={W:0,H:0,CX:0,CY:0,CORE:0,BASE:0,RX:0,RY:0,ph:0,run:false,sel:null};
 const ZBNS='http://www.w3.org/2000/svg';
 const zbMk=(t,a)=>{const n=document.createElementNS(ZBNS,t);for(const k in a)n.setAttribute(k,a[k]);return n};
+/* wie zbMk, setzt danach gleich Lage und Form */
+const zbBoxMk=(t,a,cx,cy,r)=>{const n=zbMk(t,a);zbBox(n,cx,cy,r);return n};
 function zbRad(a){
   const g=a.g||goalById(a.id);
   const k=(g&&g.master)?1.26:0.96;                    // Masterziel ist die größte Blase
@@ -3093,13 +3116,13 @@ function zbBuild(){
   gg.append(zbMk('stop',{offset:'0%','stop-color':glow,'stop-opacity':'.24'}),
             zbMk('stop',{offset:'100%','stop-color':glow,'stop-opacity':'0'}));
   defs.append(gg);
-  const cpc=zbMk('clipPath',{id:'zbcp-core'});cpc.append(zbMk('circle',{id:'zbc-core',r:1,cx:0,cy:0}));
+  const cpc=zbMk('clipPath',{id:'zbcp-core'});cpc.append(zbMk('rect',{id:'zbc-core',width:1,height:1,x:0,y:0}));
   defs.append(cpc);
   live.forEach(a=>{
     const lg=zbMk('linearGradient',{id:'zblg-'+a.id,x1:'0',y1:'0',x2:'0',y2:'1'});
     lg.append(zbMk('stop',{offset:'0%','stop-color':a.hue,'stop-opacity':'.95'}),
               zbMk('stop',{offset:'100%','stop-color':a.hue,'stop-opacity':'.6'}));
-    const cp=zbMk('clipPath',{id:'zbcp-'+a.id});cp.append(zbMk('circle',{id:'zbc-'+a.id,r:1,cx:0,cy:0}));
+    const cp=zbMk('clipPath',{id:'zbcp-'+a.id});cp.append(zbMk('rect',{id:'zbc-'+a.id,width:1,height:1,x:0,y:0}));
     defs.append(lg,cp);
   });
   sky.append(defs);
@@ -3112,16 +3135,16 @@ function zbBuild(){
   const core=zbMk('g',{class:'zb-core-hit',tabindex:'0',role:'button','aria-label':'Mitte bearbeiten'});
   core.addEventListener('click',zbCoreOpen);
   core.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();zbCoreOpen()}});
-  core.append(zbMk('circle',{cx:ZB.CX,cy:ZB.CY,r:ZB.CORE,fill:'#1d3038'}));
+  core.append(zbBoxMk('rect',{fill:'#1d3038'},ZB.CX,ZB.CY,ZB.CORE));
   if(c.core){
     const b=zbMk('g',{'clip-path':'url(#zbcp-core)'});
     b.append(zbMk('image',{href:c.core,x:ZB.CX-ZB.CORE,y:ZB.CY-ZB.CORE,width:ZB.CORE*2,height:ZB.CORE*2,
       preserveAspectRatio:'xMidYMid slice'}));
     core.append(b);
-    const q=document.getElementById('zbc-core');q.setAttribute('cx',ZB.CX);q.setAttribute('cy',ZB.CY);q.setAttribute('r',ZB.CORE);
+    zbBox(document.getElementById('zbc-core'),ZB.CX,ZB.CY,ZB.CORE);
   }
-  core.append(zbMk('circle',{cx:ZB.CX,cy:ZB.CY,r:ZB.CORE,fill:'none',stroke:'#6fa79c','stroke-width':1.4,opacity:.6}));
-  core.append(zbMk('circle',{cx:ZB.CX,cy:ZB.CY,r:ZB.CORE+5,fill:'none',stroke:'#6fa79c','stroke-width':1,opacity:.2}));
+  core.append(zbBoxMk('rect',{fill:'none',stroke:'#6fa79c','stroke-width':1.4,opacity:.6},ZB.CX,ZB.CY,ZB.CORE));
+  core.append(zbBoxMk('rect',{fill:'none',stroke:'#6fa79c','stroke-width':1,opacity:.2},ZB.CX,ZB.CY,ZB.CORE+5));
   if(!c.core){
     const t1=zbMk('text',{x:ZB.CX,y:ZB.CY-1,'text-anchor':'middle',class:'zb-core'});
     t1.textContent=zbCoreLabel();
@@ -3133,15 +3156,15 @@ function zbBuild(){
 
   live.forEach(a=>{
     const g=zbMk('g',{class:'zb-hit','data-id':a.id,tabindex:'0',role:'button'});
-    g.append(zbMk('circle',{class:'zbv',fill:'#1d3038'}));
-    g.append(zbMk('circle',{class:'zbt',fill:a.hue,opacity:(a.g&&a.g.master)?.2:.12}));
+    g.append(zbMk('rect',{class:'zbv',fill:'#1d3038'}));
+    g.append(zbMk('rect',{class:'zbt',fill:a.hue,opacity:(a.g&&a.g.master)?.2:.12}));
     const cl=zbMk('g',{'clip-path':`url(#zbcp-${a.id})`});
     if(c.a[a.id].img)cl.append(zbMk('image',{class:'zbp',href:c.a[a.id].img,preserveAspectRatio:'xMidYMid slice'}));
     cl.append(zbMk('path',{class:'zbl',fill:`url(#zblg-${a.id})`,d:''}));
     g.append(cl);
     const mst=!!(a.g&&a.g.master);
-    g.append(zbMk('circle',{class:'zb-ring',stroke:mst?ZB_GOLD:(a.area||a.hue),'stroke-width':mst?1.9:1.3,opacity:mst?.9:.45}));
-    g.append(zbMk('circle',{class:'zba',stroke:a.hue,'stroke-width':3,fill:'none','stroke-linecap':'round'}));
+    g.append(zbMk('rect',{class:'zb-ring',stroke:mst?ZB_GOLD:(a.area||a.hue),'stroke-width':mst?1.9:1.3,opacity:mst?.9:.45}));
+    g.append(zbMk('rect',{class:'zba',stroke:a.hue,'stroke-width':3,fill:'none','stroke-linecap':'round'}));
     zbLines(a.name).forEach(()=>g.append(zbMk('text',{'text-anchor':'middle',class:'zb-lab'+(mst?' gold':'')})));
     g.append(zbMk('text',{'text-anchor':'middle',class:'zb-sub'}));
     sky.append(g);
@@ -3158,12 +3181,11 @@ function zbPaint(a,t){
   const c=zbCfg(),cfg=c.a[a.id],p=zbPos(a),pr=zbProgress(a.id),br=zbRad(a);
   const beat=(c.mode==='wasser')?0:Math.sin(t*.9)*br*.035*(.35+pr);
   const r=br+beat;
-  g.querySelectorAll('circle').forEach(x=>{x.setAttribute('cx',p.x);x.setAttribute('cy',p.y)});
-  g.querySelector('.zbv').setAttribute('r',r);
-  g.querySelector('.zbt').setAttribute('r',r);
-  g.querySelector('.zb-ring').setAttribute('r',r);
+  zbBox(g.querySelector('.zbv'),p.x,p.y,r);
+  zbBox(g.querySelector('.zbt'),p.x,p.y,r);
+  zbBox(g.querySelector('.zb-ring'),p.x,p.y,r);
   const cp=document.getElementById('zbc-'+a.id);
-  if(cp){cp.setAttribute('cx',p.x);cp.setAttribute('cy',p.y);cp.setAttribute('r',r)}
+  if(cp)zbBox(cp,p.x,p.y,r);
   const ph=g.querySelector('.zbp');
   if(ph){ph.setAttribute('x',p.x-r);ph.setAttribute('y',p.y-r);ph.setAttribute('width',r*2);ph.setAttribute('height',r*2)}
   const lq=g.querySelector('.zbl'),ar=g.querySelector('.zba'),ti=g.querySelector('.zbt');
@@ -3178,10 +3200,13 @@ function zbPaint(a,t){
     lq.setAttribute('d','');
     ti.setAttribute('opacity',cfg.img?0:(c.mode==='puls'?.14+pr*.5:.12+pr*.22));
     if(c.mode==='ring'){
-      const R=r+7,C=2*Math.PI*R;
-      ar.setAttribute('r',R);
+      const R=r+7;
+      zbBox(ar,p.x,p.y,R);
+      const C=zbUmfang(ar,R);
       ar.setAttribute('stroke-dasharray',`${(pr*C).toFixed(1)} ${C.toFixed(1)}`);
-      ar.setAttribute('transform',`rotate(-90 ${p.x} ${p.y})`);
+      /* Kreis startet rechts, darum drehen; das Rechteck startet schon oben */
+      if(zbForm()==='kreis')ar.setAttribute('transform',`rotate(-90 ${p.x} ${p.y})`);
+      else ar.removeAttribute('transform');
       ar.setAttribute('opacity',.9);
     }else ar.setAttribute('opacity',0);
   }
@@ -3192,7 +3217,7 @@ function zbPaint(a,t){
   if(last)last.textContent=Math.round(pr*100)+' %';
   g.setAttribute('aria-label',`${a.name}, ${Math.round(pr*100)} Prozent`);
   const hd=sky.querySelector(`.zb-grip[data-id="${a.id}"]`);
-  if(hd){const k=Math.SQRT1_2;hd.setAttribute('cx',p.x+r*k);hd.setAttribute('cy',p.y+r*k)}
+  if(hd){const k=zbForm()==='rechteck'?.92:Math.SQRT1_2;hd.setAttribute('cx',p.x+r*k);hd.setAttribute('cy',p.y+r*k)}
   const tp=sky.querySelector(`path.zbthread[data-id="${a.id}"]`);
   if(tp){
     const dx=p.x-ZB.CX,dy=p.y-ZB.CY,len=Math.hypot(dx,dy)||1;
