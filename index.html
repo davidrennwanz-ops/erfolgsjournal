@@ -1423,6 +1423,8 @@ function normalize(s){
   s.habitsArch=Array.isArray(s.habitsArch)?s.habitsArch:[];
   s.distractions=s.distractions||DISTR_SEED.map(x=>[...x]);
   s.monthly=s.monthly||{};
+  s.vision=s.vision||{};
+  if(!Array.isArray(s.vision.items))s.vision.items=[];
   if(!s.settings||!s.settings.distrOrder1){const L=s.distractions,ai=L.findIndex(x=>x[0]==='alk'),ci=L.findIndex(x=>x[0]==='couch');if(ai>-1&&ci>-1&&ai<ci){const [x]=L.splice(ai,1);L.splice(L.findIndex(y=>y[0]==='couch')+1,0,x)}s.settings=s.settings||{};s.settings.distrOrder1=true}
   s.settings=Object.assign({layout:'verbindlich',evening:17},s.settings||{});
   if((s.settings.v||0)<2){s.settings.layout='verbindlich'}
@@ -1536,12 +1538,17 @@ async function pushOn(){
 async function pushState(){try{if(!('serviceWorker' in navigator)||!('PushManager' in window))return 'na';if(Notification.permission==='denied')return 'denied';const reg=await navigator.serviceWorker.getRegistration();const sub=reg&&await reg.pushManager.getSubscription();return sub?'on':'off'}catch(e){return 'off'}}
 function markDay(d=today()){dirty.add('d-'+d);schedule();notifySync()}
 function markMeta(){dirty.add('meta');schedule();notifySync()}
+/* Das Board bekommt einen eigenen Schluessel: es traegt Bilder, und
+   die sollen nicht bei jeder Zielaenderung mitgeschickt werden. */
+function markVision(){dirty.add('vision');schedule();notifySync()}
 function schedule(){
   try{localStorage.setItem(LKEY,JSON.stringify(S))}catch(e){}
   if(cloud)setSave('saving');
   clearTimeout(saveT);saveT=setTimeout(()=>{dirty.forEach(k=>queue(k));dirty.clear();if(!cloud)renderSave()},600);
 }
-function queue(k){if(!cloud)return;pend[k]=JSON.parse(JSON.stringify(k==='meta'?metaObj():S.days[k.slice(2)]||{}));flush(k)}
+function queue(k){if(!cloud)return;
+  const daten = k==='meta' ? metaObj() : k==='vision' ? (S.vision||{}) : (S.days[k.slice(2)]||{});
+  pend[k]=JSON.parse(JSON.stringify(daten));flush(k)}
 async function flush(k){
   if(inflight[k]||!(k in pend))return;
   const data=pend[k];delete pend[k];inflight[k]=true;
@@ -1574,15 +1581,23 @@ async function initCloud(){
       S=normalize(seed());cloud=true;queue('meta');
       setSync();render();setSave('ok');setTimeout(startTour,400);return;
     }
-    const n={name:'',goals:[],habits:[],values:[],days:{}},plain=[];
+    const n={name:'',goals:[],habits:[],values:[],days:{},vision:{}},plain=[];
     for(const r of rows){
       let v=r.data;
       if(v&&v.enc){try{v=await decObj(v)}catch(e){await keyClear();CK=null;showUnlock(session.user.email,'Das Passwort passt nicht zu deinen Daten.');return}}
       else plain.push(r.key);
-      if(r.key==='meta')Object.assign(n,v);else if(r.key.startsWith('d-'))n.days[r.key.slice(2)]=v;
+      if(r.key==='meta')Object.assign(n,v);
+      else if(r.key==='vision')n.vision=v;
+      else if(r.key.startsWith('d-'))n.days[r.key.slice(2)]=v;
     }
     if(n.settings&&n.settings.tutorialDone===undefined)n.settings.tutorialDone=true; // bestehende Konten: keine Auto-Tour
+    /* Die erste Fassung des Vision Boards speicherte nur auf dem Geraet.
+       Liegt in der Wolke noch keins, das lokale uebernehmen und hochladen. */
+    const vbLokal=(S&&S.vision&&(S.vision.items||[]).length)?S.vision:null;
+    const vbNeuAnlegen=vbLokal&&!rows.some(r=>r.key==='vision');
+    if(vbNeuAnlegen)n.vision=vbLokal;
     S=normalize(n);cloud=true;
+    if(vbNeuAnlegen)queue('vision');
     try{localStorage.setItem(LKEY,JSON.stringify(S))}catch(e){}
     plain.forEach(k=>queue(k)); // alte, unverschlüsselte Einträge jetzt verschlüsselt speichern
     setSync();render();setSave('ok');notifySync();
@@ -3200,7 +3215,7 @@ function vbStueck(it){
     </div>`;
   if(it.art==='hand')el.querySelector('.inn').style.transformOrigin='50% 50%';
   el.querySelectorAll('[contenteditable]').forEach(t=>{
-    t.addEventListener('input',()=>{it.txt=t.textContent;markMeta()});
+    t.addEventListener('input',()=>{it.txt=t.textContent;markVision()});
     t.addEventListener('blur',()=>t.removeAttribute('data-schreibt'));
   });
   return el;
@@ -3243,7 +3258,7 @@ function vbNeu(art){
     if(!belegt.some(b=>Math.abs(b[0]-k[0])<214&&Math.abs(b[1]-k[1])<280)){p=k;break}
   }
   it.x=Math.min(p[0],VB_W-230); it.y=Math.min(p[1],VB_H-280);
-  v.items.push(it); markMeta();
+  v.items.push(it); markVision();
   if(art==='foto')return it;
   vbBuild(); return it;
 }
@@ -3260,7 +3275,7 @@ function vbBildWaehlen(){
            mit Herauszoomen, falls das ganze Bild hinein soll. */
         cropOpen(src,null,(bild,crop)=>{
           const it=vbNeu('foto'); it.src=src; it.img=bild; it.crop=crop;
-          markMeta(); vbBuild();
+          markVision(); vbBuild();
           toast('Bild aufs Board gelegt. Tippe auf die Zeile darunter, um es zu beschriften.',3200);
         },'quadrat')};
       im.onerror=()=>toast('Dieses Bild konnte nicht gelesen werden.',2400);
@@ -3284,7 +3299,7 @@ function vbBind(){
     if(b.dataset.vbneu==='foto')vbBildWaehlen(); else vbNeu(b.dataset.vbneu);
   });
   const gerade=M.querySelector('#vbGerade');
-  if(gerade)gerade.onclick=()=>{v.items.forEach(i=>i.dreh=0);markMeta();vbBuild();
+  if(gerade)gerade.onclick=()=>{v.items.forEach(i=>i.dreh=0);markVision();vbBuild();
     toast('Alles gerade gerückt.',1600)};
   const ordnen=M.querySelector('#vbOrdnen');
   if(ordnen)ordnen.onclick=()=>{
@@ -3295,11 +3310,11 @@ function vbBind(){
       it.x=Math.min(it.x,VB_W-230); it.y=Math.min(it.y,VB_H-280);
       it.dreh=+(Math.random()*8-4).toFixed(2); it.mitte=false;
     });
-    markMeta(); vbBuild(); toast('Aufgeräumt. Jedes Stück lässt sich weiter frei schieben.',2600);
+    markVision(); vbBuild(); toast('Aufgeräumt. Jedes Stück lässt sich weiter frei schieben.',2600);
   };
   M.querySelectorAll('[data-vbg]').forEach(b=>{
     b.setAttribute('aria-pressed',String(b.dataset.vbg===v.grund));
-    b.onclick=()=>{v.grund=b.dataset.vbg;markMeta();vbBuild();vbBind()};
+    b.onclick=()=>{v.grund=b.dataset.vbg;markVision();vbBuild();vbBind()};
   });
 
   if(!erst)return;
@@ -3310,15 +3325,15 @@ function vbBind(){
       it.fertig=!it.fertig;
       if(it.fertig&&!it.datum)it.datum=vbHeute();
       const d=el.querySelector('.vb-stempel span'); if(d)d.textContent=it.datum||'';
-      el.classList.toggle('fertig',it.fertig); b.classList.toggle('j',it.fertig); markMeta();
+      el.classList.toggle('fertig',it.fertig); b.classList.toggle('j',it.fertig); markVision();
     } else if(b.dataset.vbw==='crop'){
       /* Ohne Quelle (aeltere Bilder) dient das schon zugeschnittene als Vorlage */
       cropOpen(it.src||it.img, it.src?it.crop:null, (bild,crop)=>{
         it.img=bild; if(it.src)it.crop=crop; else {it.src=it.img;it.crop=CROP0()}
-        markMeta(); vbBuild();
+        markVision(); vbBuild();
       },'quadrat');
     } else if(b.dataset.vbw==='weg'){
-      v.items=v.items.filter(x=>x!==it); markMeta(); vbBuild(); vbBind();
+      v.items=v.items.filter(x=>x!==it); markVision(); vbBuild(); vbBind();
     }
   });
 
@@ -3355,7 +3370,7 @@ function vbBind(){
   });
   const lass=e=>{
     if(!zieht)return;
-    zieht.classList.remove('fasst'); zieht=null; markMeta();
+    zieht.classList.remove('fasst'); zieht=null; markVision();
     /* kaum bewegt und auf Text gelandet: das war ein Tippen, also schreiben */
     if(tippZiel&&e&&Math.abs(e.clientX-tippX)<5&&Math.abs(e.clientY-tippY)<5){
       const t=tippZiel; t.setAttribute('data-schreibt','1'); t.focus();
@@ -3389,7 +3404,7 @@ function vbBind(){
     const b=Math.round(Math.max(110,Math.min(460,grB+(e.clientX-grX)/vbK())));
     grZiel.style.width=b+'px'; it.b=b;
   });
-  const grAus=()=>{if(grZiel){grZiel.classList.remove('aktiv');grZiel=null;markMeta()}};
+  const grAus=()=>{if(grZiel){grZiel.classList.remove('aktiv');grZiel=null;markVision()}};
   brett.addEventListener('pointerup',grAus); brett.addEventListener('pointercancel',grAus);
 
   /* ---- Neigen ---- */
@@ -3417,13 +3432,13 @@ function vbBind(){
     const el=e.target.closest('.vb-st'); if(!el)return;
     const txt=e.target.closest('[contenteditable]');
     if(txt&&txt.hasAttribute('data-schreibt'))return;   /* im Schreiben: Wort markieren lassen */
-    el.dataset.dreh=0; vbMale(el); const it=hol(el); if(it){it.dreh=0;markMeta()}
+    el.dataset.dreh=0; vbMale(el); const it=hol(el); if(it){it.dreh=0;markVision()}
   });
 }
 /* Fenster-Zuhoerer: genau einmal, nicht bei jedem Zeichnen neu */
 const vbDreh={el:null,zu:null};
 addEventListener('pointermove',e=>{vbDreh.el&&vbDreh.zu&&vbDreh.zu(e)});
-const vbDrehAus=()=>{if(vbDreh.el){vbDreh.el.classList.remove('aktiv');vbDreh.el=null;markMeta()}};
+const vbDrehAus=()=>{if(vbDreh.el){vbDreh.el.classList.remove('aktiv');vbDreh.el=null;markVision()}};
 addEventListener('pointerup',vbDrehAus); addEventListener('pointercancel',vbDrehAus);
 addEventListener('resize',vbPass);
 
