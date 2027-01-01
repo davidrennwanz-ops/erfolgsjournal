@@ -243,9 +243,10 @@ body.t-verbindlich .g-del{border-radius:4px}
 .zc-add:hover{transform:none;border-color:var(--muted-2)}
 .zc-add::before{display:none}
 /* Schublade */
-.gdv{position:fixed;inset:0;background:var(--scrim);backdrop-filter:blur(2px);z-index:120}
-.gdsheet{position:absolute;right:0;top:0;bottom:0;width:min(460px,100%);background:var(--panel);border-left:1px solid var(--line);overflow:auto;padding:22px 22px 44px}
-@media(max-width:700px){.gdsheet{top:6vh;left:0;width:100%;border-radius:18px 18px 0 0;border-left:0;border-top:1px solid var(--line)}}
+.gdv{position:fixed;inset:0;background:var(--scrim);backdrop-filter:blur(2px);z-index:120;display:flex;align-items:center;justify-content:center;padding:26px}
+.gdsheet{position:relative;width:min(560px,100%);max-height:min(880px,92vh);background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 26px 70px rgba(0,0,0,.45);overflow:auto;overscroll-behavior:contain;padding:22px 22px 30px}
+@media(max-width:700px){.gdv{padding:0;align-items:flex-end}
+  .gdsheet{width:100%;max-width:none;max-height:94vh;border-radius:18px 18px 0 0;border-left:0;border-right:0;border-bottom:0;padding-bottom:calc(30px + env(safe-area-inset-bottom))}}
 .gd-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .gd-t{margin:4px 0 0;font-size:21px;font-family:Faustina,Georgia,serif;font-weight:500;line-height:1.25}
 .gd-x{all:unset;cursor:pointer;font-size:26px;color:var(--muted);line-height:1;padding:0 4px}
@@ -2690,6 +2691,8 @@ function zieleHead(extra){
     <label class="tgl"><input type="checkbox" id="zbOn" ${zbAn()?'checked':''}><span class="sw"></span>Zielbild</label>${extra||''}</div>`;
 }
 function viewZiele(){
+  const alt=document.getElementById('gdv');
+  const gdScroll=alt?(alt.querySelector('.gdsheet')||{}).scrollTop:null;
   const m=masterGoal(),opt=S.goals.filter(g=>g!==m);
   M.innerHTML=`
   ${zieleHead('<button class="edit-btn" id="gNew">＋ Neues Ziel</button>')}
@@ -2737,6 +2740,7 @@ function viewZiele(){
        <button class="wact" data-gst="${g.id}|aktiv">zurückholen</button></div>`).join('')}`,false):''}`})()}
   ${fold('ziele:zeitplan','Zeitplan',(()=>{const G=aktiveZiele().filter(g=>g.start&&g.deadline);if(!G.length)return 'noch keine Zeiträume';const a=G.map(g=>g.start).sort()[0],b=G.map(g=>g.deadline).sort().slice(-1)[0];return monLabel(a.slice(0,7))+' – '+monLabel(b.slice(0,7))})(),goalTimeline(),true,'Alle Ziele auf einer Achse · die Linie ist heute')}
 `;
+  if(gdScroll){const neu=document.querySelector('#gdv .gdsheet'); if(neu)neu.scrollTop=gdScroll}
   bindZView();
   if(zbAn()){
     const zc=zbCfg();
