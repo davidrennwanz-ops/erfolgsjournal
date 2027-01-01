@@ -574,7 +574,7 @@ body.t-verbindlich .thread::before{content:"";position:absolute;left:10px;top:28
 body.t-verbindlich .thread>.card{position:relative}
 /* ---- Zielbild ---- */
 .zb-stage{background:var(--zbstage,#15242b);border-radius:var(--r);position:relative;overflow:hidden;
-  height:min(62vh,540px);touch-action:none}
+  height:min(calc(62vh*var(--zbgr,1)),calc(540px*var(--zbgr,1)));touch-action:none}
 .zb-stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .zb-hit{cursor:grab}
 .zb-hit:active{cursor:grabbing}
@@ -590,6 +590,9 @@ body.t-verbindlich .thread>.card{position:relative}
 .zb-core{font-family:Faustina,Georgia,serif;font-size:16px;font-weight:600;fill:#edf4f2;pointer-events:none}
 .zb-coresub{font:500 10px/1 Inter,sans-serif;fill:#7d9c9c;pointer-events:none}
 .zb-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.zb-gr{display:flex;align-items:center;gap:8px;background:var(--line);border-radius:999px;padding:3px 13px 3px 12px}
+.zb-gr span{color:var(--muted);font:500 12px/1 Inter,sans-serif;white-space:nowrap}
+.zb-gr input{width:108px;height:18px;accent-color:var(--accent);cursor:pointer}
 .zb-seg{display:flex;gap:2px;background:var(--line);border-radius:999px;padding:3px}
 .zb-seg button{border:0;background:none;cursor:pointer;color:var(--muted);font:500 12px/1 Inter,sans-serif;
   padding:7px 11px;border-radius:999px}
@@ -2849,6 +2852,8 @@ function viewZiele(){
       <div class="zb-seg" role="group" aria-label="Form der Blasen">
         <button data-zbf="kreis">Kreis</button><button data-zbf="rechteck">Rechteck</button>
       </div>
+      <label class="zb-gr" title="Größe der Blasen"><span>Größe</span>
+        <input type="range" id="zbGr" min="${ZB_GR_MIN*100}" max="${ZB_GR_MAX*100}" step="1" value="${Math.round((zbCfg().gr||1)*100)}" aria-label="Größe der Blasen"></label>
     </div>
   </div>`:''}
   ${gSheet.id&&goalById(gSheet.id)?`<div class="gdv" id="gdv"><div class="gdsheet">${goalSheetHTML()}</div></div>`:''}
@@ -2883,6 +2888,9 @@ function viewZiele(){
   bindZView();
   if(zbAn()){
     const zc=zbCfg();
+    const gr=M.querySelector('#zbGr');
+    if(gr){gr.addEventListener('input',()=>{zc.gr=+gr.value/100;zbGrSet();zbBuild()});
+           gr.addEventListener('change',()=>{zc.gr=+gr.value/100;markMeta()})}
     M.querySelectorAll('[data-zbf]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.zbf===zc.form));
       b.onclick=()=>{zc.form=b.dataset.zbf;markMeta();viewZiele()}});
     M.querySelectorAll('[data-zbm]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.zbm===zc.mode));
@@ -2980,6 +2988,7 @@ const ZB_AREAS=[
 const zbArea=id=>ZB_AREAS.find(a=>a.id===id)||ZB_AREAS[0];
 /* Form der Blasen. Ein Rechteck mit rx = halber Kante IST ein Kreis –
    darum zeichnet alles als <rect> und nur rx entscheidet ueber die Form. */
+const ZB_GR_MIN=.6, ZB_GR_MAX=1.8;
 const zbForm=()=>zbCfg().form==='rechteck'?'rechteck':'kreis';
 const zbRx=r=>zbForm()==='rechteck'?Math.max(4,r*.26):r;
 /* Quadrat der Halbkante r um (cx,cy) auf ein <rect> schreiben */
@@ -2997,6 +3006,7 @@ function zbCfg(){
   if(!c.a)c.a={};
   if(!c.mode)c.mode='ring';
   if(c.form!=='rechteck')c.form='kreis';
+  c.gr=Math.min(ZB_GR_MAX,Math.max(ZB_GR_MIN,+c.gr||1));
   const L=zbList();
   L.forEach(g=>{ if(!c.a[g.id])c.a[g.id]={on:true,ang:null,rad:1,size:1,img:null}; });
   if(c.v!==2){c.v=2;L.forEach(g=>{c.a[g.id].ang=null;c.a[g.id].rad=1;c.a[g.id].moved=false})}
@@ -3095,15 +3105,28 @@ function zbFullscreen(on){
   requestAnimationFrame(()=>{zbBuild()});
 }
 function zbEsc(e){if(e.key==='Escape')zbFullscreen(false)}
+function zbGrSet(){const g=zbCfg().gr||1;
+  document.documentElement.style.setProperty('--zbgr',(.78+g*.22).toFixed(3))}
 function zbBuild(){
   const sky=document.getElementById('zbSky'),stage=document.getElementById('zbStage');
   if(!sky||!stage)return;
+  zbGrSet();
   const r=stage.getBoundingClientRect();
   ZB.W=r.width;ZB.H=r.height;ZB.CX=ZB.W/2;ZB.CY=ZB.H/2;
   const m=Math.min(ZB.W,ZB.H);
-  ZB.CORE=Math.max(24,Math.min(m*.085,48));
-  ZB.BASE=Math.max(21,Math.min(m*.076,44));
-  const rawX=ZB.W/2-ZB.BASE-14, rawY=ZB.H/2-ZB.BASE-40, fl=ZB.CORE+ZB.BASE*1.45;
+  /* Regler unter dem Bild – nach oben durch die Flaeche begrenzt,
+     damit die Blasen nicht aus dem Bild laufen. Auf grossen Schirmen
+     und im Vollbild reicht der Regler entsprechend weiter. */
+  const core0=Math.max(24,Math.min(m*.085,48)), base0=Math.max(21,Math.min(m*.076,44));
+  /* Halbe Hoehe muss tragen: Mitte + zwei Blasenradien + zweimal die
+     Beschriftung darunter (zwei Zeilen Titel plus Prozent, rund 52 px) */
+  const platz=core0+base0*3.02, grMax=Math.min((ZB.H/2-104)/platz,(ZB.W/2-16)/platz);
+  const gr=Math.max(.5,Math.min(zbCfg().gr||1,grMax));
+  ZB.CORE=core0*gr;
+  ZB.BASE=base0*gr;
+  /* fl: kleinster Abstand der Blasen zur Mitte – der Titel unter der
+     obersten Blase darf der Mitte nicht ins Gehege kommen */
+  const rawX=ZB.W/2-ZB.BASE-14, rawY=ZB.H/2-ZB.BASE-40, fl=ZB.CORE+ZB.BASE*1.51+52;
   ZB.RX=Math.max(fl,Math.min(rawX,rawY*1.4));
   ZB.RY=Math.max(fl,Math.min(rawY,ZB.RX*1.5));
   sky.setAttribute('viewBox',`0 0 ${ZB.W} ${ZB.H}`);
