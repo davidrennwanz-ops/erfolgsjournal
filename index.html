@@ -1249,6 +1249,7 @@ h1,h2,h3,.brand b,.gtitle,.goal-line,.sec-head .t,.fold-head .t,.lp h1,.lp h2,.l
 .ci-hp.aus .zg{color:var(--slip)}
 .ci-bil{display:grid;grid-template-columns:1fr 1fr;gap:11px 18px;margin:2px 0 0}
 .ci-bz{display:flex;align-items:flex-start;gap:10px;min-width:0}
+.ci-bz .tx{min-width:0}   /* ohne das greift die Ellipse nicht und der Text laeuft in die Nachbarspalte */
 .ci-bz .kst{flex:none;width:20px;height:20px;border-radius:5px;border:1.8px solid var(--faint);position:relative;margin-top:1px}
 .ci-bz.ok .kst{background:var(--accent);border-color:var(--accent)}
 .ci-bz.ok .kst::after{content:'';position:absolute;left:6px;top:2px;width:5px;height:10px;
@@ -1257,6 +1258,10 @@ h1,h2,h3,.brand b,.gtitle,.goal-line,.sec-head .t,.fold-head .t,.lp h1,.lp h2,.l
 .ci-bz:not(.ok) b{color:var(--muted-2)}
 .ci-bz .w{display:block;font-size:12.5px;color:var(--muted-2);margin-top:1px;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ci-merk{margin-top:18px;padding:13px 15px;border:1px solid var(--line);border-radius:11px;background:var(--panel-2)}
+.ci-merk b{display:block;font-weight:600;font-size:13px;color:var(--ink);margin-bottom:4px}
+.ci-merk span{display:block;font-size:13px;color:var(--muted);line-height:1.5}
+.ci-merk i{display:block;font-style:normal;font-size:12px;color:var(--muted-2);margin-top:5px}
 .ci-fuss{padding:13px 22px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;
   border-top:1px solid var(--line);flex:none}
 .ci-ueb{all:unset;cursor:pointer;font-size:13px;color:var(--muted-2);text-decoration:underline;text-underline-offset:3px}
@@ -1905,8 +1910,11 @@ const ciDueH=()=>S.habits.filter(h=>isDue(h,today())&&hFreq(h)!=='weekly');
 function ciStand(d){
   const a=d.tasks.filter(t=>t.t.trim()), g=d.grat.filter(x=>x.trim()),
         r=d.relax.filter(x=>x.t.trim()), due=ciDueH(), h=due.filter(x=>d.habits[x.id]===true).length;
-  const teile=[!!d.goal.trim(),a.length>0,!due.length||h>0,g.length>0,!!d.joy.trim(),r.length>0];
-  return {a,g,r,h,due,n:teile.filter(Boolean).length,von:6};
+  /* Gewohnheiten sind keine Frage, die man beantwortet – sie erinnern nur
+     daran, was du dir vorgenommen hast. Darum zaehlen sie hier nicht mit,
+     sonst bliebe das Band auf "Mein Tag" morgens ewig stehen. */
+  const teile=[!!d.goal.trim(),a.length>0,g.length>0,!!d.joy.trim(),r.length>0];
+  return {a,g,r,h,due,n:teile.filter(Boolean).length,von:5};
 }
 function ciBand(){
   const d=day(), z=ciStand(d);
@@ -2026,13 +2034,17 @@ function ciMal(){
     const z=ciStand(d);
     const r=[[!!d.goal.trim(),'Daran arbeite ich',d.goal],
       [z.a.length>0,'Aufgaben',z.a.length+' eingetragen'],
-      [!z.due.length||z.h>0,'Gewohnheiten',z.due.length?z.h+' von '+z.due.length:'heute keine fällig'],
       [z.g.length>0,'Dankbarkeit',z.g[0]||''],
       [!!d.joy.trim(),'Vorfreude',d.joy],
       [z.r.length>0,'Erholung',(z.r[0]||{}).t||'']];
+    /* Gewohnheiten ohne Haken: sie stehen hier als Vorsatz fuer den Tag,
+       abgehakt wird im Lauf des Tages auf "Mein Tag". */
+    const merk=z.due.length?`<div class="ci-merk"><b>Das nehme ich mir heute vor</b>
+        <span>${z.due.map(x=>esc(x.name)).join(' · ')}</span>
+        ${z.h?`<i>${z.h} davon schon erledigt</i>`:''}</div>`:'';
     h=`<h2 class="ci-frage">Fertig. Mein Tag steht.</h2>
       <div class="ci-bil">${r.map(x=>`<div class="ci-bz ${x[0]?'ok':''}"><span class="kst"></span>
-        <span class="tx"><b>${x[1]}</b><span class="w">${x[0]?esc(String(x[2])):'übersprungen'}</span></span></div>`).join('')}</div>`;
+        <span class="tx"><b>${x[1]}</b><span class="w">${x[0]?esc(String(x[2])):'übersprungen'}</span></span></div>`).join('')}</div>${merk}`;
   }
   leib.innerHTML=h; leib.scrollTop=0;
   /* Eingaben schreiben sofort in den Tag */
