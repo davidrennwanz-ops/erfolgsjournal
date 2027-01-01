@@ -29,6 +29,14 @@
   --cardshadow:0 12px 30px -24px rgba(0,0,0,.4);
 }
 *{box-sizing:border-box}
+/* Scrollleisten: schmal und in den Farben des jeweiligen Layouts */
+*{scrollbar-width:thin;scrollbar-color:var(--faint) transparent}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--faint);border-radius:99px;border:3px solid transparent;background-clip:content-box;min-height:44px}
+::-webkit-scrollbar-thumb:hover{background:var(--muted-2);background-clip:content-box}
+::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
 html,body{margin:0;min-height:100%}
 body{font-family:'Hanken Grotesk',system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
 h1,h2,h3{font-family:Faustina,Georgia,serif;font-weight:600;margin:0}
@@ -198,10 +206,19 @@ button.mcell.slip{border-color:var(--rose);color:var(--rose);font-size:13px;font
 .goal-view.zu .gchev{transform:rotate(-90deg)}
 .gedit-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px;padding-top:14px;border-top:1px solid var(--line)}
 .gedit-foot>span{flex:1;min-width:10px}
-.g-del{all:unset;box-sizing:border-box;cursor:pointer;font-size:13.5px;font-weight:500;color:var(--rose);border:1px solid rgba(201,143,135,.45);border-radius:8px;padding:8px 14px}
-.g-del:hover{background:rgba(201,143,135,.14);border-color:var(--rose)}
-.g-del.arm{background:var(--rose);border-color:var(--rose);color:#17211f;font-weight:600}
-body.t-verbindlich .g-del{border-radius:4px}
+.g-del{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;
+  font-size:13.5px;font-weight:600;color:var(--rose);border:1px solid var(--rose);border-radius:8px;padding:8px 14px}
+.g-del:hover{background:var(--rose);color:var(--panel)}
+.g-del-frage{display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+  border:1px solid var(--rose);border-radius:9px;padding:7px 8px 7px 13px;background:rgba(201,143,135,.08)}
+.g-del-frage>span{font-size:13.5px;font-weight:600;color:var(--rose)}
+.g-del-ja,.g-del-ab{all:unset;box-sizing:border-box;cursor:pointer;font-size:13.5px;border-radius:6px;padding:7px 13px}
+.g-del-ja{background:var(--rose);color:var(--panel);font-weight:700}
+.g-del-ja:hover{filter:brightness(1.1)}
+.g-del-ab{color:var(--muted);border:1px solid var(--line)}
+.g-del-ab:hover{color:var(--ink);border-color:var(--muted-2)}
+body.t-verbindlich .g-del,body.t-verbindlich .g-del-frage,
+body.t-verbindlich .g-del-ja,body.t-verbindlich .g-del-ab{border-radius:4px}
 /* Zielkarten */
 .zsum{display:flex;gap:24px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:0 0 15px}
 .zsum b{display:block;font-size:19px;color:var(--ink);font-weight:600;font-family:Faustina,Georgia,serif;line-height:1.2}
@@ -243,8 +260,8 @@ body.t-verbindlich .g-del{border-radius:4px}
 .zc-add:hover{transform:none;border-color:var(--muted-2)}
 .zc-add::before{display:none}
 /* Schublade */
-.gdv{position:fixed;inset:0;background:var(--scrim);backdrop-filter:blur(2px);z-index:120;display:flex;align-items:center;justify-content:center;padding:26px}
-.gdsheet{position:relative;width:min(560px,100%);max-height:min(880px,92vh);background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 26px 70px rgba(0,0,0,.45);overflow:auto;overscroll-behavior:contain;padding:22px 22px 30px}
+.gdv{position:fixed;inset:0;background:var(--scrim);backdrop-filter:blur(2px);z-index:120;display:flex;align-items:center;justify-content:center;padding:22px}
+.gdsheet{position:relative;width:min(780px,100%);max-height:min(1040px,95vh);background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 26px 70px rgba(0,0,0,.45);overflow:auto;overscroll-behavior:contain;padding:26px 28px 34px;scrollbar-gutter:stable}
 @media(max-width:700px){.gdv{padding:0;align-items:flex-end}
   .gdsheet{width:100%;max-width:none;max-height:94vh;border-radius:18px 18px 0 0;border-left:0;border-right:0;border-bottom:0;padding-bottom:calc(30px + env(safe-area-inset-bottom))}}
 .gd-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
@@ -2602,7 +2619,13 @@ function goalForm(g,big){
     <div class="gedit-foot">
       ${!big?`<button class="btn ghost small" data-master="${g.id}">Zum Masterziel machen</button>`:''}
       <span></span>
-      <button class="g-del ${goalDelArm===g.id?'arm':''}" data-del="${g.id}">${goalDelArm===g.id?'Wirklich löschen?':'Ziel löschen'}</button>
+      ${goalDelArm===g.id
+        ? `<div class="g-del-frage"><span>Wirklich löschen?</span>
+             <button class="g-del-ab" data-delno="1">Abbrechen</button>
+             <button class="g-del-ja" data-delyes="${g.id}">Ja, löschen</button></div>`
+        : `<button class="g-del" data-del="${g.id}">
+             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+             Ziel löschen</button>`}
     </div>
   </div>`;
 }
@@ -2799,10 +2822,11 @@ function viewZiele(){
   bind('[data-master]',el=>{S.goals.forEach(g=>g.master=g.id===el.dataset.master);markMeta();toast('Neues Masterziel gesetzt.');viewZiele()},'click');
   bind('[data-scale]',el=>{S.settings.tlScale=el.dataset.scale;markMeta();viewZiele()},'click');
   bind('[data-del]',el=>{const id=el.dataset.del,g=goalById(id);if(!g)return;
-    if(goalDelArm!==id){goalDelArm=id;
-      toast(`„${g.title}“ löschen? Zum Bestätigen nochmal auf „Wirklich löschen?“ tippen.`+(g.master?' Danach hast du kein Masterziel mehr – es rückt nichts nach.':''),5000);
-      viewZiele();
-      setTimeout(()=>{if(goalDelArm===id){goalDelArm=null;if(page==='ziele')viewZiele()}},5000);return}
+    goalDelArm=id;viewZiele();
+    if(g.master)toast('Danach hast du kein Masterziel mehr – es rückt nichts nach.',4200);
+  },'click');
+  bind('[data-delno]',()=>{goalDelArm=null;viewZiele()},'click');
+  bind('[data-delyes]',el=>{const g=goalById(el.dataset.delyes);if(!g)return;
     goalDelArm=null;
     const i=S.goals.indexOf(g),snap=JSON.parse(JSON.stringify(g));
     S.goals=S.goals.filter(x=>x!==g);
