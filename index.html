@@ -3137,6 +3137,8 @@ function vbKarte(){
       <div class="zb-seg" role="group" aria-label="Untergrund">
         ${VB_GRUND.map(g=>`<button data-vbg="${g[0]}">${g[1]}</button>`).join('')}
       </div>
+      <button class="btn small ghost no-ag" id="vbGerade" hidden>Gerade rücken</button>
+      <button class="btn small ghost no-ag" id="vbOrdnen" hidden>Aufräumen</button>
     </div>
     <p class="hint" style="margin:9px 2px 0">Ziehen zum Verschieben · Text anklicken zum Beschriften · goldener Griff neigt · Haken markiert als geschafft · Doppelklick stellt gerade.</p>
   </div>`;
@@ -3196,6 +3198,9 @@ function vbBuild(){
     `<div class="vb-leer"><b>Dein Vision Board ist noch leer</b>
       <span>Lade Bilder hoch, die zeigen, wohin du willst – und schreib darunter, was du siehst. Texte und Überschriften gehen genauso.</span></div>`;
   v.items.forEach(it=>{const el=vbStueck(it);brett.appendChild(el);vbMale(el)});
+  /* Aufraeumen lohnt erst, wenn etwas da ist */
+  ['vbGerade','vbOrdnen'].forEach(id=>{const b=document.getElementById(id);
+    if(b)b.hidden=!v.items.length});
   vbPass();
   /* Stuecke, die mittig stehen sollen, erst nach dem Messen setzen */
   const mitte=()=>brett.querySelectorAll('.vb-st').forEach(el=>{
@@ -3254,6 +3259,20 @@ function vbBind(){
   M.querySelectorAll('[data-vbneu]').forEach(b=>b.onclick=()=>{
     if(b.dataset.vbneu==='foto')vbBildWaehlen(); else vbNeu(b.dataset.vbneu);
   });
+  const gerade=M.querySelector('#vbGerade');
+  if(gerade)gerade.onclick=()=>{v.items.forEach(i=>i.dreh=0);markMeta();vbBuild();
+    toast('Alles gerade gerückt.',1600)};
+  const ordnen=M.querySelector('#vbOrdnen');
+  if(ordnen)ordnen.onclick=()=>{
+    /* In Reihen legen, leichte Neigung zurueckgeben – aufgeraeumt,
+       aber nicht wie ein Raster */
+    v.items.forEach((it,i)=>{
+      it.x=56+(i%5)*232; it.y=76+Math.floor(i/5)*300;
+      it.x=Math.min(it.x,VB_W-230); it.y=Math.min(it.y,VB_H-280);
+      it.dreh=+(Math.random()*8-4).toFixed(2); it.mitte=false;
+    });
+    markMeta(); vbBuild(); toast('Aufgeräumt. Jedes Stück lässt sich weiter frei schieben.',2600);
+  };
   M.querySelectorAll('[data-vbg]').forEach(b=>{
     b.setAttribute('aria-pressed',String(b.dataset.vbg===v.grund));
     b.onclick=()=>{v.grund=b.dataset.vbg;markMeta();vbBuild();vbBind()};
