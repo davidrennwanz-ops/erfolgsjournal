@@ -1,6 +1,6 @@
 // Service Worker: Seite öffnet auch ohne Netz (zuletzt geladener Stand)
-const CACHE = 'ej-v51';
-const SHELL = ['./', 'index.html', 'config.js', 'vendor/supabase.js', 'fonts/fonts.css', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/favicon.svg', 'icons/apple-touch-icon.png', 'favicon.ico'];
+const CACHE = 'ej-v52';
+const SHELL = ['./', 'index.html', 'config.js', 'vendor/supabase.js', 'fonts/fonts.css', 'fonts/caveat-latin-wght-normal.woff2', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/favicon.svg', 'icons/apple-touch-icon.png', 'favicon.ico'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {

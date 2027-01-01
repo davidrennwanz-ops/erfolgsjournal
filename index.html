@@ -267,6 +267,73 @@ body.t-verbindlich .g-del-ja,body.t-verbindlich .g-del-ab{border-radius:4px}
 .gd-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .gd-t{margin:4px 0 0;font-size:21px;font-family:Faustina,Georgia,serif;font-weight:500;line-height:1.25}
 .gd-x{all:unset;cursor:pointer;font-size:26px;color:var(--muted);line-height:1;padding:0 4px}
+/* ---------- Vision Board ---------- */
+.vb-huelle{position:relative;width:100%;overflow:hidden;border-radius:var(--r)}
+.vb-brett{position:absolute;top:0;left:0;width:1240px;height:980px;transform-origin:0 0;touch-action:none}
+.vb-brett.wand{background:linear-gradient(168deg,#33332f 0%,#272724 52%,#1e1e1c 100%);
+  box-shadow:inset 0 0 140px rgba(0,0,0,.5)}
+.vb-brett.kork{background:
+  radial-gradient(circle at 18% 22%,rgba(0,0,0,.14) 0 2px,transparent 3px),
+  radial-gradient(circle at 63% 47%,rgba(0,0,0,.12) 0 2px,transparent 3px),
+  radial-gradient(circle at 37% 78%,rgba(0,0,0,.13) 0 2px,transparent 3px),
+  radial-gradient(circle at 8% 61%,rgba(255,255,255,.05) 0 2px,transparent 3px),
+  linear-gradient(142deg,#7a6149 0%,#6b5640 38%,#5c4836 100%);
+  background-size:57px 57px,83px 83px,71px 71px,63px 63px,100% 100%;
+  box-shadow:inset 0 0 90px rgba(0,0,0,.42)}
+.vb-brett.papierweiss{background:linear-gradient(168deg,#efece4 0%,#e6e2d8 56%,#dcd7cb 100%);
+  box-shadow:inset 0 0 90px rgba(0,0,0,.09)}
+.vb-brett.papierweiss .vb-schild{background:#23231f}
+
+.vb-st{position:absolute;cursor:grab;user-select:none;-webkit-user-select:none}
+.vb-st.fasst{cursor:grabbing;z-index:90!important}
+.vb-st .inn{position:relative;transform-origin:50% 16px}
+
+.vb-pol{background:#fbf9f4;padding:10px 10px 0;position:relative;
+  box-shadow:0 16px 28px -14px rgba(0,0,0,.8),0 2px 6px rgba(0,0,0,.45)}
+.vb-pol .bild{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#2c2c2c}
+.vb-pol .zeile{min-height:44px;display:flex;align-items:center;justify-content:center;padding:9px 6px 12px}
+.vb-pol .bu{font-family:Caveat,Faustina,cursive;font-size:22px;line-height:1.12;color:#24211c;text-align:center;
+  word-break:break-word;outline:none;min-width:26px}
+.vb-pol .bu:focus{box-shadow:0 1px 0 0 #b9ab8c;background:#fff7e2}
+.vb-pol .bu:empty::before{content:'Beschriften …';color:#b3aa9b}
+.vb-pol.satz .feld{aspect-ratio:1;display:flex;align-items:center;justify-content:center;padding:18px;background:var(--c,#3a3a3a)}
+.vb-pol.satz .feld p{margin:0;font-family:Faustina,Georgia,serif;font-size:17px;line-height:1.36;color:#fbf9f4;
+  text-align:center;outline:none}
+.vb-pol.satz .feld p:focus{background:rgba(0,0,0,.2)}
+.vb-schild{background:#17171a;color:#f3f0e8;font:700 11px/1 'Hanken Grotesk',sans-serif;letter-spacing:.17em;
+  padding:10px 15px;box-shadow:0 9px 18px -9px rgba(0,0,0,.75);white-space:nowrap;outline:none}
+.vb-hand{font-family:Caveat,Faustina,cursive;font-size:74px;line-height:.9;padding:4px 12px;white-space:nowrap;
+  color:#f6f1e4;text-shadow:0 6px 18px rgba(0,0,0,.65);outline:none}
+.vb-brett.papierweiss .vb-hand{color:#2a2620;text-shadow:0 4px 14px rgba(0,0,0,.2)}
+
+.vb-st.fertig .vb-pol .bild,.vb-st.fertig .vb-pol.satz .feld{filter:saturate(.45) brightness(.82)}
+.vb-st.fertig .vb-pol{box-shadow:0 16px 28px -14px rgba(0,0,0,.8),0 0 0 2px var(--ok),0 2px 6px rgba(0,0,0,.45)}
+.vb-stempel{position:absolute;display:none;left:50%;top:38%;transform:translate(-50%,-50%) rotate(-11deg);
+  pointer-events:none;border:3px solid var(--ok);color:var(--ok);border-radius:7px;padding:5px 14px 6px;
+  background:rgba(22,32,26,.42);text-align:center}
+.vb-st.fertig .vb-stempel{display:block}
+.vb-stempel b{display:block;font:700 19px/1 'Hanken Grotesk',sans-serif;letter-spacing:.13em}
+.vb-stempel span{display:block;font:600 9.5px/1 var(--mono,monospace);letter-spacing:.1em;margin-top:4px;opacity:.85}
+
+.vb-zwecke{position:absolute;top:-8px;left:50%;margin-left:-9px;width:18px;height:18px;pointer-events:none;
+  filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}
+.vb-wz{position:absolute;display:none;gap:6px;left:50%;transform:translateX(-50%);bottom:-15px;z-index:5}
+.vb-st:hover .vb-wz,.vb-st.aktiv .vb-wz{display:flex}
+.vb-wz button{all:unset;cursor:pointer;width:27px;height:27px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;background:#2a2a28;color:#e6e2d8;box-shadow:0 3px 9px rgba(0,0,0,.55)}
+.vb-wz button:hover{background:#3a3a36}
+.vb-wz button.j{background:var(--ok);color:#14211a}
+.vb-wz button.d{background:var(--accent);color:var(--accent-ink);cursor:grab}
+.vb-wz button.x:hover{background:#b4655c;color:#fff}
+.vb-wz svg{width:15px;height:15px}
+.vb-leer{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:9px;text-align:center;padding:30px;color:#cfc9bc;pointer-events:none}
+.vb-leer b{font-family:Faustina,Georgia,serif;font-size:21px;font-weight:600}
+.vb-leer span{font-size:13.5px;max-width:380px;line-height:1.5;color:#a8a296}
+
+/* Kopf der Zielseite */
+.zh-steuer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
 /* Ausschnitt waehlen */
 .zc-bg{position:fixed;inset:0;background:var(--scrim-solid);z-index:160;display:flex;align-items:center;justify-content:center;padding:20px}
 .zc-box{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 26px 70px rgba(0,0,0,.5);padding:20px 20px 18px}
@@ -2843,22 +2910,39 @@ function setStatus(g,st){
   else{if(g.master&&st!=='aktiv')g.master=false;g.status=st}
   markMeta();viewZiele();
 }
-const zbAn=()=>S.settings.zbOn!==false;
+/* Drei Ansichten statt des alten Ein-Aus-Schalters.
+   Alte Einstellung zbOn uebernehmen: an -> Zielbild, aus -> ohne Bild. */
+const ZIEL_ANSICHT=[['aus','Ohne Bild'],['vision','Vision Board'],['zielbild','Zielbild']];
+function zielAnsicht(){
+  const st=S.settings;
+  if(!ZIEL_ANSICHT.some(a=>a[0]===st.zielAnsicht))
+    st.zielAnsicht = st.zbOn===false ? 'aus' : 'zielbild';
+  return st.zielAnsicht;
+}
+const zbAn=()=>zielAnsicht()==='zielbild';
 function bindZView(){
-  const s=M.querySelector('#zbOn');
-  if(s)s.onchange=()=>{S.settings.zbOn=s.checked;markMeta();viewZiele()};
+  M.querySelectorAll('[data-za]').forEach(b=>b.onclick=()=>{
+    S.settings.zielAnsicht=b.dataset.za;
+    S.settings.zbOn=b.dataset.za==='zielbild';   /* alte Einstellung mitziehen */
+    markMeta(); viewZiele();
+  });
 }
 function zieleHead(extra){
+  const an=zielAnsicht();
   return `<div class="section-head"><div><h1>Meine Ziele</h1>
-    <p>Zielbild und Liste auf einer Seite. Jedes Ziel gehört zu einem Lebensbereich – daraus entstehen die Blasen.</p></div>
-    <label class="tgl"><input type="checkbox" id="zbOn" ${zbAn()?'checked':''}><span class="sw"></span>Zielbild</label>${extra||''}</div>`;
+    <p>Deine Ziele als Liste – darüber wahlweise das Zielbild oder dein Vision Board.</p></div>
+    <div class="zh-steuer">
+      <div class="zb-seg" role="group" aria-label="Ansicht">
+        ${ZIEL_ANSICHT.map(a=>`<button data-za="${a[0]}" aria-pressed="${a[0]===an}">${a[1]}</button>`).join('')}
+      </div>${extra||''}</div></div>`;
 }
 function viewZiele(){
   const alt=document.getElementById('gdv');
   const gdScroll=alt?(alt.querySelector('.gdsheet')||{}).scrollTop:null;
   const m=masterGoal(),opt=S.goals.filter(g=>g!==m);
   M.innerHTML=`
-  ${zieleHead('<button class="edit-btn" id="gNew">＋ Neues Ziel</button>')}
+  ${zieleHead('<button class="btn" id="gNew">＋ Neues Ziel</button>')}
+  ${zielAnsicht()==='vision'?vbKarte():''}
   ${zbAn()?`<div class="card" style="padding:14px;margin-bottom:16px">
     <div class="zb-stage" id="zbStage">
       <div class="zb-tools">
@@ -2922,6 +3006,7 @@ function viewZiele(){
     bind('#zbFull',()=>zbFullscreen(true),'click');
     bind('#zbHelp',zbHelpOpen,'click');
   }
+  if(zielAnsicht()==='vision'){vbBuild();vbBind()}
   bindFolds(viewZiele);
   const neuesZiel=()=>{const g={id:uid(),master:!S.goals.length,title:'',why:'',start:today(),deadline:'',progress:0,kind:'',rhythm:'gesamt',months:{},steps:[],status:'aktiv'};
     S.goals.push(g);gSheet={id:g.id,mode:'edit'};markMeta();viewZiele();
@@ -3000,6 +3085,240 @@ function idealNow(){const n=new Date(),cur=n.getHours()*60+n.getMinutes(),L=idea
 /* =========================================================
    ZIELBILD – deine Lebensbereiche um dich herum
    ========================================================= */
+/* ================= Vision Board =================
+   Eigenstaendig: eigene Bilder, eigene Texte, freie Anordnung.
+   Nichts wird aus den Zielen gezogen, nichts rechnet sich selbst
+   aus – auch den Haken "geschafft" setzt David von Hand.
+   Stueck: {id,art,x,y,b,dreh,txt,img,farbe,fertig,datum,mitte}
+   art: foto | satz | schild | hand
+   ================================================= */
+const VB_W=1240, VB_H=980;
+const VB_FARBEN=['#8ab59f','#c9a868','#c98f87','#8099b4','#a593b6','#d6a97c'];
+const VB_GRUND=[['wand','Wand'],['kork','Kork'],['papierweiss','Papier']];
+function vbCfg(){
+  const v=S.vision||(S.vision={});
+  if(!Array.isArray(v.items))v.items=[];
+  if(!VB_GRUND.some(g=>g[0]===v.grund))v.grund='wand';
+  return v;
+}
+const vbZufall=()=>VB_FARBEN[Math.floor(Math.random()*VB_FARBEN.length)];
+const vbHeute=()=>new Date().toLocaleDateString('de-DE');
+const VB_ICON={
+  haken:'<path d="M20 6 9 17l-5-5"/>',
+  dreh:'<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/>',
+  weg:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'
+};
+const vbSvg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const vbZwecke=f=>`<svg class="vb-zwecke" viewBox="0 0 24 24">
+  <ellipse cx="12" cy="9" rx="8" ry="7" fill="${f}"/>
+  <ellipse cx="9.5" cy="6.5" rx="3" ry="2.2" fill="#fff" opacity=".45"/>
+  <path d="M12 15 L12.8 23 L11.2 23 Z" fill="#cac5bc"/></svg>`;
+
+function vbKarte(){
+  const v=vbCfg();
+  return `<div class="card" style="padding:14px;margin-bottom:16px">
+    <div class="vb-huelle" id="vbHuelle"><div class="vb-brett ${v.grund}" id="vbBrett"></div></div>
+    <div class="zb-bar">
+      <button class="btn small ghost no-ag" data-vbneu="foto">＋ Bild</button>
+      <button class="btn small ghost no-ag" data-vbneu="satz">＋ Satz</button>
+      <button class="btn small ghost no-ag" data-vbneu="schild">＋ Überschrift</button>
+      <button class="btn small ghost no-ag" data-vbneu="hand">＋ Großschrift</button>
+      <div class="zb-seg" role="group" aria-label="Untergrund">
+        ${VB_GRUND.map(g=>`<button data-vbg="${g[0]}">${g[1]}</button>`).join('')}
+      </div>
+    </div>
+    <p class="hint" style="margin:9px 2px 0">Ziehen zum Verschieben · Text anklicken zum Beschriften · goldener Griff neigt · Haken markiert als geschafft · Doppelklick stellt gerade.</p>
+  </div>`;
+}
+
+/* Brett auf die Breite der Karte rechnen – die Stuecke behalten ihre Koordinaten */
+function vbPass(){
+  const h=document.getElementById('vbHuelle'); if(!h)return 1;
+  const k=Math.min(1,h.clientWidth/VB_W);
+  h.style.height=Math.round(VB_H*k)+'px';
+  const b=h.querySelector('.vb-brett');
+  if(b)b.style.transform='scale('+k+')';
+  h.dataset.k=k;
+  return k;
+}
+const vbK=()=>+(document.getElementById('vbHuelle')||{dataset:{}}).dataset.k||1;
+const vbMale=el=>{el.querySelector('.inn').style.transform=`rotate(${el.dataset.dreh}deg)`};
+
+function vbStueck(it){
+  const el=document.createElement('div');
+  el.className='vb-st'+(it.fertig?' fertig':'');
+  el.dataset.id=it.id; el.dataset.dreh=it.dreh||0;
+  el.style.left=(it.x||40)+'px'; el.style.top=(it.y||40)+'px';
+  if(it.b)el.style.width=it.b+'px';
+  const farbe=it.farbe||'#cfc8ba';
+  let kern;
+  if(it.art==='schild')     kern=`<div class="vb-schild" contenteditable="true" spellcheck="false">${esc(it.txt||'')}</div>`;
+  else if(it.art==='hand')  kern=`<div class="vb-hand" contenteditable="true" spellcheck="false">${esc(it.txt||'')}</div>`;
+  else if(it.art==='satz')  kern=`<div class="vb-pol satz"><div class="feld" style="--c:${farbe}">
+        <p contenteditable="true" spellcheck="false">${esc(it.txt||'')}</p></div><div class="zeile"></div>
+      <div class="vb-stempel"><b>GESCHAFFT</b><span>${esc(it.datum||'')}</span></div></div>`;
+  else                      kern=`<div class="vb-pol"><img class="bild" src="${it.img||''}" alt="">
+      <div class="zeile"><span class="bu" contenteditable="true" spellcheck="false">${esc(it.txt||'')}</span></div>
+      <div class="vb-stempel"><b>GESCHAFFT</b><span>${esc(it.datum||'')}</span></div></div>`;
+  /* Abhaken gibt es nur, wo es einen Sinn ergibt – eine Ueberschrift
+     kann man nicht erreichen. */
+  const hakbar=it.art==='foto'||it.art==='satz';
+  el.innerHTML=`<div class="inn">${kern}${vbZwecke(farbe)}
+    <div class="vb-wz">
+      ${hakbar?`<button class="${it.fertig?'j':''}" data-vbw="fertig" title="Geschafft">${vbSvg(VB_ICON.haken)}</button>`:''}
+      <button class="d" data-vbw="dreh" title="Neigen">${vbSvg(VB_ICON.dreh)}</button>
+      <button class="x" data-vbw="weg" title="Entfernen">${vbSvg(VB_ICON.weg)}</button>
+    </div></div>`;
+  if(it.art==='hand')el.querySelector('.inn').style.transformOrigin='50% 50%';
+  el.querySelectorAll('[contenteditable]').forEach(t=>{
+    t.addEventListener('input',()=>{it.txt=t.textContent;markMeta()});
+    t.addEventListener('pointerdown',e=>e.stopPropagation());
+  });
+  return el;
+}
+
+function vbBuild(){
+  const brett=document.getElementById('vbBrett'); if(!brett)return;
+  const v=vbCfg();
+  brett.className='vb-brett '+v.grund;
+  brett.innerHTML=v.items.length?'':
+    `<div class="vb-leer"><b>Dein Vision Board ist noch leer</b>
+      <span>Lade Bilder hoch, die zeigen, wohin du willst – und schreib darunter, was du siehst. Texte und Überschriften gehen genauso.</span></div>`;
+  v.items.forEach(it=>{const el=vbStueck(it);brett.appendChild(el);vbMale(el)});
+  vbPass();
+  /* Stuecke, die mittig stehen sollen, erst nach dem Messen setzen */
+  const mitte=()=>brett.querySelectorAll('.vb-st').forEach(el=>{
+    const it=v.items.find(x=>x.id===el.dataset.id);
+    if(!it||!it.mitte)return;
+    it.x=Math.round((VB_W-el.offsetWidth)/2); el.style.left=it.x+'px';
+  });
+  mitte();
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(mitte);
+}
+
+function vbNeu(art){
+  const v=vbCfg();
+  const it={id:uid(),art,x:0,y:0,dreh:+(Math.random()*9-4.5).toFixed(2),farbe:vbZufall()};
+  if(art==='foto'){it.b=186;it.txt=''}
+  else if(art==='satz'){it.b=182;it.txt='Mein Satz …'}
+  else if(art==='schild')it.txt='ÜBERSCHRIFT';
+  else {it.txt=String(new Date().getFullYear());it.mitte=true}
+  /* freien Platz suchen – ein Polaroid ist mit Rahmen gut 210 breit */
+  const belegt=v.items.map(x=>[x.x||0,x.y||0]);
+  let p=[56,76];
+  for(let i=0;i<40;i++){
+    const k=[56+(i%5)*232, 76+Math.floor(i/5)*300];
+    if(!belegt.some(b=>Math.abs(b[0]-k[0])<214&&Math.abs(b[1]-k[1])<280)){p=k;break}
+  }
+  it.x=Math.min(p[0],VB_W-230); it.y=Math.min(p[1],VB_H-280);
+  v.items.push(it); markMeta();
+  if(art==='foto')return it;
+  vbBuild(); return it;
+}
+
+function vbBildWaehlen(){
+  const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
+  inp.onchange=()=>{const f=inp.files&&inp.files[0];if(!f)return;
+    const fr=new FileReader();
+    fr.onload=()=>{const im=new Image();
+      im.onload=()=>{const it=vbNeu('foto');it.img=cropQuelle(im,900);markMeta();vbBuild();
+        toast('Bild aufs Board gelegt. Tippe auf die Zeile darunter, um es zu beschriften.',3200)};
+      im.onerror=()=>toast('Dieses Bild konnte nicht gelesen werden.',2400);
+      im.src=fr.result};
+    fr.onerror=()=>toast('Dieses Bild konnte nicht gelesen werden.',2400);
+    fr.readAsDataURL(f)};
+  inp.click();
+}
+
+function vbBind(){
+  const brett=document.getElementById('vbBrett'), huelle=document.getElementById('vbHuelle');
+  if(!brett||!huelle)return;
+  const v=vbCfg();
+  /* Die Knoepfe werden bei jedem Zeichnen neu gesetzt, die Zuhoerer am
+     Brett und am Fenster nur einmal – sonst haengen sie sich auf. */
+  const erst=!brett.dataset.gebunden; brett.dataset.gebunden='1';
+  const hol=el=>v.items.find(x=>x.id===el.dataset.id);
+  let oben=10;
+
+  M.querySelectorAll('[data-vbneu]').forEach(b=>b.onclick=()=>{
+    if(b.dataset.vbneu==='foto')vbBildWaehlen(); else vbNeu(b.dataset.vbneu);
+  });
+  M.querySelectorAll('[data-vbg]').forEach(b=>{
+    b.setAttribute('aria-pressed',String(b.dataset.vbg===v.grund));
+    b.onclick=()=>{v.grund=b.dataset.vbg;markMeta();vbBuild();vbBind()};
+  });
+
+  if(!erst)return;
+  brett.addEventListener('click',e=>{
+    const b=e.target.closest('[data-vbw]'); if(!b)return;
+    const el=b.closest('.vb-st'), it=hol(el); if(!it)return;
+    if(b.dataset.vbw==='fertig'){
+      it.fertig=!it.fertig;
+      if(it.fertig&&!it.datum)it.datum=vbHeute();
+      const d=el.querySelector('.vb-stempel span'); if(d)d.textContent=it.datum||'';
+      el.classList.toggle('fertig',it.fertig); b.classList.toggle('j',it.fertig); markMeta();
+    } else if(b.dataset.vbw==='weg'){
+      v.items=v.items.filter(x=>x!==it); markMeta(); vbBuild(); vbBind();
+    }
+  });
+
+  /* ---- Verschieben (in Brett-Koordinaten, das Brett ist skaliert) ---- */
+  let zieht=null,dx=0,dy=0;
+  const ort=e=>{const r=huelle.getBoundingClientRect(),k=vbK();
+    return [(e.clientX-r.left)/k,(e.clientY-r.top)/k]};
+  brett.addEventListener('pointerdown',e=>{
+    const el=e.target.closest('.vb-st');
+    if(!el||e.target.closest('.vb-wz')||e.target.closest('[contenteditable]'))return;
+    zieht=el; el.classList.add('fasst'); el.style.zIndex=++oben;
+    const [x,y]=ort(e);
+    dx=x-parseFloat(el.style.left); dy=y-parseFloat(el.style.top);
+    el.setPointerCapture(e.pointerId);
+  });
+  brett.addEventListener('pointermove',e=>{
+    if(!zieht)return;
+    const it=hol(zieht); if(!it)return;
+    const [mx,my]=ort(e), br=zieht.offsetWidth, ho=zieht.offsetHeight;
+    const x=Math.max(-br*.2,Math.min(VB_W-br*.8, mx-dx));
+    const y=Math.max(-6,     Math.min(VB_H-ho*.6,my-dy));
+    zieht.style.left=x+'px'; zieht.style.top=y+'px';
+    it.x=Math.round(x); it.y=Math.round(y); it.mitte=false;
+  });
+  const lass=()=>{if(zieht){zieht.classList.remove('fasst');zieht=null;markMeta()}};
+  brett.addEventListener('pointerup',lass); brett.addEventListener('pointercancel',lass);
+
+  /* ---- Neigen ---- */
+  let a0=0,w0=0;
+  brett.addEventListener('pointerdown',e=>{
+    const g=e.target.closest('[data-vbw="dreh"]'); if(!g)return;
+    e.stopPropagation();
+    const el=g.closest('.vb-st'); vbDreh.el=el;
+    el.classList.add('aktiv'); el.style.zIndex=++oben;
+    const r=el.getBoundingClientRect();
+    a0=Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI;
+    w0=+el.dataset.dreh; g.setPointerCapture(e.pointerId);
+  },true);
+  vbDreh.zu=e=>{
+    const el=vbDreh.el; if(!el)return;
+    const r=el.getBoundingClientRect();
+    const a=Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI;
+    let w=w0+(a-a0); if(Math.abs(w)<1.6)w=0;        /* rastet gerade ein */
+    w=Math.max(-25,Math.min(25,w));
+    el.dataset.dreh=w.toFixed(2); vbMale(el);
+    const it=hol(el); if(it)it.dreh=+w.toFixed(2);
+  };
+
+  brett.addEventListener('dblclick',e=>{
+    const el=e.target.closest('.vb-st'); if(!el||e.target.closest('[contenteditable]'))return;
+    el.dataset.dreh=0; vbMale(el); const it=hol(el); if(it){it.dreh=0;markMeta()}
+  });
+}
+/* Fenster-Zuhoerer: genau einmal, nicht bei jedem Zeichnen neu */
+const vbDreh={el:null,zu:null};
+addEventListener('pointermove',e=>{vbDreh.el&&vbDreh.zu&&vbDreh.zu(e)});
+const vbDrehAus=()=>{if(vbDreh.el){vbDreh.el.classList.remove('aktiv');vbDreh.el=null;markMeta()}};
+addEventListener('pointerup',vbDrehAus); addEventListener('pointercancel',vbDrehAus);
+addEventListener('resize',vbPass);
+
 const ZB_AREAS=[
   {id:'koerper',  name:'Körper & Geist',   hue:'#8ab59f'},
   {id:'beruf',    name:'Bildung & Beruf',  hue:'#c9a868'},
