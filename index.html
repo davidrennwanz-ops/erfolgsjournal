@@ -336,6 +336,11 @@ body.t-verbindlich .g-del-ja,body.t-verbindlich .g-del-ab{border-radius:4px}
 .vb-wz button.j{background:var(--ok);color:#14211a}
 .vb-wz button.d{background:var(--accent);color:var(--accent-ink);cursor:grab}
 .vb-wz button.x:hover{background:#b4655c;color:#fff}
+.vb-gr{position:absolute;right:-10px;bottom:-10px;width:24px;height:24px;border-radius:50%;
+  background:#2a2a28;color:#e6e2d8;display:none;align-items:center;justify-content:center;
+  cursor:nwse-resize;box-shadow:0 3px 9px rgba(0,0,0,.55);z-index:6}
+.vb-st:hover .vb-gr,.vb-st.aktiv .vb-gr{display:flex}
+.vb-gr svg{width:13px;height:13px}
 .vb-wz svg{width:15px;height:15px}
 .vb-leer{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:9px;text-align:center;padding:30px;color:#cfc9bc;pointer-events:none}
@@ -360,6 +365,8 @@ body.t-verbindlich .g-del-ja,body.t-verbindlich .g-del-ab{border-radius:4px}
 .zc-stage.eckig .zc-mask{-webkit-mask:none;mask:none;background:none}
 .zc-ring{position:absolute;inset:0;pointer-events:none;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5)}
 .zc-stage.eckig .zc-ring{border-radius:26%}
+.zc-stage.quadrat .zc-mask{display:none}
+.zc-stage.quadrat .zc-ring{border-radius:2px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}
 .zc-zoom{display:flex;align-items:center;gap:11px;margin:14px 0 4px}
 .zc-zoom span{font-size:12px;color:var(--muted-2);width:14px;text-align:center}
 .zc-zoom input{flex:1;accent-color:var(--accent);height:20px}
@@ -2778,14 +2785,19 @@ function cropRender(src,cr){
     im.src=src;
   });
 }
-function cropOpen(src,cr,fertig){
+/* form: 'kreis' | 'rechteck' | 'quadrat' – Quadrat ist das Polaroid
+   auf dem Vision Board, da bleibt die ganze Flaeche sichtbar. */
+function cropOpen(src,cr,fertig,form){
   const alt=document.getElementById('zcbg'); if(alt)alt.remove();
   const c={...CROP0(),...(cr||{})};
+  const f=form||zbForm();
   const bg=document.createElement('div'); bg.id='zcbg'; bg.className='zc-bg';
   bg.innerHTML=`<div class="zc-box">
       <h3>Ausschnitt wählen</h3>
-      <p class="hint">Bild verschieben, Regler für die Größe. Was im Kreis liegt, siehst du im Zielbild – kleiner als der Kreis bleibt außen schwarz.</p>
-      <div class="zc-stage${zbForm()==='rechteck'?' eckig':''}" id="zcStage"><img id="zcImg" alt=""><div class="zc-mask"></div><div class="zc-ring"></div></div>
+      <p class="hint">Bild verschieben, Regler für die Größe. ${f==='quadrat'
+        ?'Was im Rahmen liegt, kommt aufs Board – kleiner als der Rahmen bleibt außen schwarz.'
+        :'Was im Kreis liegt, siehst du im Zielbild – kleiner als der Kreis bleibt außen schwarz.'}</p>
+      <div class="zc-stage${f==='rechteck'?' eckig':f==='quadrat'?' quadrat':''}" id="zcStage"><img id="zcImg" alt=""><div class="zc-mask"></div><div class="zc-ring"></div></div>
       <div class="zc-zoom"><span>–</span><input type="range" id="zcZoom" min="${CROP_MIN*100}" max="${CROP_MAX*100}" step="1" value="${Math.round(c.z*100)}"><span>+</span></div>
       <div class="row" style="margin-top:12px;justify-content:flex-end">
         <button class="btn ghost small" id="zcAb">Abbrechen</button>
@@ -3117,7 +3129,9 @@ const vbHeute=()=>new Date().toLocaleDateString('de-DE');
 const VB_ICON={
   haken:'<path d="M20 6 9 17l-5-5"/>',
   dreh:'<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/>',
-  weg:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'
+  weg:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  crop:'<path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/>',
+  groesse:'<path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/>'
 };
 const vbSvg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const vbZwecke=f=>`<svg class="vb-zwecke" viewBox="0 0 24 24">
@@ -3179,9 +3193,12 @@ function vbStueck(it){
   el.innerHTML=`<div class="inn">${kern}${vbZwecke(farbe)}
     <div class="vb-wz">
       ${hakbar?`<button class="${it.fertig?'j':''}" data-vbw="fertig" title="Geschafft">${vbSvg(VB_ICON.haken)}</button>`:''}
+      ${it.art==='foto'?`<button data-vbw="crop" title="Ausschnitt wählen">${vbSvg(VB_ICON.crop)}</button>`:''}
       <button class="d" data-vbw="dreh" title="Neigen">${vbSvg(VB_ICON.dreh)}</button>
       <button class="x" data-vbw="weg" title="Entfernen">${vbSvg(VB_ICON.weg)}</button>
-    </div></div>`;
+    </div>
+    ${hakbar?`<button class="vb-gr" data-vbw="groesse" title="Größe ziehen">${vbSvg(VB_ICON.groesse)}</button>`:''}
+    </div>`;
   if(it.art==='hand')el.querySelector('.inn').style.transformOrigin='50% 50%';
   el.querySelectorAll('[contenteditable]').forEach(t=>{
     t.addEventListener('input',()=>{it.txt=t.textContent;markMeta()});
@@ -3237,8 +3254,16 @@ function vbBildWaehlen(){
   inp.onchange=()=>{const f=inp.files&&inp.files[0];if(!f)return;
     const fr=new FileReader();
     fr.onload=()=>{const im=new Image();
-      im.onload=()=>{const it=vbNeu('foto');it.img=cropQuelle(im,900);markMeta();vbBuild();
-        toast('Bild aufs Board gelegt. Tippe auf die Zeile darunter, um es zu beschriften.',3200)};
+      im.onload=()=>{
+        const src=cropQuelle(im,900);
+        /* Das Polaroid ist quadratisch. Ohne Wahl wuerde ein breites Bild
+           an den Seiten abgeschnitten – darum gleich den Zuschnitt zeigen,
+           mit Herauszoomen, falls das ganze Bild hinein soll. */
+        cropOpen(src,null,(bild,crop)=>{
+          const it=vbNeu('foto'); it.src=src; it.img=bild; it.crop=crop;
+          markMeta(); vbBuild();
+          toast('Bild aufs Board gelegt. Tippe auf die Zeile darunter, um es zu beschriften.',3200);
+        },'quadrat')};
       im.onerror=()=>toast('Dieses Bild konnte nicht gelesen werden.',2400);
       im.src=fr.result};
     fr.onerror=()=>toast('Dieses Bild konnte nicht gelesen werden.',2400);
@@ -3287,6 +3312,12 @@ function vbBind(){
       if(it.fertig&&!it.datum)it.datum=vbHeute();
       const d=el.querySelector('.vb-stempel span'); if(d)d.textContent=it.datum||'';
       el.classList.toggle('fertig',it.fertig); b.classList.toggle('j',it.fertig); markMeta();
+    } else if(b.dataset.vbw==='crop'){
+      /* Ohne Quelle (aeltere Bilder) dient das schon zugeschnittene als Vorlage */
+      cropOpen(it.src||it.img, it.src?it.crop:null, (bild,crop)=>{
+        it.img=bild; if(it.src)it.crop=crop; else {it.src=it.img;it.crop=CROP0()}
+        markMeta(); vbBuild();
+      },'quadrat');
     } else if(b.dataset.vbw==='weg'){
       v.items=v.items.filter(x=>x!==it); markMeta(); vbBuild(); vbBind();
     }
@@ -3344,6 +3375,23 @@ function vbBind(){
     tippZiel=null;
   };
   brett.addEventListener('pointerup',lass); brett.addEventListener('pointercancel',lass);
+
+  /* ---- Groesse ziehen ---- */
+  let grZiel=null,grX=0,grB=0;
+  brett.addEventListener('pointerdown',e=>{
+    const g=e.target.closest('[data-vbw="groesse"]'); if(!g)return;
+    e.stopPropagation(); e.preventDefault();
+    grZiel=g.closest('.vb-st'); grZiel.classList.add('aktiv'); grZiel.style.zIndex=++oben;
+    grX=e.clientX; grB=grZiel.offsetWidth; g.setPointerCapture(e.pointerId);
+  },true);
+  brett.addEventListener('pointermove',e=>{
+    if(!grZiel)return;
+    const it=hol(grZiel); if(!it)return;
+    const b=Math.round(Math.max(110,Math.min(460,grB+(e.clientX-grX)/vbK())));
+    grZiel.style.width=b+'px'; it.b=b;
+  });
+  const grAus=()=>{if(grZiel){grZiel.classList.remove('aktiv');grZiel=null;markMeta()}};
+  brett.addEventListener('pointerup',grAus); brett.addEventListener('pointercancel',grAus);
 
   /* ---- Neigen ---- */
   let a0=0,w0=0;
