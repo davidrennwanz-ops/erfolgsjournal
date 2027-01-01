@@ -3042,10 +3042,13 @@ const zbGoals =id=>aktiveZiele().filter(g=>zbOfGoal(g)===id);
 const zbHabits=id=>S.habits.filter(h=>zbOfHabit(h)===id);
 
 /* Fortschritt: Ziele und Gewohnheiten gemischt, nie unter 10 Prozent. */
+/* Zum Zeichnen: nie ganz leer, sonst waere eine Blase bei 0 % unsichtbar.
+   Fuer jede Zahl, die jemand liest, zbProzent nehmen – nicht diesen Wert. */
 function zbProgress(id){
   const g=goalById(id); if(!g)return 0;
   return Math.max(.1,Math.min(1,goalProgress(g)/100));
 }
+const zbProzent=id=>{const g=goalById(id);return g?Math.round(goalProgress(g)):0};
 const zbLive=()=>zbList().map(zbItem);
 
 let ZB={W:0,H:0,CX:0,CY:0,CORE:0,BASE:0,RX:0,RY:0,ph:0,run:false,sel:null};
@@ -3236,9 +3239,10 @@ function zbPaint(a,t){
   const tx=g.querySelectorAll('text'),ls=zbLines(a.name);
   tx.forEach((e,i)=>{e.setAttribute('x',p.x);e.setAttribute('y',p.y+br+19+i*15)});
   ls.forEach((l,i)=>{if(tx[i])tx[i].textContent=l});
+  const echt=zbProzent(a.id);
   const last=tx[tx.length-1];
-  if(last)last.textContent=Math.round(pr*100)+' %';
-  g.setAttribute('aria-label',`${a.name}, ${Math.round(pr*100)} Prozent`);
+  if(last)last.textContent=echt+' %';
+  g.setAttribute('aria-label',`${a.name}, ${echt} Prozent`);
   const hd=sky.querySelector(`.zb-grip[data-id="${a.id}"]`);
   if(hd){const k=zbForm()==='rechteck'?.92:Math.SQRT1_2;hd.setAttribute('cx',p.x+r*k);hd.setAttribute('cy',p.y+r*k)}
   const tp=sky.querySelector(`path.zbthread[data-id="${a.id}"]`);
@@ -3345,11 +3349,11 @@ function zbCoreOpen(){
 }
 function zbOpen(a){
   const g=goalById(a.id); if(!g)return;
-  const pr=zbProgress(a.id),c=zbCfg(),ar=zbArea(zbOfGoal(g)),st=(g.steps||[]).slice().sort(etpSort);
+  const c=zbCfg(),ar=zbArea(zbOfGoal(g)),st=(g.steps||[]).slice().sort(etpSort);
   zbSheet(esc(g.title),`
     <p class="hint" style="margin:-6px 0 12px">${g.master?'Masterziel · ':''}${esc(ar.name)}</p>
     <div class="zb-meter" style="height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin:2px 0 8px">
-      <i style="display:block;height:100%;width:${Math.round(pr*100)}%;background:${a.hue};border-radius:9px"></i></div>
+      <i style="display:block;height:100%;width:${zbProzent(a.id)}%;background:${a.hue};border-radius:9px"></i></div>
     <p class="hint" style="margin-bottom:18px">${goalProgress(g)} % erreicht${g.deadline?' · bis '+new Date(g.deadline+'T12:00').toLocaleDateString('de-DE'):''}</p>
     ${g.why?`<h4 class="sh">Warum</h4><p style="font-size:14.5px;margin:0 0 20px">${esc(g.why)}</p>`:''}
     <h4 class="sh">Etappen <span>${st.filter(s=>s.done).length}/${st.length}</span></h4>
