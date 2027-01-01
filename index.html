@@ -272,7 +272,7 @@ body.t-verbindlich .g-del-ja,body.t-verbindlich .g-del-ab{border-radius:4px}
 .zc-box{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 26px 70px rgba(0,0,0,.5);padding:20px 20px 18px}
 .zc-box h3{margin:0 0 3px;font-size:17px}
 .zc-box .hint{margin:0 0 14px}
-.zc-stage{position:relative;width:100%;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--panel-2);
+.zc-stage{position:relative;width:100%;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#000;
   touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 .zc-stage.zieht{cursor:grabbing}
 .zc-stage img{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;-webkit-user-drag:none}
@@ -2650,12 +2650,16 @@ function goalForm(g,big){
    crop = {z, ox, oy}: z = Zoom ab 1 (1 = das Bild fuellt den Kreis gerade),
    ox/oy = der Punkt des Originals (0..1), der in der Kreismitte sitzt. */
 const CROP0=()=>({z:1,ox:.5,oy:.5});
-/* Wo das Bild liegt, wenn es in ein Quadrat der Kante `sz` gezeichnet wird */
+const CROP_MIN=.25, CROP_MAX=3.2;
+/* Wo das Bild liegt, wenn es in ein Quadrat der Kante `sz` gezeichnet wird.
+   z unter 1 heisst: kleiner als der Kreis – dann bleibt aussen Schwarz stehen
+   und das Bild bleibt vollstaendig im Quadrat statt es zu fuellen. */
 function cropBox(iw,ih,sz,cr){
-  const c=cr||CROP0(),z=Math.max(1,c.z||1);
+  const c=cr||CROP0(),z=Math.min(CROP_MAX,Math.max(CROP_MIN,c.z||1));
   const k=Math.max(sz/iw,sz/ih)*z,w=iw*k,h=ih*k;
   let x=sz/2-(c.ox??.5)*w, y=sz/2-(c.oy??.5)*h;
-  x=Math.min(0,Math.max(sz-w,x)); y=Math.min(0,Math.max(sz-h,y));
+  x = w>=sz ? Math.min(0,Math.max(sz-w,x)) : Math.min(sz-w,Math.max(0,x));
+  y = h>=sz ? Math.min(0,Math.max(sz-h,y)) : Math.min(sz-h,Math.max(0,y));
   return {w,h,x,y,k};
 }
 /* Quelle klein rechnen, damit Speicher und Sync nicht zulaufen */
@@ -2671,8 +2675,9 @@ function cropRender(src,cr){
   return new Promise(res=>{
     const im=new Image();
     im.onload=()=>{const sz=560,cv=document.createElement('canvas');cv.width=cv.height=sz;
-      const b=cropBox(im.width,im.height,sz,cr);
-      cv.getContext('2d').drawImage(im,b.x,b.y,b.w,b.h);
+      const b=cropBox(im.width,im.height,sz,cr),x=cv.getContext('2d');
+      x.fillStyle='#000';x.fillRect(0,0,sz,sz);
+      x.drawImage(im,b.x,b.y,b.w,b.h);
       res(cv.toDataURL('image/jpeg',.8))};
     im.onerror=()=>res(null);
     im.src=src;
@@ -2684,9 +2689,9 @@ function cropOpen(src,cr,fertig){
   const bg=document.createElement('div'); bg.id='zcbg'; bg.className='zc-bg';
   bg.innerHTML=`<div class="zc-box">
       <h3>Ausschnitt wählen</h3>
-      <p class="hint">Bild verschieben, Regler für die Größe. Was im Kreis liegt, siehst du im Zielbild.</p>
+      <p class="hint">Bild verschieben, Regler für die Größe. Was im Kreis liegt, siehst du im Zielbild – kleiner als der Kreis bleibt außen schwarz.</p>
       <div class="zc-stage" id="zcStage"><img id="zcImg" alt=""><div class="zc-mask"></div><div class="zc-ring"></div></div>
-      <div class="zc-zoom"><span>–</span><input type="range" id="zcZoom" min="100" max="320" step="1" value="${Math.round(c.z*100)}"><span>+</span></div>
+      <div class="zc-zoom"><span>–</span><input type="range" id="zcZoom" min="${CROP_MIN*100}" max="${CROP_MAX*100}" step="1" value="${Math.round(c.z*100)}"><span>+</span></div>
       <div class="row" style="margin-top:12px;justify-content:flex-end">
         <button class="btn ghost small" id="zcAb">Abbrechen</button>
         <button class="btn small" id="zcOk">Übernehmen</button>
@@ -2713,7 +2718,7 @@ function cropOpen(src,cr,fertig){
   const los=()=>{zieht=false;stage.classList.remove('zieht')};
   stage.addEventListener('pointerup',los); stage.addEventListener('pointercancel',los);
   stage.addEventListener('wheel',e=>{e.preventDefault();
-    c.z=Math.min(3.2,Math.max(1,c.z*(e.deltaY<0?1.08:1/1.08)));
+    c.z=Math.min(CROP_MAX,Math.max(CROP_MIN,c.z*(e.deltaY<0?1.08:1/1.08)));
     zoom.value=Math.round(c.z*100); mal()},{passive:false});
   addEventListener('resize',mal);
   const zu=()=>{removeEventListener('resize',mal);bg.remove()};
@@ -3278,14 +3283,17 @@ function zbCoreOpen(){
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:22px">
       <button class="btn small no-ag" id="zbLabSave">Speichern</button>
       <button class="btn small ghost no-ag" id="zbCoreImg">${c.core?'Bild tauschen':'Bild einsetzen'}</button>
-      ${c.core?'<button class="btn small ghost no-ag" id="zbCoreDel">Bild entfernen</button>':''}
+      ${c.core?'<button class="btn small ghost no-ag" id="zbCoreCrop">Ausschnitt wählen</button><button class="btn small ghost no-ag" id="zbCoreDel">Bild entfernen</button>':''}
     </div>`);
   const save=()=>{const el=document.getElementById('zbLab');if(!el)return;c.label=el.value.trim();markMeta();zbClose();viewZiele()};
   zbBind('#zbLabSave',save);
   const inp=document.getElementById('zbLab');
   if(inp){inp.focus();inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();save()}})}
   zbBind('#zbCoreImg',()=>zbPick(null));
-  zbBind('#zbCoreDel',()=>{c.core=null;markMeta();zbClose();viewZiele()});
+  zbBind('#zbCoreCrop',()=>cropOpen(c.coreSrc||c.core, c.coreSrc?c.coreCrop:null, (img,crop)=>{
+    c.core=img; if(c.coreSrc)c.coreCrop=crop; else {c.coreSrc=img;c.coreCrop=CROP0()}
+    markMeta();zbClose();viewZiele()}));
+  zbBind('#zbCoreDel',()=>{c.core=null;c.coreSrc=null;c.coreCrop=null;markMeta();zbClose();viewZiele()});
 }
 function zbOpen(a){
   const g=goalById(a.id); if(!g)return;
