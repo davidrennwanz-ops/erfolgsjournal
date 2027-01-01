@@ -301,7 +301,7 @@ body.t-verbindlich .g-del-ja,body.t-verbindlich .g-del-ab{border-radius:4px}
 
 .vb-pol{background:#fbf9f4;padding:10px 10px 0;position:relative;
   box-shadow:0 16px 28px -14px rgba(0,0,0,.8),0 2px 6px rgba(0,0,0,.45)}
-.vb-pol .bild{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#2c2c2c}
+.vb-pol .bild{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#2c2c2c;-webkit-user-drag:none}
 .vb-pol .zeile{min-height:44px;display:flex;align-items:center;justify-content:center;padding:9px 6px 12px}
 .vb-pol .bu{font-family:Caveat,Faustina,cursive;font-size:22px;line-height:1.12;color:#24211c;text-align:center;
   word-break:break-word;outline:none;min-width:26px}
@@ -3170,7 +3170,7 @@ function vbStueck(it){
   else if(it.art==='satz')  kern=`<div class="vb-pol satz"><div class="feld" style="--c:${farbe}">
         <p contenteditable="true" spellcheck="false">${esc(it.txt||'')}</p></div><div class="zeile"></div>
       <div class="vb-stempel"><b>GESCHAFFT</b><span>${esc(it.datum||'')}</span></div></div>`;
-  else                      kern=`<div class="vb-pol"><img class="bild" src="${it.img||''}" alt="">
+  else                      kern=`<div class="vb-pol"><img class="bild" src="${it.img||''}" alt="" draggable="false">
       <div class="zeile"><span class="bu" contenteditable="true" spellcheck="false">${esc(it.txt||'')}</span></div>
       <div class="vb-stempel"><b>GESCHAFFT</b><span>${esc(it.datum||'')}</span></div></div>`;
   /* Abhaken gibt es nur, wo es einen Sinn ergibt – eine Ueberschrift
@@ -3185,7 +3185,7 @@ function vbStueck(it){
   if(it.art==='hand')el.querySelector('.inn').style.transformOrigin='50% 50%';
   el.querySelectorAll('[contenteditable]').forEach(t=>{
     t.addEventListener('input',()=>{it.txt=t.textContent;markMeta()});
-    t.addEventListener('pointerdown',e=>e.stopPropagation());
+    t.addEventListener('blur',()=>t.removeAttribute('data-schreibt'));
   });
   return el;
 }
@@ -3296,9 +3296,19 @@ function vbBind(){
   let zieht=null,dx=0,dy=0;
   const ort=e=>{const r=huelle.getBoundingClientRect(),k=vbK();
     return [(e.clientX-r.left)/k,(e.clientY-r.top)/k]};
+  /* Ueberschrift und Grossschrift bestehen ganz aus Text. Wuerde Text
+     das Ziehen sperren, liessen sie sich gar nicht bewegen. Darum:
+     ueberall ziehen, und wer nur tippt statt zu ziehen, schreibt. */
+  let tippX=0,tippY=0,tippZiel=null;
   brett.addEventListener('pointerdown',e=>{
     const el=e.target.closest('.vb-st');
-    if(!el||e.target.closest('.vb-wz')||e.target.closest('[contenteditable]'))return;
+    if(!el||e.target.closest('.vb-wz'))return;
+    const txt=e.target.closest('[contenteditable]');
+    if(txt&&txt.hasAttribute('data-schreibt'))return;   /* schon im Schreiben: Cursor setzen lassen */
+    /* verhindert zweierlei: dass der Browser den Textcursor setzt und
+       dass er ein Bild als eigenes Drag-and-Drop aufnimmt */
+    e.preventDefault();
+    tippZiel=txt||null; tippX=e.clientX; tippY=e.clientY;
     zieht=el; el.classList.add('fasst'); el.style.zIndex=++oben;
     const [x,y]=ort(e);
     dx=x-parseFloat(el.style.left); dy=y-parseFloat(el.style.top);
@@ -3313,7 +3323,26 @@ function vbBind(){
     zieht.style.left=x+'px'; zieht.style.top=y+'px';
     it.x=Math.round(x); it.y=Math.round(y); it.mitte=false;
   });
-  const lass=()=>{if(zieht){zieht.classList.remove('fasst');zieht=null;markMeta()}};
+  const lass=e=>{
+    if(!zieht)return;
+    zieht.classList.remove('fasst'); zieht=null; markMeta();
+    /* kaum bewegt und auf Text gelandet: das war ein Tippen, also schreiben */
+    if(tippZiel&&e&&Math.abs(e.clientX-tippX)<5&&Math.abs(e.clientY-tippY)<5){
+      const t=tippZiel; t.setAttribute('data-schreibt','1'); t.focus();
+      /* Cursor dorthin, wo getippt wurde – nicht alles markieren, sonst
+         waere eine lange Bildunterschrift beim naechsten Buchstaben weg */
+      let r=null;
+      if(document.caretRangeFromPoint)r=document.caretRangeFromPoint(e.clientX,e.clientY);
+      else if(document.caretPositionFromPoint){
+        const cp=document.caretPositionFromPoint(e.clientX,e.clientY);
+        if(cp){r=document.createRange();r.setStart(cp.offsetNode,cp.offset)}
+      }
+      if(!r||!t.contains(r.startContainer)){r=document.createRange();r.selectNodeContents(t);r.collapse(false)}
+      else r.collapse(true);
+      const sel=getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    }
+    tippZiel=null;
+  };
   brett.addEventListener('pointerup',lass); brett.addEventListener('pointercancel',lass);
 
   /* ---- Neigen ---- */
@@ -3338,7 +3367,9 @@ function vbBind(){
   };
 
   brett.addEventListener('dblclick',e=>{
-    const el=e.target.closest('.vb-st'); if(!el||e.target.closest('[contenteditable]'))return;
+    const el=e.target.closest('.vb-st'); if(!el)return;
+    const txt=e.target.closest('[contenteditable]');
+    if(txt&&txt.hasAttribute('data-schreibt'))return;   /* im Schreiben: Wort markieren lassen */
     el.dataset.dreh=0; vbMale(el); const it=hol(el); if(it){it.dreh=0;markMeta()}
   });
 }
